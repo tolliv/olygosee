@@ -4,16 +4,35 @@
 //==================================================================================================
 
 // URL de votre application web Google Apps Script
-var API_URL = "?";
-var API_KEY = "?";
-var USER    = "?";
-var ID      = "?";
+var API_URL = "";
+var API_KEY = "";
+var USER    = "";
+var ID      = "";
 
+//--------------------------------------------------------------------------------------------------
+// Date au format Supabase compacté par tolliv
+// 261011093112 pour 2026 octobre 11 : 09h31m12s
+//--------------------------------------------------------------------------------------------------
+function DateSupabase()
+{
+  const now = new Date();
+
+  // Récupération des composants de la date
+  const yy = String(now.getFullYear()).slice(-2); // Les 2 derniers chiffres de l'année
+  const mm = String(now.getMonth() + 1).padStart(2, '0'); // Mois (0-11 donc +1)
+  const dd = String(now.getDate()).padStart(2, '0');
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mi = String(now.getMinutes()).padStart(2, '0');
+  const ss = String(now.getSeconds()).padStart(2, '0');
+
+  // Concaténation au format nombre
+  const result = yy + mm + dd + hh + mi + ss;
+  return(Number(result, 10));
+}
 
 //--------------------------------------------------------------------------------------------------
 // Vérification de la connexion à la base de données
 // Lecture d'une ligne
-
 //--------------------------------------------------------------------------------------------------
 async function SupabaseTestConnexion()
 {

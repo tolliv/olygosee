@@ -238,7 +238,7 @@ function BoutonEtat(bouton, etat)
   {
     but.style.backgroundColor = '#FC8';
     but.style.color = '#000';
-    but.style.border = '2px solid #DA6';
+    but.style.border = '3px solid #DA6';
     but.state = 'actif';
   }
 
@@ -246,7 +246,7 @@ function BoutonEtat(bouton, etat)
   {
     but.style.backgroundColor = '#444';
     but.style.color = '#FFF';
-    but.style.border = '2px solid #444';
+    but.style.border = '1px solid #444';
     but.state = 'inactif';
   }
 }

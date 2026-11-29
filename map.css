@@ -1,4 +1,4 @@
-/* 2611.26e */
+/* 2611.29a */
 
 /* Conteneur global */
 .custom-popup
@@ -24,7 +24,7 @@
 /* Le contenu texte */
 .custom-popup .leaflet-popup-content
 {
-    font-family: 'Verdana';
+    font-family: Verdana, sans-serif;
     margin: 5px;
     margin-top: 5px;
     color: #000;

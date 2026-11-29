@@ -1,0 +1,61 @@
+<!-- OlySee 2611.29a -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+  <title>OlySee-ID</title>
+  <meta charset='UTF-8'>
+</head>
+<body>
+
+  <!----- PARTIE Informations de connexion pour Admin ----->
+  <div id='panDemarrage'>
+    <div id='txtTitreOlySee'><b>Oly Go&See</b><br></div>
+    <img id='imgOlySee' src='imgOlySee.png'>
+    <div id='txtDemarrage'></div>
+
+    <!----- PARTIE Informations de connexion pour Admin ----->
+    <div id='panAdminConnexion'>
+      <br>
+      Cette page permet de créer un ID unique à utiliser avec les applications OlyGo et OlySee.<br>
+      <div style='height: 20px;'></div>
+      <div class='classSaisieTitre' >Adresse URL</div>
+      <input class='classSaisieTexte' id='txtUrl' oninput='ChampModifie()' type='text' placeholder="htpps://..."><br>
+      <div style='height: 15px;'></div>
+      <div class='classSaisieTitre' >Clé</div>
+      <input class='classSaisieTexte' id='txtKey' oninput='ChampModifie()' type='text' placeholder="sb_publishable..."><br>
+      <div style='height: 15px;'></div>
+      <div class='classSaisieTitre' >Code confidentiel</div>
+      <input class='classSaisieTexte' id='txtUsr' oninput='ChampModifie()' type='text' placeholder="(6..9 chiffres)"><br>
+      <div style='height: 20px;'></div>
+      <button class='classeValidationBoutons' id='butAdminValider' onclick='ValiderAdmin()' title="Valider les informations de connexion">Valider</button>
+      <div style='height: 20px;'></div>
+      <div id='txtValiderErreur'></div>
+      <div style='height: 30px;'></div>
+      <div id='panLiens'>
+        <span class='classSaisieTitre' >ID du randonneur</span>
+        <button class='classeCopierBoutons' id='butAdminCopierID' onclick='ButAdminCopierIDClick()' title="">Copier</button>
+        <div class='classLink' id='txtValeurID'></div>
+        <br>
+        <div class='classSaisieTitre' >Lien OlyGo</div>
+        <div id='txtLienOlyGo'></div>
+        <br>
+        <div class='classSaisieTitre' >Lien OlySee</div>
+        <div id='txtLienOlySee'></div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- REF INT START -->
+  <script src='adrServerSee.js'></script>
+  <script src="version.js"></script>
+  <script src='id.js'></script>
+  <link rel='stylesheet' type='text/css' href='id.css'>
+  <script src='driverSupabaseSee.js'></script>
+  <!-- REF INT STOP -->
+
+</body>
+</html>
+

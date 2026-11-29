@@ -1,26 +1,23 @@
-// 2611.26e
+// 2611.29a
 //==================================================================================================
 // OlySee : fichier principal
 //==================================================================================================
 const NOM_ITINEAIRE_DEFAUT = "(aucun itinéraire)";
-const PRENOM_DEFAUT = "Toto";
-var gItineraire = [];
+const PRENOM_DEFAUT = "Non renseigné";
+var gPrenom = PRENOM_DEFAUT;
 var gPositions = [];
+var gNomItineraire = NOM_ITINEAIRE_DEFAUT;
+var gItineraire = [];
 var gDistanceTotaleItineraire = 0;
 var gDistanceParcourue = 0;
 var gCurrentZoom = 5;
 var gCurrentCenter = [46.5397, 2.4303];
 var gRafraichirEnCours = false;
 var gMapInitialized = false;
-var gModeAdmin = false;
 var gAffichagePositions = 'last';
-var gPrenom = PRENOM_DEFAUT;
-var gNomItineraire = NOM_ITINEAIRE_DEFAUT;
-var gDoitEtreRafraichi = false;
 var gPassageCntAdmin = 0;
 
 //----- Démarrage de l'application -----
-
 document.addEventListener('DOMContentLoaded', function()
 {
   observer.observe(pid('panBottomContainer'));
@@ -48,7 +45,7 @@ function pid(id)
 {
   const element = document.getElementById(id);
   if (element == null)
-    console.log("Element NULL (" + id + ")");
+    console.warn("Element NULL (" + id + ")");
   return(element);
 }
 
@@ -56,27 +53,6 @@ function pid(id)
 // Sleep
 //--------------------------------------------------------------------------------------------------
 const sleep = ms => new Promise(res => setTimeout(res, ms));
-
-//--------------------------------------------------------------------------------------------------
-// Date au format Supabase compacté par tolliv
-// 261011093112 pour 2026 octobre 11 : 09h31m12s
-//--------------------------------------------------------------------------------------------------
-function DateSupabase()
-{
-  const now = new Date();
-
-  // Récupération des composants de la date
-  const yy = String(now.getFullYear()).slice(-2); // Les 2 derniers chiffres de l'année
-  const mm = String(now.getMonth() + 1).padStart(2, '0'); // Mois (0-11 donc +1)
-  const dd = String(now.getDate()).padStart(2, '0');
-  const hh = String(now.getHours()).padStart(2, '0');
-  const mi = String(now.getMinutes()).padStart(2, '0');
-  const ss = String(now.getSeconds()).padStart(2, '0');
-
-  // Concaténation au format nombre
-  const result = yy + mm + dd + hh + mi + ss;
-  return(Number(result, 10));
-}
 
 //--------------------------------------------------------------------------------------------------
 // Connexion réseau
@@ -89,247 +65,13 @@ function IsConnected()
 }
 
 //--------------------------------------------------------------------------------------------------
-// Détection mode Admin ou Famille
+// Vérification des ID
 //--------------------------------------------------------------------------------------------------
 async function Run()
 {
-  // Texte de démarrage
-  pid('txtDemarrage').innerHTML = "<span style='font-size: 1em;'>" + VERSION + "</span><br>";
-
-  // Récupération ID sur ligne d'adresse
-  const queryString = window.location.search;
-  const lineParams = new URLSearchParams(queryString);
-
-  // Vérification si le paramètre id existe
-  let lMode = "";
-  if (lineParams.has("id"))
-  {
-    ID = lineParams.get("id");
-    lMode = "famille";
-  }
-
-  // Vérification si le paramètre admin existe
-  else if (lineParams.has("admin"))
-  {
-    ID = lineParams.get("admin");
-    lMode = "admin";
-  }
-
-  // Traitement commun
-  // Peu importe le nom du paramètre, le mode admin est codé à l'intérieur
-  // id ou admin est juste pour savoir rapidement le type de paramètre
-  API_URL = "";
-  API_KEY = "";
-  USER = "";
-  if (lMode != "")
-  {
-    const IDdecod = await(decodeSupabaseConfig(ID));
-    API_URL    = IDdecod.url;
-    API_KEY    = IDdecod.key;
-    USER       = IDdecod.usr;
-    gModeAdmin = IDdecod.admin;
-  }
-
-  // Si tous les paramètres sont valides on affiche le mode commun (Famille ou Admin)
-  if ( (API_URL != "") && (API_KEY != "") && (USER != "") )
-    ModeCommun();
-
-  // Sinon on affiche le panel des informations de connexion
-  else
-    InfosConnexion();
-}
-
-//--------------------------------------------------------------------------------------------------
-// Affichage des informations de connexion
-// Car on n'a pas pu entrer en mode Admin ou Famille
-// Les données sont issues du LocalStorage
-//--------------------------------------------------------------------------------------------------
-async function InfosConnexion()
-{
-  let txtUsrLocal = "";
-  let txtUrlLocal = "";
-  let txtKeyLocal = "";
-
-  // Lecture du local storage
-  if (localStorage.getItem('OlySee_usr') != null)
-    txtUsrLocal = localStorage.getItem('OlySee_usr');
-  if (localStorage.getItem('OlySee_url') != null)
-    txtUrlLocal = localStorage.getItem('OlySee_url');
-  if (localStorage.getItem('OlySee_key') != null)
-    txtKeyLocal = localStorage.getItem('OlySee_key');
-
-  pid('txtUsr').value = txtUsrLocal;
-  pid('txtUrl').value = txtUrlLocal;
-  pid('txtKey').value = txtKeyLocal;
-  pid('panAdminConnexion').style.display = 'block';
-}
-
-//--------------------------------------------------------------------------------------------------
-// Valider les informations de connexion
-//--------------------------------------------------------------------------------------------------
-async function ValiderAdmin()
-{
-  // Lecture des champs
-  USER = pid('txtUsr').value;
-  API_URL = pid('txtUrl').value;
-  API_KEY = pid('txtKey').value;
-
-  // Vérifications
-  let flagOk = false;
-  do
-  {
-    if ( (API_URL == "") || (!API_URL.includes('https:')) )
-    {
-      pid('txtValiderErreur').innerHTML = "Erreur sur l'adresse URL";
-      break;
-    }
-    if ( (API_KEY == "") || (API_KEY == "?") || (!API_KEY.includes('sb_publishable')) )
-    {
-      pid('txtValiderErreur').innerHTML = "Erreur sur la clé";
-      break;
-    }
-    if ( (USER == "") || (USER == "?") )
-    {
-      pid('txtValiderErreur').innerHTML = "Erreur sur le numéro d'utilisateur";
-      break;
-    }
-
-    // Encodage et Décodage, puis vérification de la base de données
-    ID = await encodeSupabaseConfig(API_URL, API_KEY, USER);
-    const IDdecod = await(decodeSupabaseConfig(ID));
-    API_URL = IDdecod.url;
-    API_KEY = IDdecod.key;
-    USER    = IDdecod.usr;
-    if (await VerifieAccesBase() != "OK")
-      break;
-
-    // Sauvegarde dans le local storage
-    localStorage.setItem('OlySee_usr', USER);
-    localStorage.setItem('OlySee_url', API_URL);
-    localStorage.setItem('OlySee_key', API_KEY);
-    GenerationLiens();
-    flagOk = true;
-  } while (0);
-
-  // Si erreur
-  if (!flagOk)
-  {
-    console.log("Erreur dans les données");
-  }
-}
-
-//--------------------------------------------------------------------------------------------------
-// Fonction appelée si un champ est modifié
-//--------------------------------------------------------------------------------------------------
-function ChampModifie()
-{
-  pid('panLiens').style.display = 'none';
-  pid('txtValiderErreur').innerHTML = "";
-}
-
-//--------------------------------------------------------------------------------------------------
-// Génération des liens
-//--------------------------------------------------------------------------------------------------
-async function GenerationLiens()
-{
-  pid('txtValeurID').innerHTML = await GenerationLienID();
-  pid('txtLienFamille').innerHTML = await GenerationLienFamille();
-  pid('txtLienAdmin').innerHTML   = await GenerationLienAdmmin();
-  pid('panLiens').style.display = 'block';
-
-  // Déplacement pour afficher toutes les liens
-  setTimeout(() => smoothScrollToBottom('butAdminAfficherModeAdmin'), 300);
-}
-
-async function GenerationLienID()
-{
-  const lBase62 = await encodeSupabaseConfig(API_URL, API_KEY, USER, 0);
-  return (lBase62);
-}
-
-async function GenerationLienFamille()
-{
-  const lBase62 = await encodeSupabaseConfig(API_URL, API_KEY, USER, 0);
-  const lLien = gServerSee + "see.html?id=" + lBase62;
-  return (lLien);
-}
-
-async function GenerationLienAdmmin()
-{
-  const lBase62 = await encodeSupabaseConfig(API_URL, API_KEY, USER, 1);
-  const lLien = gServerSee + "see.html?admin=" + lBase62;
-  return (lLien);
-}
-
-function smoothScrollToBottom(elementId) {
-  const el = pid(elementId);
-  if (!el) return;
-
-  const targetY = el.offsetTop + el.offsetHeight - window.innerHeight + 50;
-
-  // Utilisation de la méthode native mais avec un fallback
-  try {
-    window.scrollTo({
-      top: targetY,
-      behavior: 'smooth'
-    });
-  } catch (e) {
-    // Si le smooth fails (vieux Android), scroll direct
-    window.scrollTo(0, targetY);
-  }
-}
-
-
-
-//--------------------------------------------------------------------------------------------------
-// Gestion des butons de copie de lien et d'affichage
-//--------------------------------------------------------------------------------------------------
-//----- ID Copier -----
-function ButAdminCopierIDClick()
-{
-  const but = pid('butAdminCopierID');
-  but.style.backgroundColor = '#FC8';
-  copierDansPressePapier(pid('txtValeurID').innerHTML);
-  setTimeout(() =>
-  {
-    but.style.backgroundColor = '#EEE';
-  }, 200);
-}
-
-//----- Lien Admin Copier -----
-function ButAdminCopierLienAdminClick()
-{
-  const but = pid('butAdminCopierLienAdmin');
-  but.style.backgroundColor = '#FC8';
-  copierDansPressePapier(pid('txtLienAdmin').innerHTML);
-  setTimeout(() =>
-  {
-    but.style.backgroundColor = '#EEE';
-  }, 200);
-}
-
-//----- Lien Admin Afficher -----
-function ButAdminAfficherModeAdminClick()
-{
-  window.location.href = pid('txtLienAdmin').innerHTML;
-}
-
-//----- Lien Famille Copier -----
-function ButAdminCopierLienFamilleClick()
-{
-  const but = pid('butAdminCopierLienFamille');
-  but.style.backgroundColor = '#FC8';
-  copierDansPressePapier(pid('txtLienFamille').innerHTML);
-  setTimeout(() =>
-  {
-    but.style.backgroundColor = '#EEE';
-  }, 200);
-}
-
-//----- Lien Famille Afficher -----
-function ButAdminAfficherModeFamilleClick()
-{
-  window.location.href = pid('txtLienFamille').innerHTML;
+  // Lit les paramètres depuis le local storage
+  await LitParametresSee();
+  AfficheMain();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -348,31 +90,14 @@ async function copierDansPressePapier(texte)
 }
 
 //--------------------------------------------------------------------------------------------------
-// Vérifie l'accès à la base de données
-//--------------------------------------------------------------------------------------------------
-async function VerifieAccesBase()
-{
-  pid('txtValiderErreur').innerHTML = "";
-  pid('txtValiderErreur').innerHTML = "<b>Vérification de la base de données : </b>";
-  let status = await SupabaseTestConnexion();
-
-  // Aller ligne suivante si erreur (car texte long)
-  if (status != "OK")
-    status = "<br>" + status;
-  pid('txtValiderErreur').innerHTML += status;
-  return(status);
-}
-
-
-//--------------------------------------------------------------------------------------------------
 // Prépare l'IHM pour passer en Admin (visibilité des boutons)
 //--------------------------------------------------------------------------------------------------
-function SequenceAdminOn()
+function SequenceAdminOn() // TODO à supprimer
 {
   gPassageCntAdmin++;
   if (gPassageCntAdmin >= 5)
   {
-    pid('butAdmin').style.display = 'inline-block';
+    pid('ButMenuSeeParam').style.display = 'inline-block';
   }
 }
 
@@ -389,74 +114,69 @@ function S(nombre, texte)
 }
 
 //--------------------------------------------------------------------------------------------------
-// Démarrage du mode commun
-// Avec le bouton Admin si on vient de valider les informations de connexion
+// Affichage du main
 //--------------------------------------------------------------------------------------------------
-async function ModeCommun()
+async function AfficheMain()
 {
   // Affichage du panneau de chargement
-//  pid('panChargement').style.display = 'block';
+//  pid('panChargement').style.display = 'block'; // TODO
 
-  // Prénom et marqueurs
-  await LecturePrenom();
-  console.log("Prénom = " + gPrenom);
+  // Par défaut
+  pid('spanLegende').style.opacity = '0';
+
+  // Si on a un ID valide
+  if (API_URL !="")
+  {
+    // Prénom et marqueurs
+    await LecturePrenom();
+    console.log("Prénom = " + gPrenom);
+    CreationMarqueurs();
+
+    // Chargement Positions
+    const lRetChargementPositions  = await ChargementPositions();
+    pid('spanLegende').style.opacity = '1';
+
+    // Lecture du nom de l'itinéraire
+    await LectureNomItinéraire();
+    console.log("Nom itinéraire = " + gNomItineraire);
+
+    // Chargement itinéraire
+    const lRetChargement = await ChargementItineraire();
+  }
+
+  // Affiche le prénom avec le vrai ou celui par défaut
+  AffichePrenom();
+
+  // On efface les panels de démarrage et de chargement
+  pid('panChargement').style.display = 'none';
+
+  // Afficher le panel principal
+  pid('panAffichagePrincipal').style.display = 'flex';
+
+  AfficheCarte();
+  AfficherBoutonsPosition();
+
+  if (gItineraire.length > 0)
+  {
+    CalculeDistanceTotaleEtParcourue(); // TODO ne le mettre qu'une seule fois
+    AfficheRattachements();
+    AfficheItineraire();
+  }
+
+  AffichePositions();
+  if (gItineraire.length > 0)
+  {
+    CalculeDistanceTotaleEtParcourue();
+    AfficheProgression();
+  }
+}
+
+//--------------------------------------------------------------------------------------------------
+// Affiche le prénom
+//--------------------------------------------------------------------------------------------------
+function AffichePrenom()
+{
   pid('txtPrenom').innerHTML = "<b>" + gPrenom + "</b>";
-  pid('txtPrenom').style.opacity = '1';
-  CreationMarqueurs();
-
-  // Chargement Positions
-  const lRetChargementPositions  = await ChargementPositions();
-
-  // Lecture du nom de l'itinéraire
-  await LectureNomItinéraire();
-  console.log("Nom itinéraire = " + gNomItineraire);
-
-  // Chargement itinéraire
-  const lRetChargement = await ChargementItineraire();
-
-  // Chargement OK
-  if (lRetChargement == "OK")
-  {
-    // On efface les panels de démarrage et de chargement
-    pid('panDemarrage').style.display = 'none';
-    pid('panChargement').style.display = 'none';
-
-    // Tous les boutons inactif
-    InactivationBoutons();
-
-    // Afficher le panel principal
-    pid('panAffichagePrincipal').style.display = 'flex';
-
-    AfficheCarte();
-    pid('spanBottom').style.opacity = '1';
-    AfficherBoutonsPosition();
-
-    if (gItineraire.length > 0)
-    {
-      if (0) // Pour le DEBUG
-      {
-        pid('butAdminAddPoint').style.display = 'inline-block';  // Pour le DEBUG
-      }
-      CalculeDistanceTotaleEtParcourue(); // TODO ne le mettre qu'une seule fois
-      AfficheRattachements();
-      AfficheItineraire();
-    }
-
-    AffichePositions();
-    if (gItineraire.length > 0)
-    {
-      CalculeDistanceTotaleEtParcourue();
-      AfficheProgression();
-    }
-
-    if (gModeAdmin)
-      pid('butAdmin').style.display = 'inline-block';
-  }
-  else
-  {
-    console.log("Erreur chargement");
-    // TODO
-  }
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -492,13 +212,13 @@ async function ChargementPositions()
   let longueurPrev = 0;
 
   //----- CONSULTATION -----
-  // Récupération de la ville de la famille qui consulte (TODO ne fonctionne pas bien et c'est illégal)
   // const detailConsultant = await getIPlocation();
   // console.log("Consultant: " + detailConsultant);
 
   // Mémorise cette consultation si mode famille
   if (IsConnected())
   {
+/* TODO mode admin seulement
     if (gModeAdmin == false)
     {
       console.log("Mémorisation consultation");
@@ -516,6 +236,7 @@ async function ChargementPositions()
         // TODO cas d'erreur
       }
     }
+*/
   }
 
   //----- POSITIONS -----
@@ -781,7 +502,7 @@ function BoutonEtat(bouton, etat)
   {
     but.style.backgroundColor = '#FC8';
     but.style.color = '#000';
-    but.style.border = '2px solid #DA6';
+    but.style.border = '3px solid #DA6';
     but.state = 'actif';
   }
 
@@ -789,7 +510,7 @@ function BoutonEtat(bouton, etat)
   {
     but.style.backgroundColor = '#444';
     but.style.color = '#FFF';
-    but.style.border = '2px solid #444';
+    but.style.border = '1px solid #444';
     but.state = 'inactif';
   }
 }
@@ -1029,13 +750,16 @@ function AfficheRattachements()
 // 'partial' : tout sauf l'itinéraire
 // 'all'     : tout y compris l'itinéraire
 //--------------------------------------------------------------------------------------------------
-async function Rafraichir(pMode)
+async function ButMenuSeeRafraichirClick(pMode)
 {
   // Uniquement si pas en cours
   if (gRafraichirEnCours == false)
   {
     gRafraichirEnCours = true;
-    BoutonEtat('butRafraichir', 'actif');
+    BoutonEtat('ButMenuSeeRafraichir', 'actif');
+
+    // Par défaut
+    pid('spanLegende').style.opacity = '0';
 
     // Mémorise vue actuelle avant de rafraichir
     gCurrentZoom = map.getZoom();
@@ -1088,20 +812,26 @@ async function Rafraichir(pMode)
     pid('imgCurseur').style.transition = backupTransitionImage;
 
     //---------- Relire tout ----------
-    await LecturePrenom();
-    pid('txtPrenom').innerHTML = "<b>" + gPrenom + "</b>";
-    CreationMarqueurs();
+    if (API_URL != "")
+    {
+      await LecturePrenom();
+      pid('spanLegende').style.opacity = '1';
+      CreationMarqueurs();
+    }
+    AffichePrenom();
 
     // Rechargement de l'itinéraire
-    if (pMode == 'all')
+    if (API_URL != "")
     {
-      await LectureNomItinéraire();
-      const lRetChargementItineraire = await ChargementItineraire();
-    }
+      if (pMode == 'all')
+      {
+        await LectureNomItinéraire();
+        const lRetChargementItineraire = await ChargementItineraire();
 
-    // Rechargement des positions
-    const lRetChargementPositions  = await ChargementPositions();
-    InactivationBoutons();
+        // Rechargement des positions
+        const lRetChargementPositions  = await ChargementPositions();
+      }
+    }
 
     if (gItineraire.length > 0) CalculeDistanceTotaleEtParcourue();
     if (gItineraire.length > 0) AfficheRattachements();
@@ -1116,17 +846,7 @@ async function Rafraichir(pMode)
   gRafraichirEnCours = false;
 
   // Bouton désactivé
-  BoutonEtat('butRafraichir', 'inactif');
-}
-
-//--------------------------------------------------------------------------------------------------
-// Met tous les boutons inactifs
-//--------------------------------------------------------------------------------------------------
-function InactivationBoutons()
-{
-  BoutonEtat('butRafraichir', 'inactif');
-  BoutonEtat('butPartager', 'inactif');
-  BoutonEtat('butAdmin', 'inactif');
+  BoutonEtat('ButMenuSeeRafraichir', 'inactif');
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1221,14 +941,14 @@ function CreationMarqueurs()
 //--------------------------------------------------------------------------------------------------
 // Choix du fond de carte
 //--------------------------------------------------------------------------------------------------
-function ChoixCarte()
+function ButMenuSeeCartesClick()
 {
   // Menu non affiché, on l'affiche
   const menu = pid('panChoixCarte');
-  if (pid('butChoixCarte').state != 'actif')
+  if (pid('ButMenuSeeCartes').state != 'actif')
   {
-    BoutonEtat('butChoixCarte', 'actif');
-    const rect = pid('panButtonsMenu').getBoundingClientRect();
+    BoutonEtat('ButMenuSeeCartes', 'actif');
+    const rect = pid('BarreMainSeeHaut').getBoundingClientRect();
     menu.style.display = 'block';
     menu.style.top = rect.bottom + 'px';
     menu.style.left = '10px';
@@ -1243,23 +963,23 @@ function ChoixCarte()
   else
   {
     menu.style.display = 'none';
-    BoutonEtat('butChoixCarte', 'inactif');
+    BoutonEtat('ButMenuSeeCartes', 'inactif');
   }
 }
 
 
 //--------------------------------------------------------------------------------------------------
-// Partager l'adresse du site
+// Partager l'adresse pour la famille ou les secours
 //--------------------------------------------------------------------------------------------------
-async function Partager()
+async function ButMenuSeePartagerClick()
 {
   const msg = "Suivi de " + gPrenom + " : ";
   const Lienfamille = await GenerationLienFamille();
 
-  BoutonEtat('butPartager', 'actif');
+  BoutonEtat('ButMenuSeePartager', 'actif');
   setTimeout(() =>
   {
-    BoutonEtat('butPartager', 'inactif');
+    BoutonEtat('ButMenuSeePartager', 'inactif');
   }, 500);
 
   if (navigator.share)
@@ -1298,6 +1018,13 @@ async function Partager()
       window.prompt(msg, Lienfamille);
     }
   }
+}
+
+async function GenerationLienFamille()
+{
+  const lBase62 = await encodeSupabaseConfig(API_URL, API_KEY, USER, 0);
+  const lLien = gServerSee + "see.html?id=" + lBase62;
+  return (lLien);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1339,68 +1066,9 @@ function SelectionnerChoixPosition(choix)
 //--------------------------------------------------------------------------------------------------
 // Affiche les commandes admin
 //--------------------------------------------------------------------------------------------------
-async function ButAdminClick()
+async function ButMenuSeeParamClick()
 {
-  const but = pid('butAdmin');
-
-  // Il était inactif, on l'active
-  if (but.state != 'actif')
-  {
-    BoutonEtat('butAdmin', 'actif');
-
-    //----- Remplissage des champs avant l'affichage -----
-    // Version
-    pid('txtVersion').innerHTML = "<small><i>Version " + VERSION + "</i></small>";
-
-    // Prénom
-    pid('txtAdminPrenom').value = gPrenom;
-
-    // Nb Points
-    pid('txtAdminNbPoints').innerHTML = S(gItineraire.length, "point");
-
-    // Bouton Charger
-    pid('butAdminCharger').style.backgroundColor = '#DDD';
-
-    // Debug
-    pid('txtAdminDebug').innerHTML = "";
-
-    // Nom itinéraire
-    pid('txtAdminNomItineraire').value = gNomItineraire;
-
-    // Nb positions
-    pid('txtAdminNbPositions').innerHTML = S(gPositions.length, "position");
-
-    // Nb consultations (promesse)
-    SupabaseCountConsultations().then(async (lConsultations) =>
-    {
-      pid('txtAdminNbConsultations').innerHTML = S(lConsultations.count, "consultation");
-    });
-
-    // Texte de mise à jour
-    pid('txtMiseAJour').style.display = 'none';
-
-    // Flag pour savoir si on doit rafraichir quand on désactive le menu Admin
-    gDoitEtreRafraichi =false;
-
-    // Positionnement du panel
-    const rect = pid('panButtonsMenu').getBoundingClientRect();
-    pid('panAdminCommandes').style.top = rect.bottom + 'px'; // Sous le menu
-    pid('panAdminCommandes').style.display = 'block';
-  }
-
-  // Il était actif, on le désactive
-  else
-  {
-    BoutonEtat('butAdmin', 'inactif');
-    pid('panAdminCommandes').style.display = 'none';
-
-    // On doit tout rafraichir
-    if (gDoitEtreRafraichi)
-    {
-      gDoitEtreRafraichi = false;
-      Rafraichir("all");
-    }
-  }
+  AfficherEcranParamSee();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1408,7 +1076,7 @@ async function ButAdminClick()
 //--------------------------------------------------------------------------------------------------
 async function ButAdminChargerClick()
 {
-  pid('butAdminCharger').style.backgroundColor = '#FC8';
+  BoutonEtat('butAdminCharger', 'actif');
 
   // Chargement du fichier et écriture dans la base de données
   const lRet = await LoadGPX();
@@ -1420,47 +1088,83 @@ async function ButAdminChargerClick()
 //--------------------------------------------------------------------------------------------------
 async function ButAdminModifierNomClick()
 {
-  pid('butAdminModifierNom').style.backgroundColor = '#FC8';
+  BoutonEtat('butAdminModifierNom', 'actif');
+  pid('TxtTestNomItineraire').innerHTML = "En cours ..";
 
-  // Ecriture du nom de l'itinéraire dans la base de données
-  nouveau = pid('txtAdminNomItineraire').value;
-  lStatus = await SupabaseWriteNomItineraire(nouveau);
+  // Boucle unique
+  do
+  {
+    let lStatus;
 
-  // Relecture du nom de l'itinéraire
-  lStatus = await SupabaseReadNomItineraire();
-  if (lStatus.status == "OK" && lStatus.length > 0)
+    // Ecriture du nom de l'itinéraire dans la base de données
+    const nouveauNomItineraire = pid('txtAdminNomItineraire').value;
+    lStatus = await SupabaseWriteNomItineraire(nouveauNomItineraire);
+    if (lStatus != "OK")
+    {
+      await sleep(300);
+      pid('TxtTestNomItineraire').innerHTML = lStatus;
+      break;
+    }
+
+    // Relecture du nom de l'itinéraire
+    lStatus = await SupabaseReadNomItineraire();
+    if (lStatus.status != "OK" || lStatus.length == 0)
+    {
+      gNomItineraire = NOM_ITINEAIRE_DEFAUT;
+      await sleep(300);
+      pid('TxtTestNomItineraire').innerHTML = lStatus.status;
+      break;
+    }
+
     gNomItineraire = lStatus.data[0].msg;
-  else
-    gNomItineraire = NOM_ITINEAIRE_DEFAUT;
+    pid('TxtTestNomItineraire').innerHTML = "OK";
+  } while (0);
 
   // Affichage
-  await sleep(100);
   gDoitEtreRafraichi = true;
-  pid('txtMiseAJour').style.display = 'block';
-  pid('butAdminModifierNom').style.backgroundColor = '#DDD';
+  BoutonEtat('butAdminModifierNom', 'inactif');
 }
 
 
 //--------------------------------------------------------------------------------------------------
-// Modifier le Prénom de l'utilisateur
+// Modifier le Prénom dans la base de données
 //--------------------------------------------------------------------------------------------------
 async function ButAdminModifierPrenomClick()
 {
-  pid('butAdminModifierPrenom').style.backgroundColor = '#FC8';
+  BoutonEtat('butAdminModifierPrenom', 'actif');
+  pid('TxtTestPrenom').innerHTML = "En cours ..";
 
-  // Ecriture du Prénom de l'utilisateur dans la base de données
-  const nouveau = pid('txtAdminPrenom').value;
-  lStatus = await SupabaseWritePrenom(nouveau);
+  // Boucle unique
+  do
+  {
+    let lStatus;
 
-  // Relecture du prénom
-  lStatus = await SupabaseReadPrenom();
-  gPrenom = lStatus.data[0].msg;
+    // Ecriture du prénom
+    const nouveauPrenom = pid('txtAdminPrenom').value;
+    lStatus = await SupabaseWritePrenom(nouveauPrenom);
+    if (lStatus != "OK")
+    {
+      await sleep(300);
+      pid('TxtTestPrenom').innerHTML = lStatus;
+      break;
+    }
+
+    // Relecture
+    lStatus = await SupabaseReadPrenom();
+    if (lStatus.status != "OK")
+    {
+      gPrenom = PRENOM_DEFAUT;
+      await sleep(300);
+      pid('TxtTestPrenom').innerHTML = lStatus;
+      break;
+    }
+    gPrenom = lStatus.data[0].msg;
+    pid('TxtTestPrenom').innerHTML = "OK";
+  } while(0);
 
   // Affichage
-  await sleep(100);
   gDoitEtreRafraichi = true;
-  pid('txtMiseAJour').style.display = 'block';
-  pid('butAdminModifierPrenom').style.backgroundColor = '#DDD';
+  BoutonEtat('butAdminModifierPrenom', 'inactif');
 }
 
 
@@ -1469,24 +1173,38 @@ async function ButAdminModifierPrenomClick()
 //--------------------------------------------------------------------------------------------------
 async function ButAdminEffacerDernierePositionClick()
 {
-  pid('butAdminEffacerDernierePosition').style.backgroundColor = '#FC8';
-  await sleep(100);
+  BoutonEtat('butAdminEffacerDernierePosition', 'actif');
+  pid('TxtTestEffacerDernierePosition').innerHTML = "En cours ..";
 
   if (gPositions.length > 0)
   {
     const confirmation = await confirmerAction("Voulez-vous vraiment effacer la dernière position ?");
     if (confirmation == true)
     {
-      const lRet = SupabaseEffaceDernierePosition();
-      gPositions.pop();
-      pid('txtAdminNbPositions').innerHTML = S(gPositions.length, "position");
-      gDoitEtreRafraichi = true;
-      pid('txtMiseAJour').style.display = 'block';
+      do
+      {
+        const lRet = await SupabaseEffaceDernierePosition();
+        if (lRet != "OK")
+        {
+          await sleep(300);
+          pid('TxtTestEffacerDernierePosition').innerHTML = lRet;
+          break;
+        }
+
+        gPositions.pop();
+        pid('txtAdminNbPositions').innerHTML = S(gPositions.length, "position");
+        pid('TxtTestEffacerDernierePosition').innerHTML = "OK";
+        gDoitEtreRafraichi = true;
+      } while (0);
+    }
+    else
+    {
+      pid('TxtTestEffacerDernierePosition').innerHTML = "Annulé";
     }
   }
 
   // Affichage
-  pid('butAdminEffacerDernierePosition').style.backgroundColor = '#DDD';
+  BoutonEtat('butAdminEffacerDernierePosition', 'inactif');
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1495,25 +1213,38 @@ async function ButAdminEffacerDernierePositionClick()
 //--------------------------------------------------------------------------------------------------
 async function ButAdminEffacerToutesPositionsClick()
 {
-  pid('butAdminEffacerToutesPositions').style.backgroundColor = '#FC8';
-  await sleep(100);
+  BoutonEtat('butAdminEffacerToutesPositions', 'actif');
+  pid('TxtTestEffacerToutesPositions').innerHTML = "En cours ..";
 
   if (gPositions.length > 0)
   {
     const confirmation = await confirmerAction("Voulez-vous vraiment effacer toutes les positions ?");
     if (confirmation == true)
     {
-      const lRetConsultations = SupabaseEffaceConsultations();
-      const lRet = SupabaseEffaceToutesPositions();
-      gPositions = [];
-      pid('txtAdminNbPositions').innerHTML = S(gPositions.length, "position");
-      gDoitEtreRafraichi = true;
-      pid('txtMiseAJour').style.display = 'block';
-     }
+      do
+      {
+        const lRet = await SupabaseEffaceToutesPositions();
+        if (lRet != "OK")
+        {
+          await sleep(300);
+          pid('TxtTestEffacerToutesPositions').innerHTML = lRet;
+          break;
+        }
+
+        gPositions = [];
+        pid('txtAdminNbPositions').innerHTML = S(gPositions.length, "position");
+        pid('TxtTestEffacerToutesPositions').innerHTML = "OK";
+        gDoitEtreRafraichi = true;
+      } while (0);
+    }
+    else
+    {
+      pid('TxtTestEffacerToutesPositions').innerHTML = "Annulé";
+    }
   }
 
   // Affichage
-  pid('butAdminEffacerToutesPositions').style.backgroundColor = '#DDD';
+  BoutonEtat('butAdminEffacerToutesPositions', 'inactif');
 }
 
 
@@ -1522,14 +1253,17 @@ async function ButAdminEffacerToutesPositionsClick()
 //--------------------------------------------------------------------------------------------------
 async function ButAdminEffacerToutesConsultationsClick()
 {
-  pid('butAdminEffacerToutesConsultations').style.backgroundColor = '#FC8';
-  await sleep(100);
+  BoutonEtat('butAdminEffacerToutesConsultations', 'actif');
+  pid('TxtTestEffacerConsultations').innerHTML = "En cours ..";
 
-  const lRetConsultations = SupabaseEffaceConsultations();
+  const lRetConsultations = await SupabaseEffaceConsultations();
+  await sleep(300);
+  // TODO traiter cas d'erreur
   pid('txtAdminNbConsultations').innerHTML = "0 consultation";
+  pid('TxtTestEffacerConsultations').innerHTML = "OK";
 
   // Affichage
-  pid('butAdminEffacerToutesConsultations').style.backgroundColor = '#DDD';
+  BoutonEtat('butAdminEffacerToutesConsultations', 'inactif');
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1537,7 +1271,7 @@ async function ButAdminEffacerToutesConsultationsClick()
 //--------------------------------------------------------------------------------------------------
 async function confirmerAction(message)
 {
-  return window.confirm(message);
+  return window.confirm(message); // TODO faire une boite plus jolie
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1545,8 +1279,8 @@ async function confirmerAction(message)
 //--------------------------------------------------------------------------------------------------
 async function ButAdminEffacerToutClick()
 {
-  pid('butAdminEffacerTout').style.backgroundColor = '#FC8';
-  await sleep(100);
+  BoutonEtat('butAdminEffacerTout', 'actif');
+  pid('TxtTestEffacerTout').innerHTML = "En cours ..";
 
   // Effacement de la base de données
   // Itinéraire
@@ -1554,22 +1288,28 @@ async function ButAdminEffacerToutClick()
   // Prénom
   // Nom itinéraire
   // Consultations
-  const confirmation = await confirmerAction("Voulez-vous vraiment effacer toutes les positions ?");
+  const confirmation = await confirmerAction("Voulez-vous vraiment tout réinitialiser ?");
   if (confirmation == true)
   {
-    SupabaseClearAllInformations();
+    await SupabaseClearAllInformations();
     gItineraire = [];
     gPositions = [];
     pid('txtAdminNbPoints').innerHTML = S(gItineraire.length, "point");
     pid('txtAdminNomItineraire').value = NOM_ITINEAIRE_DEFAUT;
     pid('txtAdminNbPositions').innerHTML = S(gPositions.length, "position");
     pid('txtAdminPrenom').value = PRENOM_DEFAUT;
+
+    await sleep(300);
+    pid('TxtTestEffacerTout').innerHTML = "OK";
     gDoitEtreRafraichi = true;
-    pid('txtMiseAJour').style.display = 'block';
+  }
+  else
+  {
+    pid('TxtTestEffacerTout').innerHTML = "Annulé";
   }
 
   // Affichage
-  pid('butAdminEffacerTout').style.backgroundColor = '#DDD';
+  BoutonEtat('butAdminEffacerTout', 'inactif');
 }
 
 
@@ -1583,7 +1323,7 @@ async function ButAdminEffacerToutClick()
 //--------------------------------------------------------------------------------------------------
 async function LoadGPX()
 {
-  pid('txtAdminNbPoints').innerHTML = "Sélection du fichier ..";
+  pid('TxtTestChargerItineraire').innerHTML = "Sélection ..";
   pid('txtAdminDebug').innerHTML  = "";
 
   //----- Sélection du fichier et lecture -----
@@ -1630,9 +1370,9 @@ async function LoadGPX()
         // Impossible de lire le fichier
         else
         {
-          pid('txtAdminNbPoints').innerHTML = "Fichier vide ou non accessible";
+          pid('TxtTestChargerItineraire').innerHTML = "Fichier protégé";
           pid('txtAdminDebug').innerHTML += "<br>Erreur fichier vide";
-          pid('butAdminCharger').style.backgroundColor = '#DDD';
+          BoutonEtat('butAdminCharger', 'inactif');
         }
       }
     }
@@ -1640,7 +1380,7 @@ async function LoadGPX()
     // Erreur survenue
     catch (error)
     {
-      pid('txtAdminNbPoints').innerHTML = "Erreur critique !";
+      pid('TxtTestChargerItineraire').innerHTML = "Erreur critique";
       pid('txtAdminDebug').innerHTML += "<br>Erreur critique";
     }
   });
@@ -1648,8 +1388,8 @@ async function LoadGPX()
   //----- Annulation de chargement -----
   fileInput.addEventListener('cancel', () =>
   {
-    pid('txtAdminNbPoints').innerHTML = "Sélection annulée";
-    pid('butAdminCharger').style.backgroundColor = '#DDD';
+    pid('TxtTestChargerItineraire').innerHTML = "Annulation";
+    BoutonEtat('butAdminCharger', 'inactif');
   });
 
   // Choix du fichier
@@ -1671,13 +1411,13 @@ async function LoadGPXSuite(pFileName, gpxContent)
   lStatusSupabase = await SupabaseEffaceItineraire();
 
   //----- Ecriture dans la base de données par bloc de 1000 points -----
-  pid('txtAdminNbPoints').innerHTML = "Ecriture du fichier ..";
+  pid('TxtTestChargerItineraire').innerHTML = "Ecriture fichier ..";
   pid('txtAdminDebug').innerHTML += "<br>Ecriture BdD";
   const batchSize = 1000;
   for (let i = 0; i < data.length; i += batchSize)
   {
     if (i > 0)
-      pid('txtAdminNbPoints').innerHTML = "Ecriture " + i + "points";
+      pid('TxtTestChargerItineraire').innerHTML = "Ecriture " + i + "points";
 
     // Découpage
     const chunk = data.slice(i, i + batchSize);
@@ -1692,19 +1432,19 @@ async function LoadGPXSuite(pFileName, gpxContent)
   // Itinéraire complet dans la variable globale
   gItineraire = data;
   pid('txtAdminNbPoints').innerHTML = gItineraire.length + " points";
+  pid('TxtTestChargerItineraire').innerHTML = "OK";
 
   // Ecriture du Nom de l'itinéraire dans la base de données
   gNomItineraire = pFileName.substring(0, pFileName.lastIndexOf('.')) || pFileName;
   pid('txtAdminNomItineraire').value = gNomItineraire;
   lStatusSupabase = await SupabaseWriteNomItineraire(gNomItineraire);
   if (lStatusSupabase !== "OK")
-      pid('txtAdminNbPoints').innerHTML = "Erreur écriture nom !";
+      pid('TxtTestChargerItineraire').innerHTML = "Erreur écriture";
 
   gDoitEtreRafraichi = true;
-  pid('txtMiseAJour').style.display = 'block';
 
   // Bouton repasse en gris
-  pid('butAdminCharger').style.backgroundColor = '#DDD';
+  BoutonEtat('butAdminCharger', 'inactif');
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1917,35 +1657,10 @@ async function ButAdminTstAddPoint()
 }
 
 //--------------------------------------------------------------------------------------------------
-// Simulation des points de suivi
+// Retour au menu principal
 //--------------------------------------------------------------------------------------------------
-function SimulationPoints()
+function ButMenuSeeRetourClick()
 {
-  const increment = Math.floor(gItineraire.length / 9);
-  gPositions = [];
-  let nb = 0;
-  for (let i = 0; i < (gItineraire.length - 0*increment); i++)
-  {
-    if (i%increment == 0)
-    {
-      nb++;
-
-      // Crée un nouvel élément
-      let lLigne = {...gItineraire[i]};
-
-      // POI
-                   {lLigne.poi = 2; }
-      if (nb == 1) {lLigne.poi = 1; lLigne.lat += 0.000; lLigne.lon -= 0.005;}
-      if (nb == 6) {lLigne.poi = 3; lLigne.lat += 0.005;}
-
-      msg  = "<b>15/10/2026 à " + (10+nb).toString() + "h15</b><br>";
-      msg += "Altitude : " + (1000+nb).toString() + "m<br>";
-      msg += "Coordonnées : " + lLigne.lat.toFixed(6) + "," + lLigne.lon.toFixed(6) + "<br>";
-      msg += "Précision : 5m<br>";
-      lLigne.msg = msg;
-
-      gPositions.push(lLigne);
-      if (nb == 8) break;
-    }
-  }
+  const lLien = "go.html";
+  window.location.assign(lLien);
 }

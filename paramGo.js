@@ -3,7 +3,7 @@
 //=======================================================
 
 //-------------------------------------------------------
-// Afficher l'écran scrParam
+// Afficher l'écran scrParamGo
 //-------------------------------------------------------
 async function AfficherEcranPARAM()
 {
@@ -20,7 +20,7 @@ async function AfficherEcranPARAM()
   pid('txtResultatTestID').innerHTML = "";
   pid('txtResultatCopierLien').innerHTML = "";
   pid('TxtMemoryUsed').innerHTML = "Mémoire utilisée : <b>" + ReadStorage() + "</b> " + lPersisted;
-  pid('scrParam').style.display = 'block';
+  pid('scrParamGo').style.display = 'block';
 }
 
 //-------------------------------------------------------
@@ -30,7 +30,7 @@ function ButParamAnnulerClick()
 {
   // On remet les valeurs qui sont dans le localStorage
   LitParametres();
-  pid('scrParam').style.display = 'none';
+  pid('scrParamGo').style.display = 'none';
   AfficherEcranHOME();
 }
 
@@ -59,7 +59,7 @@ function ButParamValiderClick()
 
   // On relit les paramètres et on ferme l'écran
   LitParametres();
-  pid('scrParam').style.display = 'none';
+  pid('scrParamGo').style.display = 'none';
   AfficherEcranHOME();
 }
 
@@ -358,8 +358,7 @@ async function ButOuvrirOlySeeDepuisParamClick()
 {
   BoutonEtat('ButOuvrirOlySeeDepuisParam', 'actif');
   const lID = await CreeIDOlySeeAdmin();
-  const lLien = "see.html?id=" + lID;
-//  window.open(lLien, '_blank');
+  const lLien = "see.html?id=" + lID + "&go=1";
   window.location.assign(lLien);
   setTimeout(() =>
   {

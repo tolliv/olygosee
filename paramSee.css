@@ -1,0 +1,172 @@
+#scrParamSee
+{
+  display: none;
+}
+
+#ButParamSeeAnnuler
+{
+  background-image: url('imgAnnuler.png');
+}
+
+#ButParamSeeValider
+{
+  background-image: url('imgValider.png');
+}
+
+.ZoneParamSeeSaisie
+{
+  width: 40px;
+  box-sizing: border-box;
+  border: 1px solid #AAA;
+  font-family: sans-serif;
+  color: blue;
+  text-align: center;
+}
+
+#TxtIdPrincipal, #TxtIdSecondaire1, #TxtIdSecondaire2, #TxtIdSecondaire3
+{
+  width: 100%;
+  min-height: 40px;
+  field-sizing: content;
+  resize: none;
+  padding-bottom: 10px;
+  box-sizing: border-box;
+  border: 1px solid #AAA;
+  font-family: Verdana, sans-serif;
+  color: blue;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+#ButTesterIdPrincipal, #ButTesterIdSecondaire1, #ButTesterIdSecondaire2, #ButTesterIdSecondaire3
+{
+  height: 30px;
+  width: 100px;
+  border-radius: 10px;
+  background-color: #444;
+  font-family: Verdana, sans-serif;
+  font-size: 13px;
+  color: white;
+  border: 1px solid #222;
+  border-shadow: none;
+  cursor: pointer;
+}
+
+#ButPanIdPrincipal, #ButPanIdSecondaire1, #ButPanIdSecondaire2, #ButPanIdSecondaire3
+{
+  height: 25px;
+  width: 25px;
+  border-radius: 5px;
+  background-color: #444;
+  font-family: Verdana, sans-serif;
+  font-size: 13px;
+  color: white;
+  border: 1px solid #222;
+  border-shadow: none;
+  cursor: pointer;
+}
+
+/* Aligne verticalement les cases à cocher avec le texte */
+#ChkIDSecondaire1, #ChkIDSecondaire2, #ChkIDSecondaire3
+{
+  height: 18px;
+  width: 18px;
+  vertical-align: middle;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+
+/* Titre des ID */
+#TxtTitreIdPrincipal, #TxtTitreIdSecondaire1, #TxtTitreIdSecondaire2, #TxtTitreIdSecondaire3
+{
+  font-weight: bold;
+}
+
+/* Zone de saisie de texte */
+.ZoneParamSaisie
+{
+  width: 100px;
+  box-sizing: border-box;
+  border: 1px solid #AAA;
+  font-family: Verdana, sans-serif;
+  font-size: 13px;
+  color: blue;
+  text-align: center;
+}
+
+#ButVerifierCodeConfidentiel, #butAdminModifierPrenom, #butAdminModifierNom, #butAdminEffacerDernierePosition, #butAdminEffacerToutesPositions, #butAdminEffacerToutesConsultations, #butAdminEffacerTout, #butAdminCharger
+{
+  position: absolute;
+  left: 150px;
+  height: 26px;
+  width: 70px;
+  margin: 0px;
+  border-radius: 10px;
+  font-family: Verdana, sans-serif;
+  font-size: 13px;
+  background-color: #444;
+  color: white;
+  border: 1px solid #222;
+  border-shadow: none;
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+#butAdminEffacerDernierePosition, #butAdminEffacerToutesPositions, #butAdminEffacerToutesConsultations, #butAdminEffacerTout, #butAdminCharger
+{
+  margin-top: -2px;
+}
+
+/* Texte du menu */
+.classTexteMenu
+{
+  margin-top: 6px;
+  margin-bottom: 5px;
+}
+
+/* Sous-titre du menu admin */
+.classAdminSTitre
+{
+  position: relative;
+  margin: 0px;
+  padding: 0px;
+  left: 0px;
+  width: 140px;
+  font-size: 1em;
+  font-weight: bold;
+}
+
+/* Info du menu admin (valeur non modifiable) */
+.classAdminInfo
+{
+  display: inline-block;
+  position: relative;
+  margin: 0px;
+  padding: 0px;
+  padding-top: 2px;
+  left: 0px;
+  height: 20px;
+  width: 140px;
+  border: 1px solid #FFF;
+  background-color: #FFF;
+}
+
+/* Input du menu admin (valeur modifiable) */
+.classAdminInput
+{
+  position: relative;
+  margin: 0px;
+  margin-top: 2px;
+  left: 0px;
+  height: 20px;
+  width: 135px;
+  color: #00F;
+  font-family: Verdana, sans-serif;
+  font-size: 13px;
+}
+
+/* Classe du texte de test après le bouton */
+.classAdminTest
+{
+  margin-left: 80px;
+}

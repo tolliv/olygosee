@@ -1,0 +1,369 @@
+//=======================================================
+// CODE Pour écran PARAM
+//=======================================================
+let gDoitEtreRafraichi = false;
+
+//-------------------------------------------------------
+// Afficher l'écran scrParam
+//-------------------------------------------------------
+async function AfficherEcranParamSee()
+{
+  //----- Remplissage des champs avant l'affichage -----
+  // Prénom
+  pid('txtAdminPrenom').value = gPrenom;
+
+  // Nb Points
+  pid('txtAdminNbPoints').innerHTML = S(gItineraire.length, "point");
+
+  // Bouton Charger
+  BoutonEtat('butAdminCharger', 'inactif');
+
+  // Debug
+  pid('txtAdminDebug').innerHTML = "";
+
+  // Nom itinéraire
+  pid('txtAdminNomItineraire').value = gNomItineraire;
+
+  // Nb positions
+  pid('txtAdminNbPositions').innerHTML = S(gPositions.length, "position");
+
+  // Nb consultations (promesse)
+  SupabaseCountConsultations().then(async (lConsultations) =>
+  {
+    pid('txtAdminNbConsultations').innerHTML = S(lConsultations.count, "consultation");
+  });
+
+  // Version
+  pid('txtVersion').innerHTML = "Version : <b>" + VERSION + "</b>";
+
+  // Flag pour savoir si on doit rafraichir quand on désactive le menu Admin
+  gDoitEtreRafraichi = false;
+
+  // Affichage
+  pid('panBottomContainer').style.display = 'none';
+  pid('panAffichagePrincipal').style.display = 'none';
+  pid('scrParamSee').style.display = 'block';
+}
+
+//-------------------------------------------------------
+// Annulation des modifications
+//-------------------------------------------------------
+async function ButParamSeeAnnulerClick()
+{
+  // On remet les valeurs du local storage puis on ferme
+  await LitParametresSee();
+  pid('panBottomContainer').style.display = 'block';
+  pid('scrParamSee').style.display = 'none';
+  pid('panAffichagePrincipal').style.display = 'flex';
+}
+
+//-------------------------------------------------------
+// Valider les modifications des paramètres
+// Sauvegarde dans le localStorage et prise en compte des nouvelles valeurs
+//-------------------------------------------------------
+async function ButParamSeeValiderClick()
+{
+  // Mémorise les paramètres
+  const lIDPrincipal = pid('TxtIdPrincipal').value;
+  localStorage.setItem('TxtID', lIDPrincipal);
+  localStorage.setItem('OlySee_NomPrincipal', pid('TxtTitreIdPrincipal').innerHTML);
+  ID = lIDPrincipal;
+
+  const lIDSecondaire1 = pid('TxtIdSecondaire1').value;
+  localStorage.setItem('OlySee_IDSecondaire1', lIDSecondaire1);
+  localStorage.setItem('OlySee_CocheIdSecondaire1', pid('ChkIDSecondaire1').checked?"1":"0");
+  localStorage.setItem('OlySee_NomSecondaire1', pid('TxtTitreIdSecondaire1').innerHTML);
+
+  const lIDSecondaire2 = pid('TxtIdSecondaire2').value;
+  localStorage.setItem('OlySee_IDSecondaire2', lIDSecondaire2);
+  localStorage.setItem('OlySee_CocheIdSecondaire2', pid('ChkIDSecondaire2').checked?"1":"0");
+  localStorage.setItem('OlySee_NomSecondaire2', pid('TxtTitreIdSecondaire2').innerHTML);
+
+  const lIDSecondaire3 = pid('TxtIdSecondaire3').value;
+  localStorage.setItem('OlySee_IDSecondaire3', lIDSecondaire3);
+  localStorage.setItem('OlySee_CocheIdSecondaire3', pid('ChkIDSecondaire3').checked?"1":"0");
+  localStorage.setItem('OlySee_NomSecondaire3', pid('TxtTitreIdSecondaire3').innerHTML);
+
+  const lCode = pid('TxtCodeConfidentiel').value;
+  localStorage.setItem('OlySee_CodeConfidentiel', lCode);
+
+  // Ferme tous les panels
+  FermeTousLesPanels();
+
+  // Ferme la fenêtre
+  pid('panBottomContainer').style.display = 'block';
+  pid('scrParamSee').style.display = 'none';
+  pid('panAffichagePrincipal').style.display = 'flex';
+
+  // Si on doit rafraichir, en quittant le menu
+  if (gDoitEtreRafraichi)
+  {
+    gDoitEtreRafraichi = false;
+
+    // On relit les paramètres depuis le localStorage pour le traitement
+    await LitParametresSee();
+    await ButMenuSeeRafraichirClick("all");
+  }
+}
+
+//-------------------------------------------------------
+// Lit les paramètres
+//-------------------------------------------------------
+async function LitParametresSee()
+{
+  let txt = "";
+  const lIDPrincipal = localStorage.getItem('TxtID') ?? "";
+  pid('TxtIdPrincipal').value = lIDPrincipal;
+  txt = localStorage.getItem('OlySee_NomPrincipal') ?? "Non renseigné";
+  pid('TxtTitreIdPrincipal').innerText = txt;
+  ID = lIDPrincipal;
+
+  const lIDSecondaire1 = localStorage.getItem('OlySee_IDSecondaire1') ?? "";
+  pid('TxtIdSecondaire1').value = lIDSecondaire1;
+  const lCocheIdSecondaire1 = localStorage.getItem('OlySee_CocheIdSecondaire1') ?? "0";
+  pid('ChkIDSecondaire1').checked = (lCocheIdSecondaire1 == "1");
+  txt = localStorage.getItem('OlySee_NomSecondaire1') ?? "Non renseigné";
+  pid('TxtTitreIdSecondaire1').innerText = txt
+
+  const lIDSecondaire2 = localStorage.getItem('OlySee_IDSecondaire2') ?? "";
+  pid('TxtIdSecondaire2').value = lIDSecondaire2;
+  const lCocheIdSecondaire2 = localStorage.getItem('OlySee_CocheIdSecondaire2') ?? "0";
+  pid('ChkIDSecondaire2').checked = (lCocheIdSecondaire2 == "1");
+  txt = localStorage.getItem('OlySee_NomSecondaire2') ?? "Non renseigné";
+  pid('TxtTitreIdSecondaire2').innerText = txt;
+
+  const lIDSecondaire3 = localStorage.getItem('OlySee_IDSecondaire3') ?? "";
+  pid('TxtIdSecondaire3').value = lIDSecondaire3;
+  const lCocheIdSecondaire3 = localStorage.getItem('OlySee_CocheIdSecondaire3') ?? "0";
+  pid('ChkIDSecondaire3').checked = (lCocheIdSecondaire3 == "1");
+  txt = localStorage.getItem('OlySee_NomSecondaire3') ?? "Non renseigné";
+  pid('TxtTitreIdSecondaire3').innerText = txt;
+
+  // Récupération ID sur ligne d'adresse qui est prioritaire
+  const queryString = window.location.search;
+  const lineParams = new URLSearchParams(queryString);
+
+  // Code confidentiel
+  const lCode = localStorage.getItem('OlySee_CodeConfidentiel') ?? "";
+  pid('TxtCodeConfidentiel').value = lCode;
+  ButVerifierCodeConfidentielClick();
+
+  // Ferme tous les panels
+  FermeTousLesPanels();
+
+  // Vérification si OlySee est lancé depuis OlyGo
+  pid('ButMenuSeeRetour').style.display = 'none';    // Par défaut
+  let lRunFromGo = "0";
+  if (lineParams.has("go"))
+  {
+    lRunFromGo = lineParams.get("go");
+    if (lRunFromGo == "1")
+      pid('ButMenuSeeRetour').style.display = 'block';
+  }
+
+  // Vérification si le paramètre id existe en ligne d'adresse
+  if (lineParams.has("id"))
+  {
+    ID = lineParams.get("id");
+  }
+
+  const lRetDecode = await decodeSupabaseConfig(ID);
+  if (lRetDecode.url != "")
+  {
+    API_URL = lRetDecode.url;
+    API_KEY = lRetDecode.key;
+    USER = lRetDecode.usr;
+  }
+
+  else
+  {
+    API_URL = "";
+    API_KEY = "";
+    USER = "";
+    gPrenom = PRENOM_DEFAUT;
+    gPositions = [];
+    gNomItineraire = NOM_ITINEAIRE_DEFAUT;
+    gItineraire = [];
+  }
+}
+
+//-------------------------------------------------------
+// Ferme tous les panels
+//-------------------------------------------------------
+function FermeTousLesPanels()
+{
+  pid('panIdPrincipal').style.display = 'none';
+  pid('ButPanIdPrincipal').innerText = '+';
+
+  pid('panIdSecondaire1').style.display = 'none';
+  pid('ButPanIdSecondaire1').innerText = '+';
+
+  pid('panIdSecondaire2').style.display = 'none';
+  pid('ButPanIdSecondaire2').innerText = '+';
+
+  pid('panIdSecondaire3').style.display = 'none';
+  pid('ButPanIdSecondaire3').innerText = '+';
+}
+
+//-------------------------------------------------------
+// Ouvre ou ferme le panel de l'ID
+//-------------------------------------------------------
+function TogglePanId(suffix)
+{
+  const pan = document.getElementById('panId' + suffix);
+  const but = document.getElementById('ButPanId' + suffix);
+
+  if (pan && but)
+  {
+    if (pan.style.display === 'none' || pan.style.display === '')
+    {
+      pan.style.display = 'block';
+      but.innerText = '-';
+    }
+    else
+    {
+      pan.style.display = 'none';
+      but.innerText = '+';
+    }
+  }
+}
+
+//-------------------------------------------------------
+// Tester
+//-------------------------------------------------------
+async function ButTesterIdCommonClick(element)
+{
+  const val = pid('TxtId' + element);
+  const txt = pid('TxtTestId' + element);
+  const titre = pid('TxtTitreId' + element);
+
+  txt.innerHTML = "Test en cours...";
+  titre.innerHTML = "Non renseigné";
+
+  // Boucle unique
+  let API_URL_back = API_URL;
+  let API_KEY_back = API_KEY;
+  let USER_back = USER;
+  do
+  {
+    // On Récupère l'ID du champ
+    const valID = val.value;
+    if (valID == "")
+    {
+      await sleep(300);
+      txt.innerHTML = "Erreur : ID vide";
+      break;
+    }
+
+    // L'ID est incorrect
+    const lRetDecode = await decodeSupabaseConfig(valID);
+    if (lRetDecode.url == "")
+    {
+      await sleep(300);
+      txt.innerHTML = "Erreur : ID non valide";
+      break;
+    }
+
+    if (lRetDecode.admin == true)
+    {
+      await sleep(300);
+      txt.innerHTML = "Erreur : c'est un ID Admin";
+      break;
+    }
+
+    // Test de connexion
+    if (IsConnected() == false)
+    {
+      await sleep(300);
+      txt.innerHTML = "Erreur : pas de réseau";
+      break;
+    }
+
+    // L'ID est correct
+    API_URL = lRetDecode.url;
+    API_KEY = lRetDecode.key;
+    USER = lRetDecode.usr;
+    const lRetTest = await SupabaseTestConnexion();
+
+    // Erreur sur l'ID
+    if (lRetTest != "OK")
+    {
+      await sleep(300);
+      txt.innerHTML = lRetTest;
+      break;
+    }
+
+    // Lecture Prénom
+    const lRetPrenom = await SupabaseReadPrenom();
+    if (lRetPrenom.status != "OK")
+    {
+      await sleep(300);
+      txt.innerHTML = lRetPrenom.status;
+      break;
+    }
+
+    // Tout est OK
+    const lPrenom = lRetPrenom.data[0].msg;
+    await sleep(300);
+    txt.innerHTML = "OK";
+    titre.innerHTML = lPrenom;
+  } while (0);
+
+  // Restauration
+  API_URL = API_URL_back;
+  API_KEY = API_KEY_back;
+  USER = USER_back;
+}
+
+//-------------------------------------------------------
+// Validation du code confidentiel
+//-------------------------------------------------------
+async function ButVerifierCodeConfidentielClick()
+{
+  const lCode = pid('TxtCodeConfidentiel').value;
+  const lValue = Number(lCode);
+
+  BoutonEtat('ButVerifierCodeConfidentiel', 'actif');
+
+  const lId = pid('TxtIdPrincipal').value;
+  pid('TxtTestCode').innerHTML = "Vérification en cours ..";
+  await sleep(500);
+  const lRetDecode = await decodeSupabaseConfig(lId);
+
+  // Boucle unique
+  do
+  {
+    // ID mauvais
+    if (lRetDecode.url == "")
+    {
+      pid('TxtTestCode').innerHTML = "Erreur : ID Principal non valide";
+      pid('TxtTitreIdPrincipal').innerHTML = "Non renseigné";
+      pid('PanCommandesAdmin').style.display = 'none';
+      break;
+    }
+
+    // Code mauvais
+    if (lValue != lRetDecode.usr)
+    {
+      pid('TxtTestCode').innerHTML = "Erreur : Code incorrect";
+      pid('TxtTitreIdPrincipal').innerHTML = "Non renseigné";
+      pid('PanCommandesAdmin').style.display = 'none';
+      break;
+    }
+
+    // Tout est OK
+    pid('TxtTestCode').innerHTML = "OK";
+    pid('PanCommandesAdmin').style.display = 'block';
+  } while(0);
+
+   BoutonEtat('ButVerifierCodeConfidentiel', 'inactif');
+}
+
+//-------------------------------------------------------
+// L'un des champs a été modifié.
+// Cela nécessite de rafraichir si on valide les modifications.
+//-------------------------------------------------------
+function ChampModifie()
+{
+  gDoitEtreRafraichi = true;
+}

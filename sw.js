@@ -1,4 +1,4 @@
-const VersionSW = "2611.26e";
+const VersionSW = "2611.29a";
 const APP_CACHE_NAME = "OlyGoApp"+ VersionSW;
 const TILE_CACHE_NAME = "OlyGoTiles";
 const ASSETS = [
@@ -27,6 +27,7 @@ const ASSETS = [
   'imgAPetit.png',
   'imgBas.png',
   'imgBivouac.png',
+  'imgCartes.png',
   'imgEditer.png',
   'imgEmplacements.png',
   'imgGauche.png',
@@ -36,6 +37,8 @@ const ASSETS = [
   'imgNewGPSBulletin.png',
   'imgOlySee.png',
   'imgParam.png',
+  'imgPartager.png',
+  'imgRafraichir.png',
   'imgRequetes.png',
   'imgRoute.png',
   'imgValider.png',
@@ -46,8 +49,10 @@ const ASSETS = [
   'manifest.json',
   'meteo.css',
   'meteo.js',
-  'param.css',
-  'param.js',
+  'paramGo.css',
+  'paramSee.css',
+  'paramGo.js',
+  'paramSee.js',
   'requetes.css',
   'requetes.js',
   'see.html',

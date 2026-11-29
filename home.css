@@ -8,7 +8,7 @@ body
 {
   overscroll-behavior-y: contain;
   background-color: white;
-  font-family: sans-serif;
+  font-family: Verdana, sans-serif;
   font-weight: normal;
   font-stretch: normal;
   font-size: 14px;
@@ -212,7 +212,7 @@ body
   display: block;
 }
 
-#scrParam
+#scrParamGo
 {
   display: none;
 }

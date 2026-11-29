@@ -1,4 +1,4 @@
-<!-- OlySee 2611.26e -->
+<!-- OlySee 2611.29a -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -15,6 +15,7 @@
 
   <!-- REF INT START -->
   <script src='adrServerSee.js'></script>
+  <link rel='stylesheet' type='text/css' href='common.css'>
   <script src="version.js"></script>
   <script src='map.js'> </script>
   <link rel='stylesheet' type='text/css' href='map.css'>
@@ -27,155 +28,46 @@
   <!----- CONTAINER TOP --------------------------------------------------------------------------->
   <div id='panTopContainer'>
 
-    <!----- PARTIE Informations de connexion pour Admin ----->
-    <div id='panDemarrage'>
-      <div id='txtTitreOlySee'><b>Oly Go&See</b><br></div>
-      <img id='imgOlySee' src='imgOlySee.png'>
-      <div id='txtDemarrage'></div>
-
-      <!----- PARTIE Informations de connexion pour Admin ----->
-      <div id='panAdminConnexion'>
-        <div id='txtAdmin'></div>
-        <div style='height: 20px;'></div>
-        <div class='classSaisieTitre' >Adresse URL</div>
-        <input class='classSaisieTexte' id='txtUrl' oninput='ChampModifie()' type='text' placeholder="htpps://..."><br>
-        <div style='height: 15px;'></div>
-        <div class='classSaisieTitre' >Clé</div>
-        <input class='classSaisieTexte' id='txtKey' oninput='ChampModifie()' type='text' placeholder="sb_publishable..."><br>
-        <div style='height: 15px;'></div>
-        <div class='classSaisieTitre' >Numéro utilisateur</div>
-        <input class='classSaisieTexte' id='txtUsr' oninput='ChampModifie()' type='text' placeholder="(6 chiffres)"><br>
-        <div style='height: 20px;'></div>
-        <button class='classeValidationBoutons' id='butAdminValider' onclick='ValiderAdmin()' title="Valider les informations de connexion">Valider</button>
-        <div style='height: 20px;'></div>
-        <div id='txtValiderErreur'></div>
-        <div style='height: 30px;'></div>
-        <div id='panLiens'>
-          <span class='classSaisieTitre' >ID du randonneur pour OlyGo</span>
-          <button class='classeCopierBoutons' id='butAdminCopierID' onclick='ButAdminCopierIDClick()' title="">Copier</button>
-          <div class='classLink' id='txtValeurID'></div>
-          <div style='height: 20px;'></div>
-          <br>
-
-          <span class='classSaisieTitre'>OlySee pour la Famille</span>
-          <button class='classeCopierBoutons' id='butAdminCopierLienFamille' onclick='ButAdminCopierLienFamilleClick()' title="">Copier</button>
-          <div class='classLink' id='txtLienFamille'></div>
-          <div style='height: 5px;'></div>
-          <button class='classeValidationBoutons' id='butAdminAfficherModeFamille' onclick='ButAdminAfficherModeFamilleClick()' title="">Aller sur OlySee Famille</button>
-          <div style='height: 20px;'></div>
-          <br>
-
-          <span class='classSaisieTitre' >OlySee en mode Admin</span>
-          <button class='classeCopierBoutons' id='butAdminCopierLienAdmin' onclick='ButAdminCopierLienAdminClick()' title="">Copier</button>
-          <div class='classLink' id='txtLienAdmin'></div>
-          <div style='height: 5px;'></div>
-          <button class='classeValidationBoutons' id='butAdminAfficherModeAdmin' onclick='ButAdminAfficherModeAdminClick()' title="">Aller sur OlySee Admin</button>
-          <div style='height: 20px;'></div>
-
-          <!-- Compensation Bottom container -->
-          <div style='height: 28px;'></div>
-        </div>
-
-      </div>
-
-    </div>
-
-
     <!---------- AFFICHAGE PRINCIPAL (après démarrage) ---------->
     <div id='panAffichagePrincipal'>
-
       <!----- PARTIE Boutons et menu ----->
-      <div id='panButtonsMenu'>
+      <div class='ClassBHaut' id='BarreMainSeeHaut'>
 
         <!-- Boutons sur la barre du haut -->
-        <div id='panBoutonsDuHaut'>
-          <button id='butRafraichir' class='classBoutonsUser' onclick='Rafraichir("partial")' title="Rafraichir les données">Rafraichir</button>
-          <button id='butChoixCarte' class='classBoutonsUser' onclick='ChoixCarte()' title="Changer de carte">Carte</button>
-          <button id='butPartager' class='classBoutonsUser' onclick='Partager()' title="Partager le lien">Partager</button>
-          <button id='butAdmin' class='classBoutonsAdmin' onclick='ButAdminClick()' style='display: none;'title=''>Admin</button>
-          <br>
-          <button id='butAdminAddPoint' onclick='ButAdminTstAddPoint()' style='display: none;'title='Ajoute un point'>+1</button>
-        </div>
+        <button class='ClassBut' id='ButMenuSeeRetour' onclick='ButMenuSeeRetourClick()'></button>
+        &nbsp;
+        <button class='ClassBut' id='ButMenuSeeParam' onclick='ButMenuSeeParamClick()'></button>
+        &nbsp;
+        <button class='ClassBut' id='ButMenuSeeRafraichir' onclick='ButMenuSeeRafraichirClick("partial")' title="Rafraichir les données"></button>
+        &nbsp;
+        <button class='ClassBut' id='ButMenuSeeCartes' onclick='ButMenuSeeCartesClick()' title="Changer de carte"></button>
+        &nbsp;
+        <button class='ClassBut' id='ButMenuSeePartager' onclick='ButMenuSeePartagerClick()' title="Partager le lien"></button>
+      </div>
 
-        <!-- Menu Admin -->
-        <div id='panAdminCommandes'>
-          <div id='txtVersion' style='text-align: center;'><small>version</small></div>
-          <small><div id='txtVersionFuture' style='text-align: center; display: none;'></div></small>
-          <div style='color: #008;'><b>Prénom</b></div>
-          <div style='height: 5px;'></div>
-          <input id='txtAdminPrenom' class='classAdminInput' type='text' placeholder="">
-          <button id='butAdminModifierPrenom' class='classAdminBouton' onclick='ButAdminModifierPrenomClick()'>Modifier</button><br>
+      <!-- Menu pour la carte avec Radio Buttons -->
+      <div id="panChoixCarte">
+        <label><input type="radio" class='classTexteMenu' id='idOsm' name="fondCarte" onclick="SelectionnerFond('osm')" checked>OpenStreetMap&nbsp;
+        </label><br>
+        <label><input type="radio" class='classTexteMenu' id='idTopo' name="fondCarte" onclick="SelectionnerFond('topo')">OpenTopMap
+        </label><br>
+        <label><input type="radio" class='classTexteMenu' id='idIgnPlan' name="fondCarte" onclick="SelectionnerFond('ignPlan')">IGN Plan
+        </label><br>
+        <label><input type="radio" class='classTexteMenu' id='idSatellite' name="fondCarte" onclick="SelectionnerFond('satellite')">Satellite
+        </label>
+      </div>
 
-          <!-- Séparation -->
-          <div style='height: 1px;border-bottom: 1px solid #CCC;margin-top: 20px;margin-bottom: 10px;'></div>
-          <div style='color: #008;'><b>Itinéraire</b></div>
-          <div style='height: 5px;'></div>
-          <div class='classAdminSTitre'>Tracé</div>
-          <span class='classAdminInfo' id='txtAdminNbPoints' >0 point</span>
-          <button id='butAdminCharger' class='classAdminBouton' onclick='ButAdminChargerClick()'>Charger</button><br>
-          <br>
-          <div id='txtAdminDebug' style='font-size: 0.8em; display: none;'></div>
-          <div class='classAdminSTitre'>Nom actuel</div>
-          <input id='txtAdminNomItineraire' class='classAdminInput' type='text' placeholder="">
-          <button id='butAdminModifierNom' class='classAdminBouton' onclick='ButAdminModifierNomClick()'>Modifier</button><br>
-
-          <!-- Séparation -->
-          <div style='height: 1px;border-bottom: 1px solid #CCC;margin-top: 20px;margin-bottom: 10px;'></div>
-          <div style='color: #008;'><b>Positions</b></div>
-          <div style='height: 5px;'></div>
-          <span class='classAdminInfo'>Dernière position</span>
-          <button id='butAdminEffacerDernierePosition' class='classAdminBouton' onclick='ButAdminEffacerDernierePositionClick()'>Effacer</button><br>
-          <div style='height: 5px;'></div>
-          <span class='classAdminInfo' id='txtAdminNbPositions'>0 position</span>
-          <button id='butAdminEffacerToutesPositions' class='classAdminBouton' onclick='ButAdminEffacerToutesPositionsClick()'>Effacer</button>
-
-          <!-- Séparation -->
-          <div style='height: 1px;border-bottom: 1px solid #CCC;margin-top: 20px;margin-bottom: 10px;'></div>
-          <div style='color: #008;'><b>Consultations</b></div>
-          <div style='height: 5px;'></div>
-          <span class='classAdminInfo' id='txtAdminNbConsultations'>0 consultation</span>
-          <button id='butAdminEffacerToutesConsultations' class='classAdminBouton' onclick='ButAdminEffacerToutesConsultationsClick()'>Effacer</button>
-          <div style='font-size: 0.8em;'>Consultations faites par la Famille</div>
-
-          <!-- Séparation -->
-          <div style='height: 1px;border-bottom: 1px solid #CCC;margin-top: 20px;margin-bottom: 10px;'></div>
-          <div style='color: #008;'><b>Réinitialiser</b></div>
-          <div style='height: 5px;'></div>
-          <span class='classAdminInfo'>Tout</span>
-          <button id='butAdminEffacerTout' class='classAdminBouton' onclick='ButAdminEffacerToutClick()'>Effacer</button><br>
-          <div style='font-size: 0.8em;'>Prénom, Itinéraire, Positions, Consultations</div>
-          <br>
-          <br>
-          <div id='txtMiseAJour' style='display: none;'>
-          Note : la mise à jour sera faite à la fermeture de ce menu.
-          </div>
-        </div>
-
-        <!-- Menu pour la carte avec Radio Buttons -->
-        <div id="panChoixCarte">
-          <label><input type="radio" class='classTexteMenu' id='idOsm' name="fondCarte" onclick="SelectionnerFond('osm')" checked>OpenStreetMap&nbsp;
-          </label><br>
-          <label><input type="radio" class='classTexteMenu' id='idTopo' name="fondCarte" onclick="SelectionnerFond('topo')">OpenTopMap
-          </label><br>
-          <label><input type="radio" class='classTexteMenu' id='idIgnPlan' name="fondCarte" onclick="SelectionnerFond('ignPlan')">IGN Plan
-          </label><br>
-          <label><input type="radio" class='classTexteMenu' id='idSatellite' name="fondCarte" onclick="SelectionnerFond('satellite')">Satellite
-          </label>
-        </div>
-
-        <!-- Boutons choix affichage positions -->
-        <div id='panBoutonsPositions'>
-          <b>Position :</b>
-          <label><input type="radio" class='classTexteMenu' id='idPositionLast' name="ChoixAffichagePositions" onclick="SelectionnerChoixPosition('last')" checked>Dernière</label>
-          <label><input type="radio" class='classTexteMenu' id='idPositionAll' name="ChoixAffichagePositions" onclick="SelectionnerChoixPosition('all')">Toutes</label>
-        </div>
-
+      <!-- Boutons choix affichage positions -->
+      <div id='panBoutonsPositions'>
+        <b>Position :</b>
+        <label><input type="radio" class='classTexteMenu' id='idPositionLast' name="ChoixAffichagePositions" onclick="SelectionnerChoixPosition('last')" checked>Dernière</label>
+        <label><input type="radio" class='classTexteMenu' id='idPositionAll' name="ChoixAffichagePositions" onclick="SelectionnerChoixPosition('all')">Toutes</label>
       </div>
 
       <!----- PARTIE Titre ----->
       <div id='panTitreSuivi' style='font-size: 1.8em;'>
         <span id='txtTitre' onclick='SequenceAdminOn()'>Suivi de</span>
-        <span id='txtPrenom' style='opacity: 0;'>&nbsp;</span>
+        <span id='txtPrenom'>&nbsp;</span>
         <span id='txtPourcentage'></span>
       </div>
 
@@ -206,7 +98,145 @@
 
       <!----- PARTIE Map ----->
       <div id='map'></div>
+    </div>
 
+    <!----- ECRAN Param See ---->
+    <link rel='stylesheet' type='text/css' href='paramSee.css'>
+    <script src='paramSee.js'></script>
+    <div id='scrParamSee'>
+      <div class='ClassBHaut' id='BarreParamSeeHaut'>
+        <button class='ClassBut' id='ButParamSeeAnnuler' onclick='ButParamSeeAnnulerClick()'></button>
+        &nbsp;
+        <button class='ClassBut' id='ButParamSeeValider' onclick='ButParamSeeValiderClick()'></button>
+        &nbsp; PARAMETRES
+      </div>
+      <div style='height: 60px;'></div>
+
+      <!-- Cloud -->
+      <div style='font-size: 1.2em;'><b>Liste des ID</b></div>
+      <div style='height: 5px;'></div>
+
+      <!-- ID Principal -->
+      <button id='ButPanIdPrincipal' onclick='TogglePanId("Principal")'>+</button>
+      ID Principal :
+      <span id='TxtTitreIdPrincipal'></span>
+      <div id='panIdPrincipal' style='display: none;'>
+        <textarea type='texte' id='TxtIdPrincipal' oninput='ChampModifie()'></textarea><br>
+        <button id='ButTesterIdPrincipal' onclick='ButTesterIdCommonClick("Principal")'>Tester</button> <span id='TxtTestIdPrincipal'></span>
+        <div style='height: 20px;'></div>
+      </div>
+      <div style='height: 5px;'></div>
+
+      <!-- ID Secondaire 1 -->
+      <button id='ButPanIdSecondaire1' onclick='TogglePanId("Secondaire1")'>+</button>
+      <input type='checkbox' id='ChkIDSecondaire1'>
+      ID Secondaire 1 :
+      <span id='TxtTitreIdSecondaire1'></span>
+      <div id='panIdSecondaire1' style='display: none;'>
+        <textarea type='texte' id='TxtIdSecondaire1' oninput='ChampModifie()'></textarea><br>
+        <button id='ButTesterIdSecondaire1' onclick='ButTesterIdCommonClick("Secondaire1")'>Tester</button> <span id='TxtTestIdSecondaire1'></span>
+        <div style='height: 20px;'></div>
+      </div>
+      <div style='height: 5px;'></div>
+
+      <!-- ID Secondaire 2 -->
+      <button id='ButPanIdSecondaire2' onclick='TogglePanId("Secondaire2")'>+</button>
+      <input type='checkbox' id='ChkIDSecondaire2'>
+      ID Secondaire 2 :
+      <span id='TxtTitreIdSecondaire2'></span>
+      <div id='panIdSecondaire2' style='display: none;'>
+        <textarea type='texte' id='TxtIdSecondaire2' oninput='ChampModifie()'></textarea><br>
+        <button id='ButTesterIdSecondaire2' onclick='ButTesterIdCommonClick("Secondaire2")'>Tester</button> <span id='TxtTestIdSecondaire2'></span>
+        <div style='height: 20px;'></div>
+      </div>
+      <div style='height: 5px;'></div>
+
+      <!-- ID Secondaire 3 -->
+      <button id='ButPanIdSecondaire3' onclick='TogglePanId("Secondaire3")'>+</button>
+      <input type='checkbox' id='ChkIDSecondaire3'>
+      ID Secondaire 3 :
+      <span id='TxtTitreIdSecondaire3'></span>
+      <div id='panIdSecondaire3' style='display: none;'>
+        <textarea type='texte' id='TxtIdSecondaire3' oninput='ChampModifie()'></textarea><br>
+        <button id='ButTesterIdSecondaire3' onclick='ButTesterIdCommonClick("Secondaire3")'>Tester</button> <span id='TxtTestIdSecondaire3'></span>
+        <div style='height: 20px;'></div>
+      </div>
+
+      <!-- Séparation -->
+      <div style='height: 1px;border-bottom: 1px solid #CCC;margin-top: 20px;margin-bottom: 10px;'></div>
+
+      <!-- Code confidentiel -->
+      <div style='font-size: 1.2em;'><b>Code confidentiel</b></div>
+      <div style='height: 5px;'></div>
+      <input class='classAdminInput' type="text" id='TxtCodeConfidentiel'>
+      <button id='ButVerifierCodeConfidentiel' onclick='ButVerifierCodeConfidentielClick()'>Vérifier</button>
+      <span id='TxtTestCode' class='classAdminTest'></span>
+
+      <!-- Séparation -->
+      <div style='height: 1px;border-bottom: 1px solid #CCC;margin-top: 20px;margin-bottom: 10px;'></div>
+
+      <!-- Menu Admin Après code confidentiel -->
+      <div id='PanCommandesAdmin' style='display: none;'>
+        <div style='font-size: 1.2em;'><b>Prénom</b></div>
+        <div style='height: 5px;'></div>
+        <input id='txtAdminPrenom' class='classAdminInput' type='text' placeholder="">
+        <button id='butAdminModifierPrenom' onclick='ButAdminModifierPrenomClick()'>Modifier</button>
+        <span id='TxtTestPrenom' class='classAdminTest'></span>
+
+        <!-- Séparation -->
+        <div style='height: 1px;border-bottom: 1px solid #CCC;margin-top: 20px;margin-bottom: 10px;'></div>
+        <div style='font-size: 1.2em;'><b>Itinéraire</b></div>
+        <div style='height: 5px;'></div>
+        <div class='classAdminSTitre'>Tracé</div>
+        <span class='classAdminInfo' id='txtAdminNbPoints' >0 point</span>
+        <button id='butAdminCharger' onclick='ButAdminChargerClick()'>Charger</button>
+        <span id='TxtTestChargerItineraire' class='classAdminTest'></span>
+        <br>
+        <div id='txtAdminDebug' style='font-size: 0.8em; display: none;'></div>
+        <div class='classAdminSTitre'>Nom actuel</div>
+        <input id='txtAdminNomItineraire' class='classAdminInput' type='text' placeholder="">
+        <button id='butAdminModifierNom' onclick='ButAdminModifierNomClick()'>Modifier</button>
+        <span id='TxtTestNomItineraire' class='classAdminTest'></span>
+
+        <!-- Séparation -->
+        <div style='height: 1px;border-bottom: 1px solid #CCC;margin-top: 20px;margin-bottom: 10px;'></div>
+        <div style='font-size: 1.2em;'><b>Positions</b></div>
+        <div style='height: 5px;'></div>
+        <span class='classAdminInfo'>Dernière position</span>
+        <button id='butAdminEffacerDernierePosition' onclick='ButAdminEffacerDernierePositionClick()'>Effacer</button>
+        <span id='TxtTestEffacerDernierePosition' class='classAdminTest'></span>
+        <div style='height: 5px;'></div>
+        <span class='classAdminInfo' id='txtAdminNbPositions'>0 position</span>
+        <button id='butAdminEffacerToutesPositions' class='classAdminBouton' onclick='ButAdminEffacerToutesPositionsClick()'>Effacer</button>
+        <span id='TxtTestEffacerToutesPositions' class='classAdminTest'></span>
+
+        <!-- Séparation -->
+        <div style='height: 1px;border-bottom: 1px solid #CCC;margin-top: 20px;margin-bottom: 10px;'></div>
+        <div style='font-size: 1.2em;'><b>Consultations</b></div>
+        <div style='height: 5px;'></div>
+        <span class='classAdminInfo' id='txtAdminNbConsultations'>0 consultation</span>
+        <button id='butAdminEffacerToutesConsultations' class='classAdminBouton' onclick='ButAdminEffacerToutesConsultationsClick()'>Effacer</button>
+        <span id='TxtTestEffacerConsultations' class='classAdminTest'></span>
+        <div style='height: 5px;'></div>
+        <div style='font-size: 0.9em;'><i>(Consultations faites par la Famille)</i></div>
+
+        <!-- Séparation -->
+        <div style='height: 1px;border-bottom: 1px solid #CCC;margin-top: 20px;margin-bottom: 10px;'></div>
+        <div style='font-size: 1.2em;'><b>Réinitialiser</b></div>
+        <div style='height: 5px;'></div>
+        <span class='classAdminInfo'>Tout</span>
+        <button id='butAdminEffacerTout' onclick='ButAdminEffacerToutClick()'>Effacer</button>
+        <span id='TxtTestEffacerTout' class='classAdminTest'></span>
+        <div style='height: 5px;'></div>
+        <div style='font-size: 0.9em;'><i>(Prénom, Itinéraire, Positions, Consultations)</i></div>
+
+        <!-- Séparation -->
+        <div style='height: 1px;border-bottom: 1px solid #CCC;margin-top: 20px;margin-bottom: 10px;'></div>
+        <div style='font-size: 1.2em;'><b>Informations</b></div>
+        <div style='height: 5px;'></div>
+        <div class='classAdminInfo' id='txtVersion'>Version</div>
+      </div>
+      <div style='height: 5px;'></div>
     </div>
 
     <!----- PARTIE Chargement ----->
@@ -217,7 +247,7 @@
 
   <!----- CONTAINER BOTTOM ------------------------------------------------------------------------>
   <div id='panBottomContainer'>
-    <span id='spanBottom' class='classTextePetit'>
+    <span id='spanLegende' class='classTextePetit'>
       <span><b>Légende</b>&nbsp;&nbsp;</span>
       <img id='imgLegendeDebut'>
       <span>&nbsp;Début&nbsp;&nbsp;&nbsp;</span>

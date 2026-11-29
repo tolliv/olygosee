@@ -1,4 +1,4 @@
-/* 2611.26e */
+/* 2611.29a */
 /*==================================================================================================
   Il y a deux parties :
   #panTopContainer pour la partie haute de l'écran
@@ -10,7 +10,7 @@
 /* Taille générale du texte */
 HTML, body
 {
-  font-family: verdana;
+  font-family: Verdana, sans-serif;
   font-size: 13px;
   scroll-behavior: smooth;
 }
@@ -68,23 +68,57 @@ HTML, body
 
 /*----- Boutons et menus -------------------------------------------------------------------------*/
 
-/* Conteneur des boutons et menus */
-#panButtonsMenu
+/* Bouton Retour du menu */
+#ButMenuSeeRetour
 {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  gap: 10px;
-  padding: 5px;
-  border-bottom: 1px solid #444;
-  background-color: #CCC;
-  position: fixed;
-  top: 0px;
-  left: 0px;
-  right: 0px;
-  height: 32px;
-  z-index: 1000; /* Panel des boutons et menu */
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3);
+  display: none;
+  background-image: url('imgGauche.png');
+}
+
+/* Bouton Param du menu */
+#ButMenuSeeParam
+{
+  background-image: url('imgParam.png');
+}
+
+/* Bouton Rafraichir du menu */
+#ButMenuSeeRafraichir
+{
+  background-image: url('imgRafraichir.png');
+}
+
+/* Bouton Cartes du menu */
+#ButMenuSeeCartes
+{
+  background-image: url('imgCartes.png');
+}
+
+/* Bouton Partager du menu */
+#ButMenuSeePartager
+{
+  background-image: url('imgPartager.png');
+}
+
+#panTitreSuivi
+{
+  padding-top: 5px;
+}
+
+
+/* Boutons du menu */
+.ButMenuSee
+{
+  width: 46px;
+  height: 46px;
+  border-radius: 23px;
+  background-size: 46px 46px;
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-color: black;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid #222;
+  border-shadow: none;
 }
 
 /* Boutons pour le mode User */
@@ -93,7 +127,7 @@ HTML, body
   height: 32px;
   border-radius: 5px;
   width: 80px;
-  font-family: 'Verdana';
+  font-family: Verdana, sans-serif;
   font-size: 13px;
   z-index: 2; /* Boutons User */
   box-shadow: none;
@@ -108,7 +142,7 @@ HTML, body
   height: 32px;
   border-radius: 5px;
   width: 80px;
-  font-family: 'Verdana';
+  font-family: Verdana, sans-serif;
   font-size: 13px;
   z-index: 2; /* Boutons Admin */
   box-shadow: none;
@@ -140,88 +174,6 @@ HTML, body
   left: -3px;
 }
 
-/* Texte du menu */
-.classTexteMenu
-{
-  margin-top: 6px;
-  margin-bottom: 5px;
-}
-
-/* Panneau des commandes admin */
-#panAdminCommandes
-{
-  display: none;
-  position: fixed;
-  background: #FFF;
-  border: 1px solid #888;
-  z-index: 1001; /* Panel Admin */
-  border-radius: 5px;
-  overflow: hidden;
-  padding: 10px;
-  box-shadow: 8px 8px 8px rgba(0, 0, 0, 0.4);
-  left: 10px;
-  width: 260px;
-  bottom: 10px;
-  overflow-y: auto;
-}
-
-/* Sous-titre du menu admin */
-.classAdminSTitre
-{
-  position: relative;
-  margin: 0px;
-  padding: 0px;
-  left: 0px;
-  width: 140px;
-  font-size: 1em;
-  font-weight: bold;
-}
-
-/* Info du menu admin */
-.classAdminInfo
-{
-  display: inline-block;
-  position: relative;
-  margin: 0px;
-  padding: 0px;
-  padding-top: 2px;
-  left: 0px;
-  height: 20px;
-  width: 155px;
-  border: 1px solid #FFF;
-  background-color: #FFF;
-}
-
-/* Input du menu admin */
-.classAdminInput
-{
-  position: relative;
-  margin: 0px;
-  left: 0px;
-  width: 155px;
-  color: #000;
-  font-family: verdana;
-  font-size: 13px;
-}
-
-/* Boutons du menu admin */
-.classAdminBouton
-{
-  position: absolute;
-  left: 180px;
-  width: 80px;
-  font-family: verdana;
-  font-size: 13px;
-  background-color: #DDD;
-  box-shadow: none;
-  border-radius: 5px;
-  padding: 2px;
-  cursor: pointer;
-  border: 1px solid #CCC;
-  box-sizing: border-box;
-}
-
-
 /*----- Démarrage  -------------------------------------------------------------------------------*/
 /* Panel de démarrage */
 #panDemarrage
@@ -231,13 +183,6 @@ HTML, body
   margin-left: auto;
   margin-right: auto;
   padding: 0px;
-}
-
-/* Eléments pendant le démarrage */
-#txtTitreOlySee
-{
-  font-size: 1.8em;
-  text-align: center;
 }
 
 /* Image de démarrage */
@@ -583,7 +528,7 @@ HTML, body
 
 /* Texte bas de page */
 /* Invisible par défaut pour avoir le redimensionnement automatique */
-#spanBottom
+#spanLegende
 {
   opacity: 0;
   background-color: #FFF;

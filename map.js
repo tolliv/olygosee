@@ -1,4 +1,4 @@
-// 2611.26e
+// 2611.29a
 //==================================================================================================
 // Gestion de la carte
 //==================================================================================================
@@ -394,5 +394,5 @@ function SelectionnerFond(nomFond)
 
     // Fermer le menu après sélection
     pid('panChoixCarte').style.display = 'none';
-    BoutonEtat('butChoixCarte', 'inactif');
+    BoutonEtat('ButMenuSeeCartes', 'inactif');
 }

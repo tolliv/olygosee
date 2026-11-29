@@ -1,0 +1,127 @@
+/* 2611.29a */
+
+/* Taille générale du texte */
+HTML, body
+{
+  font-family: Verdana, sans-serif;
+  font-size: 13px;
+  scroll-behavior: smooth;
+}
+
+/*----- Démarrage  -------------------------------------------------------------------------------*/
+/* Panel de démarrage */
+#panDemarrage
+{
+  width: 100%;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0px;
+}
+
+/* Eléments pendant le démarrage */
+#txtTitreOlySee
+{
+  font-size: 1.8em;
+  text-align: center;
+}
+
+/* Image de démarrage */
+#imgOlySee
+{
+  display: block;
+  max-width: 296px;
+  width: 60%;
+  height: auto;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 10px;
+}
+
+/* Texte sous l'image */
+#txtDemarrage
+{
+  text-align: center;
+}
+
+/* Container pour l'identification de l'admin */
+#panAdminConnexion
+{
+  display: none;
+  margin-top: 0px;
+}
+
+/* Position du titre de la zone de saisie */
+.classSaisieTitre
+{
+  width: 100%;
+  margin-left: 0px;
+  margin-right: 0px;
+  margin-bottom: 2px;
+  font-weight: bold;
+}
+
+/* Position du texte de la zone de saisie */
+.classSaisieTexte
+{
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Bouton de validation */
+.classeValidationBoutons
+{
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  width: 200px;
+  height: 30px;
+  border-radius: 5px;
+  border: 1px solid #CCC;
+  background: #EEE;
+  user-select: none;
+  cursor: pointer;
+}
+
+/* Bouton de copie */
+.classeCopierBoutons
+{
+  display: inline-block;
+  margin-bottom: 0px;
+  margin-top: 0px;
+  margin-left: 5px;
+  padding: 0px;
+  width: 60px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1px solid #CCC;
+  background: #EEE;
+  user-select: none;
+  cursor: pointer;
+}
+
+#txtValiderErreur
+{
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+/* Panel des liens générés */
+#panLiens
+{
+  display: none;
+}
+
+/* Classe pour afficher les liens */
+.classLink
+{
+  display: block;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  word-break: break-all;
+  white-space: normal;
+  font-size: 0.8em;
+  color: #00F;
+}
