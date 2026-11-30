@@ -1,5 +1,5 @@
-const VersionSW = "2611.30f";
-const APP_CACHE_NAME = "OlyGoApp"+ VersionSW;
+const VersionSW = "2611.30u";
+const APP_CACHE_NAME = "OlyGoApp" + VersionSW;
 const TILE_CACHE_NAME = "OlyGoTiles";
 const ASSETS = [
   'adrServerSee.js',
@@ -64,19 +64,81 @@ const ASSETS = [
 ];
 
 //--------------------------------------------------------------------------------------------------
-// Installation : Mise en cache des fichiers si changement du sw.js
+// Limite de taille du cache TILE_CACHE_NAME
 //--------------------------------------------------------------------------------------------------
+async function limitCacheSize(cacheName, maxItems)
+{
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  if (keys.length > maxItems) {
+    await cache.delete(keys[0]);
+    await limitCacheSize(cacheName, maxItems);
+  }
+}
+
+//-------------------------------------------------------------------------
+// Installation : On ne fait RIEN ici pour éviter le téléchargement auto
+//-------------------------------------------------------------------------
 self.addEventListener('install', (event) =>
 {
-  event.waitUntil(
-    caches.open(APP_CACHE_NAME)
-      .then((cache) =>
+  console.log("Réception d'une demande Install");
+});
+
+//-------------------------------------------------------------------------
+// Réception du message : téléchargement à la demande
+//-------------------------------------------------------------------------
+self.addEventListener('message', (event) =>
+{
+  // Mise en cache suite à la demande de l'utilisateur
+  if (event.data && event.data.type === 'SKIP_WAITING_AND_RECACHE')
+  {
+    event.waitUntil(
+      caches.open(APP_CACHE_NAME).then((cache) =>
       {
-        console.log('Installation nouvelle version :', APP_CACHE_NAME);
+        console.log("Téléchargement en cours ...");
+
+        // On télécharge tous les assets
         return cache.addAll(ASSETS);
+      }).then(() =>
+      {
+        // Une fois le cache rempli, on force l'activation
+        console.log("Téléchargement terminé.")
+        self.skipWaiting();
       })
+    );
+  }
+
+  // Lecture de la nouvelle version
+  if (event.data && event.data.type === 'GET_VERSION')
+  {
+    // On répond au port envoyé par le client
+    event.ports[0].postMessage({ version: VersionSW });
+  }
+});
+
+//-------------------------------------------------------------------------
+// Activation : Nettoyage des anciens caches uniquement quand le SW prend le contrôle
+//-------------------------------------------------------------------------
+self.addEventListener('activate', (event) =>
+{
+  event.waitUntil(
+    caches.keys().then((cacheNames) =>
+    {
+      return Promise.all(
+        cacheNames.map((cacheName) =>
+        {
+          if (cacheName !== APP_CACHE_NAME && cacheName !== TILE_CACHE_NAME)
+          {
+            console.log('Suppression ancien cache', cacheName);
+            return caches.delete(cacheName);
+          }
+        })
+      );
+    }).then(() =>
+    {
+      return self.clients.claim();
+    })
   );
-  self.skipWaiting();
 });
 
 //--------------------------------------------------------------------------------------------------
@@ -134,86 +196,7 @@ self.addEventListener('fetch', (event) =>
       });
     }).catch(() =>
     {
-      // Retourner une image par défaut si hors-ligne et tuile non cachée
+      // Hors-ligne et ressource absente du cache
     })
   );
 });
-
-//--------------------------------------------------------------------------------------------------
-// Activation nouveau Service Worker : nettoyage des anciens caches
-//--------------------------------------------------------------------------------------------------
-self.addEventListener('activate', (event) =>
-{
-  event.waitUntil(
-    caches.keys().then((cacheNames) =>
-    {
-      return Promise.all([
-        cacheNames.map((cacheName) =>
-        {
-          if (cacheName.startsWith("OlyGoApp") && (cacheName !== APP_CACHE_NAME))
-          {
-            console.log('Suppression ancien cache :', cacheName);
-            return caches.delete(cacheName);
-          }
-        }),
-        self.clients.claim()
-      ]);
-    })
-  );
-  console.log('Activation du nouveau SW');
-});
-
-//--------------------------------------------------------------------------------------------------
-// Commande manuelle depuis la page : purge et re-téléchargement complet des ASSETS
-//--------------------------------------------------------------------------------------------------
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'FORCE_RECACHE') {
-    event.waitUntil(
-      (async () => {
-        const names = await caches.keys();
-        await Promise.all(
-          names
-            .filter((name) => name.startsWith("OlyGoApp"))
-            .map((name) => caches.delete(name))
-        );
-        await recacheAssetsFresh();
-      })()
-    );
-  }
-});
-
-//--------------------------------------------------------------------------------------------------
-// Fonction de limite de taille du cache TILE_CACHE_NAME
-//--------------------------------------------------------------------------------------------------
-async function limitCacheSize(cacheName, maxItems)
-{
-  const cache = await caches.open(cacheName);
-  const keys = await cache.keys();
-  if (keys.length > maxItems)
-  {
-    // Supprime la plus ancienne (la première de la liste)
-    await cache.delete(keys[0]);
-    // Récursivité pour s'assurer qu'on repasse sous la limite
-    limitCacheSize(cacheName, maxItems);
-  }
-}
-
-//--------------------------------------------------------------------------------------------------
-// Recharger proprement tous les ASSETS en contournant le cache HTTP
-//--------------------------------------------------------------------------------------------------
-async function recacheAssetsFresh()
-{
-  const cache = await caches.open(APP_CACHE_NAME);
-
-  await Promise.all(
-    ASSETS.map(async (asset) =>
-    {
-      const request = new Request(asset, { cache: 'reload' });
-      const response = await fetch(request);
-      if (response.ok)
-      {
-        await cache.put(asset, response);
-      }
-    })
-  );
-}

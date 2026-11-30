@@ -1,4 +1,4 @@
-<!-- OlyGo 2611.30f -->
+<!-- OlyGo 2611.30u -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -83,19 +83,19 @@
   <button id='ButOuvrirOlySeeDepuisParam' onclick='ButOuvrirOlySeeDepuisParamClick()'>OlySee</button>
   <div style='height: 10px;'></div>
 
-  &nbsp;Synchronisation automatique <input type='checkbox' id='ChkSynchronisation' checked><br>
+  Synchronisation automatique <input type='checkbox' id='ChkSynchronisation' checked><br>
   &nbsp;<small><i>Concerne MSG, ROUTE et les Emplacements météo</i></small>
   <!----------------- Séparateur ------------------------------------------------->
   <div style='height: 14px; border-bottom: 1px solid #CCC;margin-bottom: 15px;'></div>
 
   <!-- Géolocalisation -->
   <div style='font-size: 1.2em;'><b>Paramètres de géolocalisation</b></div>
-  &nbsp;Seuil de précision <input class='ZoneParamSaisie' type='text' id='TxtPrecision' value='15'> mètres max.<br>
+  Seuil de précision <input class='ZoneParamSaisie' type='text' id='TxtPrecision' value='15'> mètres max.<br>
     <div style='height: 10px;'></div>
-  &nbsp;Temps de géolocalisation <input class='ZoneParamSaisie' type='text' id='TxtTempsMaxLocalisation' value='30'> secondes max.<br>
+  Temps de géolocalisation <input class='ZoneParamSaisie' type='text' id='TxtTempsMaxLocalisation' value='30'> secondes max.<br>
     <div style='height: 10px;'></div>
-  &nbsp;Simulation géolocalisation <input type='checkbox' id='ChkSimulation'><br>
-  &nbsp;lat,lon = <input class='ZoneParamSaisie' type='text' id='TxtCoordonnees' value="48.85826187,2.29449563"><br>
+  Simulation géolocalisation <input type='checkbox' id='ChkSimulation'><br>
+  lat,lon = <input class='ZoneParamSaisie' type='text' id='TxtCoordonnees' value="48.85826187,2.29449563"><br>
   <div style='height: 5px;'></div>
   <button id="ButTesterGeoloc" onclick="ButTesterGeolocClick()">Tester</button> <span id='txtResultatTestGeoloc'></span>
   <div style='height: 5px;'></div>
@@ -105,40 +105,40 @@
 
   <!-- Météo -->
   <div style='font-size: 1.2em;'><b>Paramètres pour la météo</b></div>
-  &nbsp;Seuil de vent <input class='ZoneParamSaisie' type='text' id='TxtSeuilVent' value='10'> km/h min.<br>
+  Seuil de vent <input class='ZoneParamSaisie' type='text' id='TxtSeuilVent' value='10'> km/h min.<br>
   <div style='height: 10px;'></div>
 
-  &nbsp;Choix du modèle par défaut<br>
+  Choix du modèle par défaut<br>
   <div>
-    &nbsp;<input type="radio" id="RadArome"  name="modeleMeteo" value="AROME" checked><label for="RadArome">AROME France</label><br>
-    &nbsp;<input type="radio" id="RadArpege" name="modeleMeteo" value="ARPEGE"><label for="RadArpege">ARPEGE Europe</label><br>
-    &nbsp;<input type="radio" id="RadIcon"   name="modeleMeteo" value="ICON"><label for="RadIcon">ICON Europe</label><br>
-    &nbsp;<input type="radio" id="RadEcmwf"  name="modeleMeteo" value="ECMWF"><label for="RadEcmwf">ECMWF IFS</label>
+    <input type="radio" id="RadArome"  name="modeleMeteo" value="AROME" checked><label for="RadArome">AROME France</label><br>
+    <input type="radio" id="RadArpege" name="modeleMeteo" value="ARPEGE"><label for="RadArpege">ARPEGE Europe</label><br>
+    <input type="radio" id="RadIcon"   name="modeleMeteo" value="ICON"><label for="RadIcon">ICON Europe</label><br>
+    <input type="radio" id="RadEcmwf"  name="modeleMeteo" value="ECMWF"><label for="RadEcmwf">ECMWF IFS</label>
   </div>
   <div style='height: 10px;'></div>
 
-  &nbsp;Nombre de jours de prévision <input class='ZoneParamSaisie' type='text' id='TxtNbJours' value='4'>
+  Nombre de jours de prévision <input class='ZoneParamSaisie' type='text' id='TxtNbJours' value='4'>
 
   <!----------------- Séparateur ------------------------------------------------->
   <div style='height: 14px; border-bottom: 1px solid #CCC;margin-bottom: 15px;'></div>
 
   <!-- Personnalisation de l'affichage -->
   <div style='font-size: 1.2em;'><b>Personnalisation de l'affichage</b></div>
-  &nbsp;Taille de la police <input class='ZoneParamSaisie' type='text' id='TxtTaillePolice' value='14'><br>
+  Taille de la police <input class='ZoneParamSaisie' type='text' id='TxtTaillePolice' value='14'><br>
 
   <!----------------- Séparateur ------------------------------------------------->
   <div style='height: 14px; border-bottom: 1px solid #CCC;margin-bottom: 15px;'></div>
 
   <!-- Informations -->
   <div style='font-size: 1.2em;'><b>Informations système</b></div>
-  &nbsp;<span id='TxtVersion'>Version de l'application</span><br>
-  &nbsp;<span id='TxtPlateforme'>Plateforme</span><br>
-  &nbsp;<span id='TxtReseau'>Accès réseau</span><br>
-  &nbsp;<span id='TxtPersistance'>Persistance mémoire</span><br>
-  &nbsp;<span id='TxtMemoryUsed'></span>
-  <div style='height: 5px;'></div>
-  &nbsp;Forcer la mise à jour<br>
-  <button id='ButForcerMAJ' onclick='ButForcerMAJClick()'>Forcer</button> <span id='txtResultatForceMAJ'></span>
+  <div id='TxtPlateforme'>Plateforme</div>
+  <div id='TxtReseau'>Accès réseau</div>
+  <div id='TxtPersistance'>Persistance mémoire</div>
+  <div id='TxtMemoryUsed'></div>
+  <div id='TxtVersion'>Version actuelle de l'application</div>
+  <div id='TxtMAJ'>Mise à jour : <b>aucune</b></div>
+  <div style='height: 2px;'></div>
+  <button id='ButInstallerMAJ' onclick='ButInstallerMAJClick()' style='display: none;'>Installer</button>
   <div style='height: 5px;'></div>
 </div>
 <script src="paramGo.js"></script>

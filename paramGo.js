@@ -459,25 +459,13 @@ async function CheckAndRequestPersistance()
 }
 
 //--------------------------------------------------------------------------------------------------
-// Forcer la mise à jour de l'application
+// Installer la mise à jour de l'application
 //--------------------------------------------------------------------------------------------------
-async function ButForcerMAJClick()
+async function ButInstallerMAJClick()
 {
-  BoutonEtat('ButForcerMAJ', 'actif');
-  pid('txtResultatForceMAJ').innerHTML = "En cours...";
+  BoutonEtat('ButInstallerMAJ', 'actif');
+  pid('TxtMAJ').innerHTML = "Mise à jour : <b>en cours...</b>";
+  gNetWorker.postMessage({ type: 'SKIP_WAITING_AND_RECACHE' });
 
-  if (navigator.serviceWorker.controller)
-  {
-    navigator.serviceWorker.controller.postMessage(
-    {
-      type: 'FORCE_UPDATE'
-    });
-
-    await sleep(1000);
-    window.location.reload();
-  }
-  else
-  {
-    pid('txtResultatForceMAJ').innerHTML = "Erreur du Service Worker";
-  }
+  // Il y a un reload à la fin donc ce n'est pas la peine d'afficher quoique ce soit
 }

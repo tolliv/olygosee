@@ -5,45 +5,72 @@ let sPlateforme = "Unknown";
 let iSeuilPrecision;                  // Paramètre mémorisé
 let gTempsMaxLocalisation = 10;       // Paramètre mémorisé
 let gNewVersion = "";
+let gNetWorker = null;
 
 //--------------------------------------------------------------------------------------------------
-// Initialisations
+// Installation du Service Worker
 //--------------------------------------------------------------------------------------------------
-
-//----- Installation du Service Worker -----
 if ('serviceWorker' in navigator)
 {
-  // updateViaCache: 'none' force le navigateur à ignorer son cache HTTP
-  const registrationPromise = navigator.serviceWorker.register('./sw.js',
+  window.addEventListener('load', () =>
   {
-    updateViaCache: 'none'
-  });
-
-  registrationPromise.then(registration =>
-  {
-    // Force une vérification de mise à jour à chaque chargement de la page
-    registration.update();
-
-    // Updatefound
-    registration.addEventListener('updatefound', () =>
+    navigator.serviceWorker.register('./sw.js').then((reg) =>
     {
-      console.log('Nouvelle version du service worker trouvée, installation en cours.');
-      const newWorker = registration.installing;
-      newWorker.addEventListener('statechange', () =>
+      // Vérifie si un SW est déjà en attente au démarrage (ex: après un redémarrage)
+      if (reg.waiting)
       {
-        if (newWorker.state === 'installed')
+        gNetWorker = reg.waiting;
+        console.log("Mise à jour en attente (démarrage)");
+        LitNouvelleVersion();
+      }
+
+      // Détecte si un nouveau SW est trouvé pendant que l'app tourne
+      reg.addEventListener('updatefound', () =>
+      {
+        const newWorker = reg.installing;
+        newWorker.addEventListener('statechange', () =>
         {
-          console.log('Version installée');
-          pid('TxtVersionFuture').innerHTML = "&nbsp;Nouvelle version installée&nbsp;";
-        }
+          console.log("Mise à jour en attente (pendant run)");
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller)
+          {
+            gNetWorker = newWorker;
+            LitNouvelleVersion();
+          }
+        });
       });
     });
-  }).catch(error =>
+  });
+
+  // Recharge la page quand le nouveau SW a pris le contrôle
+  navigator.serviceWorker.addEventListener('controllerchange', () =>
   {
+    console.log("Reload de l'application");
+    window.location.reload();
   });
 }
 
-//----- Gestionnaires d'événements DOM -----
+//--------------------------------------------------------------------------------------------------
+// Lit la nouvelle version
+// Seul le SW la connait pour l'instant
+//--------------------------------------------------------------------------------------------------
+function LitNouvelleVersion()
+{
+  const channel = new MessageChannel();
+  channel.port1.onmessage = (event) =>
+  {
+    const newVersion = event.data.version;
+    pid('TxtMAJ').innerHTML = "Mise à jour : <b>" + newVersion + "</b> disponible";
+    pid('TxtVersionFuture').innerHTML = "&nbsp;version " + newVersion + " disponible&nbsp;";
+    pid('ButInstallerMAJ').style.display = 'block';
+  };
+
+  // On envoie le message au worker en attente
+  gNetWorker.postMessage({ type: 'GET_VERSION' }, [channel.port2]);
+}
+
+//--------------------------------------------------------------------------------------------------
+// Gestionnaire d'événements DOM
+//--------------------------------------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', async function()
 {
    //----- Ecran HOME -----
@@ -54,7 +81,7 @@ document.addEventListener('DOMContentLoaded', async function()
   sPlateforme = getPlatform();
 
   // Dans écran PARAM
-  pid('TxtVersion').innerHTML = "Version de l'application : <b>v" + VERSION + "</b>";
+  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>" + VERSION + "</b>";
   pid('TxtPlateforme').innerHTML= "Plateforme  : <b>" + sPlateforme + "</b>";
 
   // Dans écran HOME
