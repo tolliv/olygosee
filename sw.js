@@ -1,4 +1,4 @@
-const VersionSW = "2611.29a";
+const VersionSW = "2611.30e";
 const APP_CACHE_NAME = "OlyGoApp"+ VersionSW;
 const TILE_CACHE_NAME = "OlyGoTiles";
 const ASSETS = [
@@ -64,22 +64,6 @@ const ASSETS = [
 ];
 
 //--------------------------------------------------------------------------------------------------
-// Fonction de limite de taille du cache TILE_CACHE_NAME
-//--------------------------------------------------------------------------------------------------
-async function limitCacheSize(cacheName, maxItems)
-{
-  const cache = await caches.open(cacheName);
-  const keys = await cache.keys();
-  if (keys.length > maxItems)
-  {
-    // Supprime la plus ancienne (la première de la liste)
-    await cache.delete(keys[0]);
-    // Récursivité pour s'assurer qu'on repasse sous la limite
-    limitCacheSize(cacheName, maxItems);
-  }
-}
-
-//--------------------------------------------------------------------------------------------------
 // Installation : Mise en cache des fichiers si changement du sw.js
 //--------------------------------------------------------------------------------------------------
 self.addEventListener('install', (event) =>
@@ -89,7 +73,7 @@ self.addEventListener('install', (event) =>
       .then((cache) =>
       {
         console.log('Installation nouvelle version :', APP_CACHE_NAME);
-        cache.addAll(ASSETS);
+        return cache.addAll(ASSETS);
       })
   );
   self.skipWaiting();
@@ -166,7 +150,7 @@ self.addEventListener('activate', (event) =>
       return Promise.all([
         cacheNames.map((cacheName) =>
         {
-          if (cacheName.startsWith("OlygoApp") && (cacheName !== APP_CACHE_NAME))
+          if (cacheName.startsWith("OlyGoApp") && (cacheName !== APP_CACHE_NAME))
           {
             console.log('Suppression ancien cache :', cacheName);
             return caches.delete(cacheName);
@@ -176,5 +160,60 @@ self.addEventListener('activate', (event) =>
       ]);
     })
   );
-  console.log('Activation du nouveau SW et prise de contrôle des clients');
+  console.log('Activation du nouveau SW');
 });
+
+//--------------------------------------------------------------------------------------------------
+// Commande manuelle depuis la page : purge et re-téléchargement complet des ASSETS
+//--------------------------------------------------------------------------------------------------
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'FORCE_RECACHE') {
+    event.waitUntil(
+      (async () => {
+        const names = await caches.keys();
+        await Promise.all(
+          names
+            .filter((name) => name.startsWith("OlyGoApp"))
+            .map((name) => caches.delete(name))
+        );
+        await recacheAssetsFresh();
+      })()
+    );
+  }
+});
+
+//--------------------------------------------------------------------------------------------------
+// Fonction de limite de taille du cache TILE_CACHE_NAME
+//--------------------------------------------------------------------------------------------------
+async function limitCacheSize(cacheName, maxItems)
+{
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  if (keys.length > maxItems)
+  {
+    // Supprime la plus ancienne (la première de la liste)
+    await cache.delete(keys[0]);
+    // Récursivité pour s'assurer qu'on repasse sous la limite
+    limitCacheSize(cacheName, maxItems);
+  }
+}
+
+//--------------------------------------------------------------------------------------------------
+// Recharger proprement tous les ASSETS en contournant le cache HTTP
+//--------------------------------------------------------------------------------------------------
+async function recacheAssetsFresh()
+{
+  const cache = await caches.open(APP_CACHE_NAME);
+
+  await Promise.all(
+    ASSETS.map(async (asset) =>
+    {
+      const request = new Request(asset, { cache: 'reload' });
+      const response = await fetch(request);
+      if (response.ok)
+      {
+        await cache.put(asset, response);
+      }
+    })
+  );
+}

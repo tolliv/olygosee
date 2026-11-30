@@ -10,16 +10,17 @@ async function AfficherEcranPARAM()
   // Affichage
   const lConnecte = IsConnected();
   const lIsPersistant = await navigator.storage.persisted();
-  let lPersisted = "";
+  let lPersistanceTexte = "";
   if (lIsPersistant)
-    lPersisted = "Persistance active";
+    lPersistanceTexte = "active";
   else
-    lPersisted = "Persistance inactive";
+    lPersistanceTexte = "inactive";
 
   pid('TxtReseau').innerHTML = "Accès réseau : <b>" + (lConnecte?"Oui":"Non") + "</b>";
   pid('txtResultatTestID').innerHTML = "";
   pid('txtResultatCopierLien').innerHTML = "";
-  pid('TxtMemoryUsed').innerHTML = "Mémoire utilisée : <b>" + ReadStorage() + "</b> " + lPersisted;
+  pid('TxtPersistance').innerHTML = "Mémoire persistante : <b>" + lPersistanceTexte + "</b>";
+  pid('TxtMemoryUsed').innerHTML = "Mémoire utilisée : <b>" + ReadStorage() + "</b> "
   pid('scrParamGo').style.display = 'block';
 }
 
@@ -454,5 +455,29 @@ async function CheckAndRequestPersistance()
       const granted = await navigator.storage.persist();
       console.log("Persistance accordée : " + granted);
     }
+  }
+}
+
+//--------------------------------------------------------------------------------------------------
+// Forcer la mise à jour de l'application
+//--------------------------------------------------------------------------------------------------
+async function ButForcerMAJClick()
+{
+  BoutonEtat('ButForcerMAJ', 'actif');
+  pid('txtResultatForceMAJ').innerHTML = "En cours...";
+
+  if (navigator.serviceWorker.controller)
+  {
+    navigator.serviceWorker.controller.postMessage(
+    {
+      type: 'FORCE_UPDATE'
+    });
+
+    await sleep(1000);
+    window.location.reload();
+  }
+  else
+  {
+    pid('txtResultatForceMAJ').innerHTML = "Erreur du Service Worker";
   }
 }
