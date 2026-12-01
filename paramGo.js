@@ -461,11 +461,39 @@ async function CheckAndRequestPersistance()
 //--------------------------------------------------------------------------------------------------
 // Installer la mise à jour de l'application
 //--------------------------------------------------------------------------------------------------
+let gIsReloadingMAJ = false;
 async function ButInstallerMAJClick()
 {
+  if (gIsReloadingMAJ) return;
+
   BoutonEtat('ButInstallerMAJ', 'actif');
   pid('TxtMAJ').innerHTML = "Mise à jour : <b>en cours...</b>";
-  gNetWorker.postMessage({ type: 'SKIP_WAITING_AND_RECACHE' });
 
-  // Il y a un reload à la fin donc ce n'est pas la peine d'afficher quoique ce soit
+  if (!gNetWorker)
+  {
+    gIsReloadingMAJ = true;
+    window.location.reload();
+    return;
+  }
+
+  const channel = new MessageChannel();
+
+  channel.port1.onmessage = (event) =>
+  {
+    if (event.data && event.data.ok)
+    {
+      if (!gIsReloadingMAJ)
+      {
+        gIsReloadingMAJ = true;
+        window.location.reload();
+      }
+    }
+    else
+    {
+      BoutonEtat('ButInstallerMAJ', 'inactif');
+      pid('TxtMAJ').innerHTML = "Mise à jour : échec !";
+    }
+  };
+
+  gNetWorker.postMessage({ type: 'SKIP_WAITING_AND_RECACHE' }, [channel.port2]);
 }

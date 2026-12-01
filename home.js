@@ -8,67 +8,6 @@ let gNewVersion = "";
 let gNetWorker = null;
 
 //--------------------------------------------------------------------------------------------------
-// Installation du Service Worker
-//--------------------------------------------------------------------------------------------------
-if ('serviceWorker' in navigator)
-{
-  window.addEventListener('load', () =>
-  {
-    navigator.serviceWorker.register('./sw.js').then((reg) =>
-    {
-      // Vérifie si un SW est déjà en attente au démarrage (ex: après un redémarrage)
-      if (reg.waiting)
-      {
-        gNetWorker = reg.waiting;
-        console.log("Mise à jour en attente (démarrage)");
-        LitNouvelleVersion();
-      }
-
-      // Détecte si un nouveau SW est trouvé pendant que l'app tourne
-      reg.addEventListener('updatefound', () =>
-      {
-        const newWorker = reg.installing;
-        newWorker.addEventListener('statechange', () =>
-        {
-          console.log("Mise à jour en attente (pendant run)");
-          if (newWorker.state === 'installed' && navigator.serviceWorker.controller)
-          {
-            gNetWorker = newWorker;
-            LitNouvelleVersion();
-          }
-        });
-      });
-    });
-  });
-
-  // Recharge la page quand le nouveau SW a pris le contrôle
-  navigator.serviceWorker.addEventListener('controllerchange', () =>
-  {
-    console.log("Reload de l'application");
-    window.location.reload();
-  });
-}
-
-//--------------------------------------------------------------------------------------------------
-// Lit la nouvelle version
-// Seul le SW la connait pour l'instant
-//--------------------------------------------------------------------------------------------------
-function LitNouvelleVersion()
-{
-  const channel = new MessageChannel();
-  channel.port1.onmessage = (event) =>
-  {
-    const newVersion = event.data.version;
-    pid('TxtMAJ').innerHTML = "Mise à jour : <b>" + newVersion + "</b> disponible";
-    pid('TxtVersionFuture').innerHTML = "&nbsp;version " + newVersion + " disponible&nbsp;";
-    pid('ButInstallerMAJ').style.display = 'block';
-  };
-
-  // On envoie le message au worker en attente
-  gNetWorker.postMessage({ type: 'GET_VERSION' }, [channel.port2]);
-}
-
-//--------------------------------------------------------------------------------------------------
 // Gestionnaire d'événements DOM
 //--------------------------------------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', async function()
@@ -87,7 +26,12 @@ document.addEventListener('DOMContentLoaded', async function()
   // Dans écran HOME
   pid('TxtVersionActuelle').innerHTML = "Version " + VERSION;
 
-  console.log("Serveur OlySee: " + gServerSee);
+  if (gServerSee.includes("github"))
+    console.log("Serveur OlySee github");
+  else if (gServerSee.includes("netlify"))
+    console.log("Serveur OlySee netlify");
+  else
+    console.log("Serveur OlySee ???");
 
   // Affichage de l'écran HOME
   AfficherEcranHOME();

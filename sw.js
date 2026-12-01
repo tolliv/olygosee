@@ -1,4 +1,4 @@
-const VersionSW = "2611.30x";
+const VersionSW = "2612.01g";
 const APP_CACHE_NAME = "OlyGoApp" + VersionSW;
 const TILE_CACHE_NAME = "OlyGoTiles";
 const ASSETS = [
@@ -42,6 +42,7 @@ const ASSETS = [
   'imgRequetes.png',
   'imgRoute.png',
   'imgValider.png',
+  'installSw.js',
   'main.css',
   'main.js',
   'map.css',
@@ -63,25 +64,12 @@ const ASSETS = [
   'version.js',
 ];
 
-//--------------------------------------------------------------------------------------------------
-// Limite de taille du cache TILE_CACHE_NAME
-//--------------------------------------------------------------------------------------------------
-async function limitCacheSize(cacheName, maxItems)
-{
-  const cache = await caches.open(cacheName);
-  const keys = await cache.keys();
-  if (keys.length > maxItems) {
-    await cache.delete(keys[0]);
-    await limitCacheSize(cacheName, maxItems);
-  }
-}
-
 //-------------------------------------------------------------------------
 // Installation : On ne fait RIEN ici pour éviter le téléchargement auto
 //-------------------------------------------------------------------------
 self.addEventListener('install', (event) =>
 {
-  console.log("Réception d'une demande Install");
+  console.log("Demande Install du sw");
 });
 
 //-------------------------------------------------------------------------
@@ -92,19 +80,19 @@ self.addEventListener('message', (event) =>
   // Mise en cache suite à la demande de l'utilisateur
   if (event.data && event.data.type === 'SKIP_WAITING_AND_RECACHE')
   {
-    event.waitUntil(
-      caches.open(APP_CACHE_NAME).then((cache) =>
-      {
-        console.log("Téléchargement en cours ...");
+    const replyPort = event.ports && event.ports[0];
 
-        // On télécharge tous les assets
-        return cache.addAll(ASSETS);
-      }).then(() =>
-      {
-        // Une fois le cache rempli, on force l'activation
-        console.log("Téléchargement terminé.")
-        self.skipWaiting();
-      })
+    event.waitUntil(
+     forcerRecacheAssets(APP_CACHE_NAME, ASSETS)
+       .then(async () =>
+       {
+         await self.skipWaiting();
+         if (replyPort) replyPort.postMessage({ ok: true });
+       })
+       .catch((err) =>
+       {
+         if (replyPort) replyPort.postMessage({ ok: false, error: err.message });
+       })
     );
   }
 
@@ -115,6 +103,43 @@ self.addEventListener('message', (event) =>
     event.ports[0].postMessage({ version: VersionSW });
   }
 });
+
+//--------------------------------------------------------------------------------------------------
+// Recache tous les fichiers
+//--------------------------------------------------------------------------------------------------
+async function forcerRecacheAssets(cacheName, assets)
+{
+  const cache = await caches.open(cacheName);
+  const enEchec = [];
+
+  for (const asset of assets)
+  {
+    try
+    {
+      const req = new Request(asset, { cache: 'reload' });
+      const resp = await fetch(req);
+      if (!resp.ok)
+      {
+        enEchec.push(`${asset} (${resp.status})`);
+        continue;
+      }
+      await cache.put(asset, resp);
+    }
+    catch (e)
+    {
+      enEchec.push(`${asset} (réseau)`);
+    }
+  }
+
+  if (enEchec.length > 0)
+  {
+    console.log("Erreur SW fichiers en échec : " + enEchec.join(", "));
+  }
+  else
+  {
+    console.log("ServiceWorker mise en cache terminée");
+  }
+}
 
 //-------------------------------------------------------------------------
 // Activation : Nettoyage des anciens caches uniquement quand le SW prend le contrôle
@@ -142,61 +167,66 @@ self.addEventListener('activate', (event) =>
 });
 
 //--------------------------------------------------------------------------------------------------
-// Stratégie : Répondre avec le cache si hors-ligne
+// Stratégie : Cache First (Le cache d'abord, sinon réseau)
 //--------------------------------------------------------------------------------------------------
-self.addEventListener('fetch', (event) =>
-{
+self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // Les requêtes supabase ne sont pas gérées par le SW
-  if (url.hostname.includes('supabase.co'))
-  {
-    return;
-  }
-
-  // Ne pas mettre en cache les requêtes non-GET (Supabase utilise souvent POST/PATCH)
-  if (event.request.method !== 'GET')
-  {
+  // 1. Ignorer Supabase et les méthodes non-GET (pas de mise en cache possible)
+  if (url.hostname.includes('supabase.co') || event.request.method !== 'GET') {
     return;
   }
 
   const isTileRequest = url.hostname.includes('tile.openstreetmap.org') || url.pathname.includes('/tiles/');
 
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: isTileRequest }).then((response) =>
-    {
-      // Si la ressource est dans le cache, on la retourne
-      if (response)
-        return (response);
+    // On cherche dans tous les caches disponibles
+    caches.match(event.request, { ignoreSearch: isTileRequest }).then((cachedResponse) => {
 
-      // Sinon, on va la chercher sur le réseau
-      return fetch(event.request).then((networkResponse) =>
-      {
-        // Si c'est une tuile ou une ressource que l'on veut mettre en cache dynamiquement
-        if (networkResponse && (networkResponse.status === 200 || networkResponse.status === 0))
-        {
-          const responseToCache = networkResponse.clone();
+      // SI TROUVÉ : On renvoie immédiatement (Vitesse maximale)
+      if (cachedResponse) {
+        return cachedResponse;
+      }
 
-          // On choisit le cache de destination
-          const targetCache = isTileRequest ? TILE_CACHE_NAME : APP_CACHE_NAME;
+      // SINON : On va sur le réseau
+      return fetch(event.request).then((networkResponse) => {
 
-          caches.open(targetCache).then((cache) =>
-          {
-            cache.put(event.request, responseToCache);
-            // console.log("Put cache ", event.request.url);
-
-            // Limiter la taille du cache des tuiles uniquement
-            if (isTileRequest)
-            {
-               limitCacheSize(TILE_CACHE_NAME, 1000);
-            }
-          });
+        // Validation minimale de la réponse
+        if (!networkResponse || networkResponse.status !== 200) {
+          return networkResponse;
         }
-        return (networkResponse);
+
+        // Mise en cache dynamique (surtout pour les tuiles)
+        const responseToCache = networkResponse.clone();
+        const targetCache = isTileRequest ? TILE_CACHE_NAME : APP_CACHE_NAME;
+
+        caches.open(targetCache).then((cache) => {
+          cache.put(event.request, responseToCache);
+
+          if (isTileRequest) {
+            // Nettoyage asynchrone pour ne pas ralentir le thread principal
+            limitCacheSize(TILE_CACHE_NAME, 5000);
+          }
+        });
+
+        return networkResponse;
       });
-    }).catch(() =>
-    {
-      // Hors-ligne et ressource absente du cache
+    }).catch(() => {
+      // Optionnel : Retourner une page d'erreur ou une image par défaut si tout échoue
     })
   );
 });
+
+//--------------------------------------------------------------------------------------------------
+// Limite de taille du cache TILE_CACHE_NAME
+//--------------------------------------------------------------------------------------------------
+async function limitCacheSize(cacheName, maxItems)
+{
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  if (keys.length > maxItems)
+  {
+    await cache.delete(keys[0]);
+    await limitCacheSize(cacheName, maxItems);
+  }
+}
