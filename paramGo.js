@@ -444,7 +444,6 @@ function ReadStorage()
 //--------------------------------------------------------------------------------------------------
 async function CheckAndRequestPersistance()
 {
-  console.log("Persistance demandée");
   if (navigator.storage && navigator.storage.persist)
   {
     const isAlreadyPersisted = await navigator.storage.persisted();
@@ -453,7 +452,6 @@ async function CheckAndRequestPersistance()
     if (!isAlreadyPersisted)
     {
       const granted = await navigator.storage.persist();
-      console.log("Persistance accordée : " + granted);
     }
   }
 }

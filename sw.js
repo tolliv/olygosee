@@ -1,4 +1,4 @@
-const VersionSW = "2612.01g";
+const VersionSW = "2612.01i";
 const APP_CACHE_NAME = "OlyGoApp" + VersionSW;
 const TILE_CACHE_NAME = "OlyGoTiles";
 const ASSETS = [
@@ -67,9 +67,11 @@ const ASSETS = [
 //-------------------------------------------------------------------------
 // Installation : On ne fait RIEN ici pour éviter le téléchargement auto
 //-------------------------------------------------------------------------
-self.addEventListener('install', (event) =>
-{
-  console.log("Demande Install du sw");
+self.addEventListener('install', (event) => {
+  console.log("Installation du SW : mise en cache proactive");
+  event.waitUntil(
+    forcerRecacheAssets(APP_CACHE_NAME, ASSETS)
+  );
 });
 
 //-------------------------------------------------------------------------
@@ -78,22 +80,12 @@ self.addEventListener('install', (event) =>
 self.addEventListener('message', (event) =>
 {
   // Mise en cache suite à la demande de l'utilisateur
-  if (event.data && event.data.type === 'SKIP_WAITING_AND_RECACHE')
-  {
-    const replyPort = event.ports && event.ports[0];
+  if (event.data && event.data.type === 'SKIP_WAITING_AND_RECACHE') {
+    // Plus besoin de forcerRecacheAssets ici, c'est déjà fait
+    self.skipWaiting();
 
-    event.waitUntil(
-     forcerRecacheAssets(APP_CACHE_NAME, ASSETS)
-       .then(async () =>
-       {
-         await self.skipWaiting();
-         if (replyPort) replyPort.postMessage({ ok: true });
-       })
-       .catch((err) =>
-       {
-         if (replyPort) replyPort.postMessage({ ok: false, error: err.message });
-       })
-    );
+    const replyPort = event.ports && event.ports[0];
+    if (replyPort) replyPort.postMessage({ ok: true });
   }
 
   // Lecture de la nouvelle version
