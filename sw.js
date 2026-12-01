@@ -1,4 +1,4 @@
-const VersionSW = "2612.01m";
+const VersionSW = "2612.01n";
 const APP_CACHE_NAME = "OlyGoApp" + VersionSW;
 const TILE_CACHE_NAME = "OlyGoTiles";
 const ASSETS = [
