@@ -12,6 +12,8 @@ let gNetWorker = null;
 //--------------------------------------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', async function()
 {
+  console.log("********** Démarrage de l'application **********");
+
    //----- Ecran HOME -----
   // Lit les paramètres dans le local storage
   await LitParametres();
@@ -35,6 +37,9 @@ document.addEventListener('DOMContentLoaded', async function()
 
   // Affichage de l'écran HOME
   AfficherEcranHOME();
+
+  // Vérifie si nouvelle version sur le réseau
+  VerifierVersionSupabase();  // Fonction non bloquante
 
   // Gestion Upload/Download des fichiers communs (fonctions bloquantes au démarrage) TODO
   await GestionDatabaseEmplacements();

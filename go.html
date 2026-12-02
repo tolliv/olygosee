@@ -1,9 +1,8 @@
-<!-- OlyGo 2612.01n -->
+<!-- OlyGo 2612.02a -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<!--  <link rel="manifest" href="manifest.json"> -->
   <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
@@ -13,8 +12,18 @@
 </head>
 <body>
 
-<!----- ECRAN HOME ----->
+<!---------- Fichiers .css ---------->
 <link rel='stylesheet' type='text/css' href='home.css'>
+<link rel='stylesheet' type='text/css' href='paramGo.css'>
+<link rel='stylesheet' type='text/css' href='traitements.css'>
+<link rel='stylesheet' type='text/css' href='texte.css'>
+<link rel='stylesheet' type='text/css' href='edit.css'>
+<link rel='stylesheet' type='text/css' href='meteo.css'>
+<link rel='stylesheet' type='text/css' href='emplacements.css'>
+<link rel='stylesheet' type='text/css' href='requetes.css'>
+<link rel='stylesheet' type='text/css' href='aide.css'>
+
+<!----- ECRAN HOME ----->
 <div id='scrHome' style='display: none'>
   <div id='BarreHomeHaut'>
     &nbsp;&nbsp;
@@ -53,12 +62,8 @@
     <span id='TxtVersionFuture'></span>
   </div>
 </div>
-<script src="adrServerSee.js"></script>
-<script src="version.js"></script>
-<script src="home.js"></script>
 
 <!----- ECRAN PARAM Go----->
-<link rel='stylesheet' type='text/css' href='paramGo.css'>
 <div id='scrParamGo' style='display: none'>
   <div id='BarreParamHaut'>
     &nbsp;&nbsp;
@@ -141,11 +146,8 @@
   <button id='ButInstallerMAJ' onclick='ButInstallerMAJClick()' style='display: none;'>Installer</button>
   <div style='height: 5px;'></div>
 </div>
-<script src="paramGo.js"></script>
-<script src="driverSupabaseGo.js"></script>
 
 <!----- ECRAN TRAITEMENTS ----->
-<link rel='stylesheet' type='text/css' href='traitements.css'>
 <div id="scrTrait" style="display: none">
   <div id='BarreTraitChoix'>
     <div id='TxtTraitTitre'>---</div>
@@ -182,11 +184,8 @@
   <br>
   <div id='panDebugTraitement' style='display: none;'></div>
 </div>
-<script src="traitements.js"></script>
-<script src="geolocalisation.js"></script>
 
 <!----- ECRAN TEXTE ----->
-<link rel='stylesheet' type='text/css' href='texte.css'>
 <div id="scrTexte" style="display: none">
   <div id='BarreTexteHaut'>
     &nbsp;&nbsp;
@@ -202,10 +201,8 @@
   </div>
   <div id='TxtFormated'></div>
 </div>
-<script src="texte.js"></script>
 
 <!----- ECRAN EDITION ----->
-<link rel='stylesheet' type='text/css' href='edit.css'>
 <div id="scrEdit" style="display: none">
   <div id='BarreEditHaut'>
     &nbsp;&nbsp;
@@ -221,10 +218,8 @@
   </div>
   <textarea id='TxtEditInput' style='display: none;'></textarea>
 </div>
-<script src="edit.js"></script>
 
 <!----- ECRAN METEO ----->
-<link rel='stylesheet' type='text/css' href='meteo.css'>
 <div id="scrMeteo" style="display: none">
   <div id='BarreMeteoHaut'>
     <div id='BarreMeteoHautL1'>
@@ -255,10 +250,8 @@
   <span id='TxtResume'></span>
   <br>
 </div>
-<script src="meteo.js"></script>
 
 <!----- ECRAN CHOIX DE L'EMPLACEMENT ----->
-<link rel='stylesheet' type='text/css' href='emplacements.css'>
 <div id="scrChoixEmplacement" style="display: none">
   <div id='BarreChoixEmplacementHaut'>
     &nbsp;&nbsp;
@@ -273,10 +266,8 @@
   </div>
   <br>
 </div>
-<script src="emplacements.js"></script>
 
 <!----- ECRAN GESTION EMPLACEMENTS ----->
-<link rel='stylesheet' type='text/css' href='emplacements.css'>
 <div id="scrGestionEmplacements" style="display: none">
 
   <div id='BarreGestionEmplacementsHaut'>
@@ -319,7 +310,6 @@
 </div>
 
 <!----- ECRAN REQUETES ----->
-<link rel='stylesheet' type='text/css' href='requetes.css'>
 <div id='scrReq' style='display: none'>
   <div id='BarreReqHaut'>
     &nbsp;&nbsp;
@@ -349,10 +339,8 @@
     </div>
   </div>
 </div>
-<script src="requetes.js"></script>
 
 <!----- ECRAN AIDE ----->
-<link rel='stylesheet' type='text/css' href='aide.css'>
 <div id='scrAide' style='display: none'>
   <div id='BarreAideHaut'>
     &nbsp;&nbsp;
@@ -370,7 +358,6 @@
     <div id='TxtAide'></div>
   </div>
 </div>
-<script src="aide.js"></script>
 
 <div id="panStatus" class="status-overlay" style="display: none;">
   <div id="status-card">
@@ -379,6 +366,21 @@
   </div>
 </div>
 
+<!---------- Fichiers .js ---------->
+<script src="version.js"></script>
+<script src="driverSupabaseGo.js"></script>
+<script src="adrServerSee.js"></script>
 <script src="installSw.js"></script>
+<script src="paramGo.js"></script>
+<script src="traitements.js"></script>
+<script src="geolocalisation.js"></script>
+<script src="texte.js"></script>
+<script src="edit.js"></script>
+<script src="meteo.js"></script>
+<script src="emplacements.js"></script>
+<script src="requetes.js"></script>
+<script src="aide.js"></script>
+<script src="home.js"></script>
+
 </body>
 </html>

@@ -1,4 +1,5 @@
-const VersionSW = "2612.01n";
+const urlParams = new URL(self.location.href).searchParams;
+const VersionSW = urlParams.get('v') || "2612.02a";
 const APP_CACHE_NAME = "OlyGoApp" + VersionSW;
 const TILE_CACHE_NAME = "OlyGoTiles";
 const ASSETS = [
@@ -65,42 +66,27 @@ const ASSETS = [
 ];
 
 //-------------------------------------------------------------------------
-// Installation : On ne fait RIEN ici pour éviter le téléchargement auto
+// Installation : Télécharge et vérifie TOUS les fichiers avant d'activer
 //-------------------------------------------------------------------------
 self.addEventListener('install', (event) => {
-  console.log("Installation du SW : mise en cache proactive");
+  console.log("Installation du SW version :", VersionSW);
   event.waitUntil(
-    forcerRecacheAssets(APP_CACHE_NAME, ASSETS)
+    installerEtVerifierAssets(APP_CACHE_NAME, ASSETS, VersionSW)
+      .then(() => {
+        // Tout est validé et en cache : on peut prendre le contrôle immédiatement
+        return self.skipWaiting();
+      })
   );
 });
 
-//-------------------------------------------------------------------------
-// Réception du message : téléchargement à la demande
-//-------------------------------------------------------------------------
-self.addEventListener('message', (event) =>
-{
-  // Mise en cache suite à la demande de l'utilisateur
-  if (event.data && event.data.type === 'SKIP_WAITING_AND_RECACHE') {
-    // Plus besoin de forcerRecacheAssets ici, c'est déjà fait
-    self.skipWaiting();
-
-    const replyPort = event.ports && event.ports[0];
-    if (replyPort) replyPort.postMessage({ ok: true });
-  }
-
-  // Lecture de la nouvelle version
-  if (event.data && event.data.type === 'GET_VERSION')
-  {
-    // On répond au port envoyé par le client
-    event.ports[0].postMessage({ version: VersionSW });
-  }
-});
-
 //--------------------------------------------------------------------------------------------------
-// Recache tous les fichiers
+// Télécharge, met en cache et vérifie l'intégrité de la mise à jour
+// En cas d'erreur sur un seul fichier, supprime le cache partiel et rejette l'installation
 //--------------------------------------------------------------------------------------------------
-async function forcerRecacheAssets(cacheName, assets)
+async function installerEtVerifierAssets(cacheName, assets, expectedVersion)
 {
+  // Crée ou vide un éventuel cache résiduel portant le même nom
+  await caches.delete(cacheName);
   const cache = await caches.open(cacheName);
   const enEchec = [];
 
@@ -110,11 +96,25 @@ async function forcerRecacheAssets(cacheName, assets)
     {
       const req = new Request(asset, { cache: 'reload' });
       const resp = await fetch(req);
-      if (!resp.ok)
+
+      if (!resp || !resp.ok)
       {
-        enEchec.push(`${asset} (${resp.status})`);
+        enEchec.push(`${asset} (HTTP ${resp ? resp.status : 'err'})`);
         continue;
       }
+
+      // Vérification de cohérence sur version.js : le fichier téléchargé doit correspondre à la version demandée
+/*
+      if (asset === 'version.js' && expectedVersion && expectedVersion !== 'init')
+      {
+        const texteVersion = await resp.clone().text();
+        if (!texteVersion.includes(expectedVersion))
+        {
+          enEchec.push(`version.js ne contient pas ${expectedVersion}`);
+          continue;
+        }
+      }
+*/
       await cache.put(asset, resp);
     }
     catch (e)
@@ -123,18 +123,20 @@ async function forcerRecacheAssets(cacheName, assets)
     }
   }
 
-  if (enEchec.length > 0)
+  // Vérification finale : tous les fichiers doivent être présents dans le cache
+  const cachedKeys = await cache.keys();
+  if (enEchec.length > 0 || cachedKeys.length !== assets.length)
   {
-    console.log("Erreur SW fichiers en échec : " + enEchec.join(", "));
+    console.log("Échec installation SW, nettoyage du cache partiel :", enEchec.join(", "));
+    await caches.delete(cacheName);
+    throw new Error("Échec mise en cache : " + (enEchec[0] || "nombre de fichiers incohérent"));
   }
-  else
-  {
-    console.log("ServiceWorker mise en cache terminée");
-  }
+
+  console.log("ServiceWorker : 100 % des fichiers vérifiés et mis en cache (" + cacheName + ")");
 }
 
 //-------------------------------------------------------------------------
-// Activation : Nettoyage des anciens caches uniquement quand le SW prend le contrôle
+// Activation : Nettoyage des anciens caches UNIQUEMENT après succès complet
 //-------------------------------------------------------------------------
 self.addEventListener('activate', (event) =>
 {
@@ -172,7 +174,6 @@ self.addEventListener('fetch', (event) => {
   const isTileRequest = url.hostname.includes('tile.openstreetmap.org') || url.pathname.includes('/tiles/');
 
   event.respondWith(
-    // On cherche dans tous les caches disponibles
     caches.match(event.request, { ignoreSearch: isTileRequest }).then((cachedResponse) => {
 
       // SI TROUVÉ : On renvoie immédiatement (Vitesse maximale)
@@ -196,7 +197,6 @@ self.addEventListener('fetch', (event) => {
           cache.put(event.request, responseToCache);
 
           if (isTileRequest) {
-            // Nettoyage asynchrone pour ne pas ralentir le thread principal
             limitCacheSize(TILE_CACHE_NAME, 5000);
           }
         });
@@ -204,7 +204,7 @@ self.addEventListener('fetch', (event) => {
         return networkResponse;
       });
     }).catch(() => {
-      // Optionnel : Retourner une page d'erreur ou une image par défaut si tout échoue
+      // Hors réseau et absent du cache
     })
   );
 });
