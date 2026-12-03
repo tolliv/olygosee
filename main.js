@@ -1661,5 +1661,5 @@ async function ButAdminTstAddPoint()
 function ButMenuSeeRetourClick()
 {
   const lLien = "go.html";
-  window.location.assign(lLien);
+  window.location.replace(lLien);
 }

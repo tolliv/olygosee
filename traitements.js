@@ -239,13 +239,13 @@ function ButTraitRetourClick()
 async function ButOuvrirOlySeeClick()
 {
   BoutonEtat('ButOuvrirOlySee', 'actif');
-  const lLien = CreeLienOlySeeAdmin();
+  const lLien = CreeLienOlySeeFamille();
 
   // Ouvre le lien dans un nouvel onglet
   if (lLien)
   {
     // window.open(lLien, '_blank');
-    window.location.assign(lLien);
+    window.location.replace(lLien);
   }
 
   await sleep(300);

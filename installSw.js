@@ -40,7 +40,6 @@ const ASSETS = [
   'imgMeteo.png',
   'imgMsg.png',
   'imgNewGPSBulletin.png',
-  'imgOlySee.png',
   'imgParam.png',
   'imgPartager.png',
   'imgRafraichir.png',
@@ -67,7 +66,6 @@ const ASSETS = [
   'traitements.css',
   'traitements.js',
   'version.js',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
 ];
@@ -195,7 +193,7 @@ async function InstallationMAJ()
     await TelechargerEtVerifierCache(gVersionDistante, ASSETS);
 
     pid('TxtMAJ').innerHTML = "Mise à jour : <b>redémarrage...</b>";
-    window.location.reload();
+    window.location.replace();
   }
   catch (err)
   {

@@ -360,7 +360,7 @@ async function ButOuvrirOlySeeDepuisParamClick()
   BoutonEtat('ButOuvrirOlySeeDepuisParam', 'actif');
   const lID = await CreeIDOlySeeAdmin();
   const lLien = "see.html?id=" + lID + "&go=1";
-  window.location.assign(lLien);
+  window.location.replace(lLien);
   setTimeout(() =>
   {
     BoutonEtat('ButOuvrirOlySeeDepuisParam', 'inactif');
