@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', async function()
   AfficherEcranHOME();
 
   // Vérifie si nouvelle version sur le réseau
-  VerifierVersionSupabase();  // Fonction non bloquante
+  VerifierMiseAJour();        // Fonction non bloquante pour afficher juste un message
 
   // Gestion Upload/Download des fichiers communs (fonctions bloquantes au démarrage) TODO
   await GestionDatabaseEmplacements();

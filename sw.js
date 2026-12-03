@@ -1,68 +1,68 @@
 const urlParams = new URL(self.location.href).searchParams;
-const VersionSW = urlParams.get('v') || "2612.03a";
+const VersionSW = urlParams.get('v') || "2612.03g";
 const APP_CACHE_NAME = "OlyGoApp" + VersionSW;
 const TILE_CACHE_NAME = "OlyGoTiles";
 const ASSETS = [
-  'adrServerSee.js',
-  'aide.css',
-  'aide.js',
-  'apple-touch-icon.png',
-  'driverSupabaseGo.js',
-  'driverSupabaseSee.js',
-  'edit.css',
-  'edit.js',
-  'emplacements.css',
-  'emplacements.js',
-  'favicon.ico',
-  'favicon-16x16.png',
-  'favicon-32x32.png',
-  'geolocalisation.js',
-  'go.html',
-  'home.css',
-  'home.js',
-  'icon-192.png',
-  'icon-512.png',
-  'imgAGrand.png',
-  'imgAide.png',
-  'imgAnnuler.png',
-  'imgAPetit.png',
-  'imgBas.png',
-  'imgBivouac.png',
-  'imgCartes.png',
-  'imgEditer.png',
-  'imgEmplacements.png',
-  'imgGauche.png',
-  'imgHaut.png',
-  'imgMeteo.png',
-  'imgMsg.png',
-  'imgNewGPSBulletin.png',
-  'imgOlySee.png',
-  'imgParam.png',
-  'imgPartager.png',
-  'imgRafraichir.png',
-  'imgRequetes.png',
-  'imgRoute.png',
-  'imgValider.png',
-  'installSw.js',
-  'main.css',
-  'main.js',
-  'map.css',
-  'map.js',
-  'manifest.json',
-  'meteo.css',
-  'meteo.js',
-  'paramGo.css',
-  'paramSee.css',
-  'paramGo.js',
-  'paramSee.js',
-  'requetes.css',
-  'requetes.js',
-  'see.html',
-  'texte.css',
-  'texte.js',
-  'traitements.css',
-  'traitements.js',
-  'version.js',
+  'adrServerSee.js?v=2612.03g',
+  'aide.css?v=2612.03g',
+  'aide.js?v=2612.03g',
+  'apple-touch-icon.png?v=2612.03g',
+  'driverSupabaseGo.js?v=2612.03g',
+  'driverSupabaseSee.js?v=2612.03g',
+  'edit.css?v=2612.03g',
+  'edit.js?v=2612.03g',
+  'emplacements.css?v=2612.03g',
+  'emplacements.js?v=2612.03g',
+  'favicon.ico?v=2612.03g',
+  'favicon-16x16.png?v=2612.03g',
+  'favicon-32x32.png?v=2612.03g',
+  'geolocalisation.js?v=2612.03g',
+  'go.html?v=2612.03g',
+  'home.css?v=2612.03g',
+  'home.js?v=2612.03g',
+  'icon-192.png?v=2612.03g',
+  'icon-512.png?v=2612.03g',
+  'imgAGrand.png?v=2612.03g',
+  'imgAide.png?v=2612.03g',
+  'imgAnnuler.png?v=2612.03g',
+  'imgAPetit.png?v=2612.03g',
+  'imgBas.png?v=2612.03g',
+  'imgBivouac.png?v=2612.03g',
+  'imgCartes.png?v=2612.03g',
+  'imgEditer.png?v=2612.03g',
+  'imgEmplacements.png?v=2612.03g',
+  'imgGauche.png?v=2612.03g',
+  'imgHaut.png?v=2612.03g',
+  'imgMeteo.png?v=2612.03g',
+  'imgMsg.png?v=2612.03g',
+  'imgNewGPSBulletin.png?v=2612.03g',
+  'imgOlySee.png?v=2612.03g',
+  'imgParam.png?v=2612.03g',
+  'imgPartager.png?v=2612.03g',
+  'imgRafraichir.png?v=2612.03g',
+  'imgRequetes.png?v=2612.03g',
+  'imgRoute.png?v=2612.03g',
+  'imgValider.png?v=2612.03g',
+  'installSw.js?v=2612.03g',
+  'main.css?v=2612.03g',
+  'main.js?v=2612.03g',
+  'map.css?v=2612.03g',
+  'map.js?v=2612.03g',
+  'manifest.json?v=2612.03g',
+  'meteo.css?v=2612.03g',
+  'meteo.js?v=2612.03g',
+  'paramGo.css?v=2612.03g',
+  'paramSee.css?v=2612.03g',
+  'paramGo.js?v=2612.03g',
+  'paramSee.js?v=2612.03g',
+  'requetes.css?v=2612.03g',
+  'requetes.js?v=2612.03g',
+  'see.html?v=2612.03g',
+  'texte.css?v=2612.03g',
+  'texte.js?v=2612.03g',
+  'traitements.css?v=2612.03g',
+  'traitements.js?v=2612.03g',
+  'version.js?v=2612.03g',
 ];
 
 //-------------------------------------------------------------------------
@@ -71,24 +71,29 @@ const ASSETS = [
 self.addEventListener('install', (event) => {
   console.log("Installation du SW version :", VersionSW);
   event.waitUntil(
-    installerEtVerifierAssets(APP_CACHE_NAME, ASSETS, VersionSW)
-      .then(() => {
-        // Tout est validé et en cache : on peut prendre le contrôle immédiatement
-        return self.skipWaiting();
-      })
+    installerEtVerifierAssets(APP_CACHE_NAME, ASSETS)
   );
+});
+
+//-------------------------------------------------------------------------
+// Réception des messages de la page (activation sur clic utilisateur)
+//-------------------------------------------------------------------------
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    console.log("Message SKIP_WAITING reçu, activation du SW version :", VersionSW);
+    self.skipWaiting();
+  }
 });
 
 //--------------------------------------------------------------------------------------------------
 // Télécharge, met en cache et vérifie l'intégrité de la mise à jour
 // En cas d'erreur sur un seul fichier, supprime le cache partiel et rejette l'installation
 //--------------------------------------------------------------------------------------------------
-async function installerEtVerifierAssets(cacheName, assets, expectedVersion)
+async function installerEtVerifierAssets(cacheName, assets)
 {
-  // Crée ou vide un éventuel cache résiduel portant le même nom
   await caches.delete(cacheName);
   const cache = await caches.open(cacheName);
-  const enEchec = [];
+  let lErreur = false;
 
   for (const asset of assets)
   {
@@ -99,37 +104,25 @@ async function installerEtVerifierAssets(cacheName, assets, expectedVersion)
 
       if (!resp || !resp.ok)
       {
-        enEchec.push(`${asset} (HTTP ${resp ? resp.status : 'err'})`);
+        console.log("Erreur SW sur " + asset);
+        lErreur = true;
         continue;
       }
 
-      // Vérification de cohérence sur version.js : le fichier téléchargé doit correspondre à la version demandée
-/*
-      if (asset === 'version.js' && expectedVersion && expectedVersion !== 'init')
-      {
-        const texteVersion = await resp.clone().text();
-        if (!texteVersion.includes(expectedVersion))
-        {
-          enEchec.push(`version.js ne contient pas ${expectedVersion}`);
-          continue;
-        }
-      }
-*/
       await cache.put(asset, resp);
     }
     catch (e)
     {
-      enEchec.push(`${asset} (réseau)`);
+      lErreur = true;
     }
   }
 
-  // Vérification finale : tous les fichiers doivent être présents dans le cache
   const cachedKeys = await cache.keys();
-  if (enEchec.length > 0 || cachedKeys.length !== assets.length)
+  if (lErreur || cachedKeys.length !== assets.length)
   {
-    console.log("Échec installation SW, nettoyage du cache partiel :", enEchec.join(", "));
+    console.log("Échec installation SW, nettoyage du cache partiel");
     await caches.delete(cacheName);
-    throw new Error("Échec mise en cache : " + (enEchec[0] || "nombre de fichiers incohérent"));
+    throw new Error("Installation incomplète des assets");
   }
 
   console.log("ServiceWorker : 100 % des fichiers vérifiés et mis en cache (" + cacheName + ")");

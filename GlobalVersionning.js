@@ -18,7 +18,8 @@ const RESET  = "\x1b[0m";
 //--------------------------------------------------------------------------------------------------
 // Change la Date dans les fichiers du répertoire courant
 //--------------------------------------------------------------------------------------------------
-async function replaceInDir(dir, searchStr, replaceStr, extensions = ['.js', '.css', '.html', '.json', '.ref']) {
+async function replaceInDir(dir, searchStr, replaceStr, extensions = ['.js', '.css', '.html', '.json', '.ref', '.txt'])
+{
   try
   {
     const entries = await fs.readdir(dir, { withFileTypes: true });
