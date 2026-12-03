@@ -245,23 +245,7 @@ function CreeLienOlySeeFamille()
   return (lLien);
 }
 
-//--------------------------------------------------------------------------------------------------
-// Création d'un lien Admin vers OlySee
-//--------------------------------------------------------------------------------------------------
-async function CreeLienOlySeeAdmin()
-{
-  let lLien = "";
-  const lTxtID = pid('TxtID').value;
-  if (lTxtID != "")
-  {
-    const lRetDecode = await decodeSupabaseConfig(lTxtID);
-    const lRetEncode = await encodeSupabaseConfig(lRetDecode.url, lRetDecode.key, lRetDecode.usr, true);
-    lLien = gServerSee + "see.html?admin=" + lRetEncode;
-  }
-  return (lLien);
-}
-
-//--------------------------------------------------------------------------------------------------
+²//--------------------------------------------------------------------------------------------------
 // Création d'un ID Admin
 //--------------------------------------------------------------------------------------------------
 async function CreeIDOlySeeAdmin()
@@ -359,7 +343,7 @@ async function ButOuvrirOlySeeDepuisParamClick()
 {
   BoutonEtat('ButOuvrirOlySeeDepuisParam', 'actif');
   const lID = await CreeIDOlySeeAdmin();
-  const lLien = "see.html?id=" + lID + "&go=1";
+  const lLien = "see.html?id=" + lID + "&go=1"; // TODO à modifier
   window.location.replace(lLien);
   setTimeout(() =>
   {
