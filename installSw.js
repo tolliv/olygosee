@@ -1,9 +1,73 @@
 //--------------------------------------------------------------------------------------------------
-// Gestion de l'installation et des mises à jour du Service Worker à la demande
+// Gestion de l'installation et des mises à jour du cache applicatif à la demande
 //--------------------------------------------------------------------------------------------------
 let gVersionDistante = "";
 let gIsInstallingMAJ = false;
 let gMustBeUpdated = false;
+
+const APP_CACHE_PREFIX = "OlyGoApp";
+const ASSETS = [
+  'adrServerSee.js',
+  'aide.css',
+  'aide.js',
+  'apple-touch-icon.png',
+  'driverSupabaseGo.js',
+  'driverSupabaseSee.js',
+  'edit.css',
+  'edit.js',
+  'emplacements.css',
+  'emplacements.js',
+  'favicon.ico',
+  'favicon-16x16.png',
+  'favicon-32x32.png',
+  'geolocalisation.js',
+  'go.html',
+  'home.css',
+  'home.js',
+  'icon-192.png',
+  'icon-512.png',
+  'imgAGrand.png',
+  'imgAide.png',
+  'imgAnnuler.png',
+  'imgAPetit.png',
+  'imgBas.png',
+  'imgBivouac.png',
+  'imgCartes.png',
+  'imgEditer.png',
+  'imgEmplacements.png',
+  'imgGauche.png',
+  'imgHaut.png',
+  'imgMeteo.png',
+  'imgMsg.png',
+  'imgNewGPSBulletin.png',
+  'imgOlySee.png',
+  'imgParam.png',
+  'imgPartager.png',
+  'imgRafraichir.png',
+  'imgRequetes.png',
+  'imgRoute.png',
+  'imgValider.png',
+  'installSw.js',
+  'main.css',
+  'main.js',
+  'map.css',
+  'map.js',
+  'manifest.json',
+  'meteo.css',
+  'meteo.js',
+  'paramGo.css',
+  'paramSee.css',
+  'paramGo.js',
+  'paramSee.js',
+  'requetes.css',
+  'requetes.js',
+  'see.html',
+  'texte.css',
+  'texte.js',
+  'traitements.css',
+  'traitements.js',
+  'version.js'
+];
 
 //--------------------------------------------------------------------------------------------------
 // Initialisation du Service Worker au chargement de la page
@@ -14,35 +78,89 @@ if ('serviceWorker' in navigator)
   {
     try
     {
-      // Enregistre le SW initial uniquement si aucun contrôleur actif n'est présent
-      if (!navigator.serviceWorker.controller)
+      // Enregistre un SW unique et stable (sans paramètre ?v= changeant)
+      await navigator.serviceWorker.register('./sw.js',
       {
-        const versionLocale = typeof VERSION !== "undefined" && VERSION ? VERSION : "init";
-        console.log("Register SW initial :", versionLocale);
-
-        await navigator.serviceWorker.register(
-          './sw.js?v=' + encodeURIComponent(versionLocale),
-          {
-            scope: './',
-            updateViaCache: 'none'
-          }
-        );
-      }
-
-      // Recharge automatiquement la page lorsque le nouveau SW prend le contrôle (après skipWaiting)
-      let refreshing = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () =>
-      {
-        if (refreshing) return;
-        refreshing = true;
-        window.location.reload();
+        scope: './',
+        updateViaCache: 'none'
       });
+
+      // Si aucun cache applicatif n'existe encore (premier lancement), on met en cache la version courante
+      const cacheNames = await caches.keys();
+      const hasAppCache = cacheNames.some((name) => name.startsWith(APP_CACHE_PREFIX));
+      if (!hasAppCache && typeof VERSION !== "undefined" && VERSION)
+      {
+        console.log("Initialisation manuelle du cache pour la version :", VERSION);
+        await TelechargerEtVerifierCache(VERSION, ASSETS);
+      }
     }
     catch (err)
     {
-      console.log("Erreur enregistrement initial ServiceWorker :", err);
+      console.log("Erreur initialisation ServiceWorker / cache :", err);
     }
   });
+}
+
+//--------------------------------------------------------------------------------------------------
+// Télécharge, vérifie 100 % des fichiers en cache et nettoie les anciens caches applicatifs
+//--------------------------------------------------------------------------------------------------
+async function TelechargerEtVerifierCache(versionCible, assets)
+{
+  const nomCache = APP_CACHE_PREFIX + versionCible;
+  await caches.delete(nomCache);
+  const cache = await caches.open(nomCache);
+  let lErreur = false;
+
+  for (const asset of assets)
+  {
+    try
+    {
+      const sep = asset.includes('?') ? '&' : '?';
+      const urlDistante = `${asset}${sep}maj=${encodeURIComponent(versionCible)}&t=${Date.now()}`;
+
+      const req = new Request(urlDistante, {
+        cache: 'no-store',
+        headers: { 'X-OlyGo-MAJ': '1' }
+      });
+
+      const resp = await fetch(req);
+
+      if (!resp || !resp.ok)
+      {
+        console.log("Erreur téléchargement sur :", asset);
+        lErreur = true;
+        continue;
+      }
+
+      // On stocke sous la clé "asset" (URL propre sans paramètres de téléchargement)
+      await cache.put(asset, resp);
+    }
+    catch (e)
+    {
+      console.log("Exception téléchargement sur :", asset, e);
+      lErreur = true;
+    }
+  }
+
+  const cachedKeys = await cache.keys();
+  if (lErreur || cachedKeys.length !== assets.length)
+  {
+    console.log("Échec mise en cache, suppression du cache partiel :", nomCache);
+    await caches.delete(nomCache);
+    throw new Error("Fichiers incomplets (" + cachedKeys.length + "/" + assets.length + ")");
+  }
+
+  const allCaches = await caches.keys();
+  for (const existingName of allCaches)
+  {
+    if (existingName.startsWith(APP_CACHE_PREFIX) && existingName !== nomCache)
+    {
+      console.log("Suppression ancien cache :", existingName);
+      await caches.delete(existingName);
+    }
+  }
+
+  console.log("Cache prêt et vérifié :", nomCache);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -70,34 +188,11 @@ async function InstallationMAJ()
 
   try
   {
-    // Enregistre le SW avec ?v=<nouvelle_version> uniquement au clic utilisateur
-    const reg = await navigator.serviceWorker.register(
-      './sw.js?v=' + encodeURIComponent(gVersionDistante),
-      {
-        scope: './',
-        updateViaCache: 'none'
-      }
-    );
+    // Téléchargement et vérification manuelle de tous les fichiers dans le nouveau cache
+    await TelechargerEtVerifierCache(gVersionDistante, ASSETS);
 
-    // S'assure que le navigateur vérifie bien les changements sur ce script
-    await reg.update();
-
-    // Attend que le nouveau SW ait fini l'étape 'install' (100 % des assets téléchargés)
-    const readyWorker = await AttendreInstallationTerminee(reg);
-
-    pid('TxtMAJ').innerHTML = "Mise à jour : <b>activation...</b>";
-
-    // Demande explicitement au nouveau SW d'appeler self.skipWaiting()
-    if (readyWorker)
-    {
-      readyWorker.postMessage({ type: 'SKIP_WAITING' });
-    }
-    else if (reg.waiting)
-    {
-      reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-    }
-
-    // Le rechargement sera déclenché par l'événement 'controllerchange' une fois activé
+    pid('TxtMAJ').innerHTML = "Mise à jour : <b>redémarrage...</b>";
+    window.location.reload();
   }
   catch (err)
   {
@@ -106,87 +201,6 @@ async function InstallationMAJ()
     BoutonEtat('ButInstallerMAJ', 'inactif');
     pid('TxtMAJ').innerHTML = "Mise à jour : <b>échec (" + (err.message || "réseau") + ")</b>";
   }
-}
-
-//--------------------------------------------------------------------------------------------------
-// Attend la fin de l'installation et de l'activation du nouveau Service Worker
-//--------------------------------------------------------------------------------------------------
-function AttendreInstallationTerminee(reg)
-{
-  return new Promise((resolve, reject) =>
-  {
-    const timeoutId = setTimeout(() =>
-    {
-      reject(new Error("Délai dépassé"));
-    }, 30000);
-
-    const verifierEtatWorker = (worker) =>
-    {
-      if (!worker) return false;
-
-      if (worker.state === 'installed' || worker.state === 'waiting' || worker.state === 'activated')
-      {
-        clearTimeout(timeoutId);
-        resolve(worker);
-        return true;
-      }
-
-      if (worker.state === 'redundant')
-      {
-        clearTimeout(timeoutId);
-        reject(new Error("Fichiers incomplets ou version invalide"));
-        return true;
-      }
-
-      return false;
-    };
-
-    // Cas 1 : un worker est déjà en attente ou en cours d'installation
-    const candidate = reg.installing || reg.waiting;
-    if (candidate && verifierEtatWorker(candidate))
-    {
-      return;
-    }
-
-    if (candidate)
-    {
-      const onStateChange = () =>
-      {
-        if (verifierEtatWorker(candidate))
-        {
-          candidate.removeEventListener('statechange', onStateChange);
-        }
-      };
-      candidate.addEventListener('statechange', onStateChange);
-      return;
-    }
-
-    // Cas 2 : 'updatefound' se déclenche juste après reg.update()
-    const onUpdateFound = () =>
-    {
-      reg.removeEventListener('updatefound', onUpdateFound);
-      const newWorker = reg.installing;
-      if (!newWorker)
-      {
-        clearTimeout(timeoutId);
-        reject(new Error("Worker introuvable"));
-        return;
-      }
-
-      if (verifierEtatWorker(newWorker)) return;
-
-      const onStateChange = () =>
-      {
-        if (verifierEtatWorker(newWorker))
-        {
-          newWorker.removeEventListener('statechange', onStateChange);
-        }
-      };
-      newWorker.addEventListener('statechange', onStateChange);
-    };
-
-    reg.addEventListener('updatefound', onUpdateFound);
-  });
 }
 
 //--------------------------------------------------------------------------------------------------
