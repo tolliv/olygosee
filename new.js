@@ -12,7 +12,7 @@ async function ButOuvrirOlySeeDepuisParamClick() {
   sessionStorage.setItem('param_go', '1');
 
   // On redirige vers l'URL simple, déjà présente dans le cache du Service Worker
-  window.location.replace("see.html");
+  window.location.replace("./see.html");
 
   setTimeout(() => {
     BoutonEtat('ButOuvrirOlySeeDepuisParam', 'inactif');

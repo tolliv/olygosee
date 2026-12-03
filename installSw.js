@@ -193,7 +193,7 @@ async function InstallationMAJ()
     await TelechargerEtVerifierCache(gVersionDistante, ASSETS);
 
     pid('TxtMAJ').innerHTML = "Mise à jour : <b>redémarrage...</b>";
-    window.location.replace();
+    window.location.replace('./go.html');
   }
   catch (err)
   {
