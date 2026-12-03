@@ -1,5 +1,5 @@
 const urlParams = new URL(self.location.href).searchParams;
-const VersionSW = urlParams.get('v') || "2612.02a";
+const VersionSW = urlParams.get('v') || "2612.03a";
 const APP_CACHE_NAME = "OlyGoApp" + VersionSW;
 const TILE_CACHE_NAME = "OlyGoTiles";
 const ASSETS = [
