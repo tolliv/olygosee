@@ -1,42 +1,53 @@
-// TODO à faire
+async function TelechargerEtVerifierCache(versionCible, assets) {
+  const nomCache = APP_CACHE_PREFIX + versionCible;
+  await caches.delete(nomCache);
+  const cache = await caches.open(nomCache);
+  let lErreur = false;
+  let nbTelecharges = 0;
+  const total = assets.length;
 
+  for (const asset of assets) {
+    try {
+      const sep = asset.includes('?') ? '&' : '?';
+      const urlDistante = `${asset}${sep}maj=${encodeURIComponent(versionCible)}&t=${Date.now()}`;
 
+      const req = new Request(urlDistante, {
+        cache: 'no-store',
+        headers: { 'X-OlyGo-MAJ': '1' }
+      });
 
-async function ButOuvrirOlySeeDepuisParamClick() {
-  BoutonEtat('ButOuvrirOlySeeDepuisParam', 'actif');
+      const resp = await fetch(req);
 
-  const lID = await CreeIDOlySeeAdmin();
+      if (!resp || !resp.ok) {
+        pid('TxtMAJ').innerHTML = "Mise à jour : <b>" + asset + " inexistant</b>";
+        lErreur = true;
+        continue;
+      }
 
-  // On stocke les paramètres en session au lieu de l'URL
-  sessionStorage.setItem('param_id', lID);
-  sessionStorage.setItem('param_go', '1');
+      await cache.put(asset, resp);
 
-  // On redirige vers l'URL simple, déjà présente dans le cache du Service Worker
-  window.location.replace("see.html");
-
-  setTimeout(() => {
-    BoutonEtat('ButOuvrirOlySeeDepuisParam', 'inactif');
-  }, 300);
-}
-
-
-
-
-function RecupererParametresNavigation() {
-  const lID = sessionStorage.getItem('param_id');
-  const lGo = sessionStorage.getItem('param_go');
-
-  if (lID) {
-    // Utiliser l'ID...
-    console.log("ID récupéré :", lID);
-    // Nettoyage pour éviter les effets de bord au prochain rechargement
-    sessionStorage.removeItem('param_id');
+      nbTelecharges++;
+      pid('TxtMAJ').innerHTML = "Mise à jour : <b>" + nbTelecharges + "/" + total + "</b>";
+    } catch (e) {
+      pid('TxtMAJ').innerHTML = "Mise à jour : <b>échec " + asset + "</b>";
+      lErreur = true;
+    }
   }
 
-  if (lGo === '1') {
-    // Exécuter l'action "go"...
-    sessionStorage.removeItem('param_go');
+  const cachedKeys = await cache.keys();
+  if (lErreur || cachedKeys.length !== assets.length) {
+    await caches.delete(nomCache);
+    throw new Error("Fichiers incomplets");
+  }
+
+  // --- Modification ici ---
+  pid('TxtMAJ').innerHTML = "Mise à jour : <b>OK</b>";
+  // ------------------------
+
+  const allCaches = await caches.keys();
+  for (const existingName of allCaches) {
+    if (existingName.startsWith(APP_CACHE_PREFIX) && existingName !== nomCache) {
+      await caches.delete(existingName);
+    }
   }
 }
-
-// Appeler cette fonction au chargement (DOMContentLoaded ou similaire)

@@ -103,108 +103,6 @@ if ('serviceWorker' in navigator)
 }
 
 //--------------------------------------------------------------------------------------------------
-// Télécharge, vérifie 100 % des fichiers en cache et nettoie les anciens caches applicatifs
-//--------------------------------------------------------------------------------------------------
-async function TelechargerEtVerifierCache(versionCible, assets)
-{
-  const nomCache = APP_CACHE_PREFIX + versionCible;
-  await caches.delete(nomCache);
-  const cache = await caches.open(nomCache);
-  let lErreur = false;
-
-  for (const asset of assets)
-  {
-    try
-    {
-      const sep = asset.includes('?') ? '&' : '?';
-      const urlDistante = `${asset}${sep}maj=${encodeURIComponent(versionCible)}&t=${Date.now()}`;
-
-      const req = new Request(urlDistante, {
-        cache: 'no-store',
-        headers: { 'X-OlyGo-MAJ': '1' }
-      });
-
-      const resp = await fetch(req);
-
-      if (!resp || !resp.ok)
-      {
-        console.log("Erreur téléchargement sur :", asset);
-        lErreur = true;
-        continue;
-      }
-
-      // On stocke sous la clé "asset" (URL propre sans paramètres de téléchargement)
-      await cache.put(asset, resp);
-    }
-    catch (e)
-    {
-      console.log("Exception téléchargement sur :", asset, e);
-      lErreur = true;
-    }
-  }
-
-  const cachedKeys = await cache.keys();
-  if (lErreur || cachedKeys.length !== assets.length)
-  {
-    console.log("Échec mise en cache, suppression du cache partiel :", nomCache);
-    await caches.delete(nomCache);
-    throw new Error("Fichiers incomplets (" + cachedKeys.length + "/" + assets.length + ")");
-  }
-
-  const allCaches = await caches.keys();
-  for (const existingName of allCaches)
-  {
-    if (existingName.startsWith(APP_CACHE_PREFIX) && existingName !== nomCache)
-    {
-      console.log("Suppression ancien cache :", existingName);
-      await caches.delete(existingName);
-    }
-  }
-
-  console.log("Cache prêt et vérifié :", nomCache);
-}
-
-//--------------------------------------------------------------------------------------------------
-// Installer la mise à jour de l'application (uniquement sur clic utilisateur)
-//--------------------------------------------------------------------------------------------------
-async function InstallationMAJ()
-{
-  if (gIsInstallingMAJ) return;
-
-  if (!navigator.onLine)
-  {
-    pid('TxtMAJ').innerHTML = "Mise à jour : <b>hors réseau !</b>";
-    return;
-  }
-
-  if (!gVersionDistante)
-  {
-    pid('TxtMAJ').innerHTML = "Mise à jour : <b>version inconnue</b>";
-    return;
-  }
-
-  gIsInstallingMAJ = true;
-  BoutonEtat('ButInstallerMAJ', 'actif');
-  pid('TxtMAJ').innerHTML = "Mise à jour : <b>téléchargement...</b>";
-
-  try
-  {
-    // Téléchargement et vérification manuelle de tous les fichiers dans le nouveau cache
-    await TelechargerEtVerifierCache(gVersionDistante, ASSETS);
-
-    pid('TxtMAJ').innerHTML = "Mise à jour : <b>redémarrage...</b>";
-    window.location.replace('./go.html');
-  }
-  catch (err)
-  {
-    console.log("Échec de l'installation de la mise à jour :", err);
-    gIsInstallingMAJ = false;
-    BoutonEtat('ButInstallerMAJ', 'inactif');
-    pid('TxtMAJ').innerHTML = "Mise à jour : <b>échec (" + (err.message || "réseau") + ")</b>";
-  }
-}
-
-//--------------------------------------------------------------------------------------------------
 // Vérifie si une mise à jour est disponible
 //--------------------------------------------------------------------------------------------------
 async function VerifierMiseAJour()
@@ -257,4 +155,119 @@ async function LireHistoryVersionDistante()
   } while (0);
 
   return { version: versionDistante, historique: historiqueDistante };
+}
+
+//--------------------------------------------------------------------------------------------------
+// Installer la mise à jour de l'application (uniquement sur clic utilisateur)
+//--------------------------------------------------------------------------------------------------
+async function InstallationMAJ()
+{
+  if (gIsInstallingMAJ) return;
+
+  if (!navigator.onLine)
+  {
+    pid('TxtMAJ').innerHTML = "Mise à jour : <b>hors réseau !</b>";
+    return;
+  }
+
+  if (!gVersionDistante)
+  {
+    pid('TxtMAJ').innerHTML = "Mise à jour : <b>version inconnue</b>";
+    return;
+  }
+
+  gIsInstallingMAJ = true;
+  BoutonEtat('ButInstallerMAJ', 'actif');
+  pid('TxtMAJ').innerHTML = "Mise à jour : <b>téléchargement...</b>";
+
+  try
+  {
+    // Téléchargement et vérification manuelle de tous les fichiers dans le nouveau cache
+    await TelechargerEtVerifierCache(gVersionDistante, ASSETS);
+
+    await sleep(1000);
+    pid('TxtMAJ').innerHTML = "Mise à jour : <b>redémarrage...</b>";
+    await sleep(1000);
+    window.location.replace('go.html');
+  }
+  catch (err)
+  {
+    console.log("Échec de l'installation de la mise à jour :", err);
+    gIsInstallingMAJ = false;
+    BoutonEtat('ButInstallerMAJ', 'inactif');
+    pid('TxtMAJ').innerHTML = "Mise à jour : <b>échec (" + (err.message || "réseau") + ")</b>";
+  }
+}
+
+//--------------------------------------------------------------------------------------------------
+// Télécharge, vérifie 100 % des fichiers en cache et nettoie les anciens caches applicatifs
+//--------------------------------------------------------------------------------------------------
+async function TelechargerEtVerifierCache(versionCible, assets)
+{
+  const nomCache = APP_CACHE_PREFIX + versionCible;
+  await caches.delete(nomCache);
+  const cache = await caches.open(nomCache);
+  let lErreur = false;
+  let nbTelecharges = 0;
+  const total = assets.length;
+
+  for (const asset of assets)
+  {
+    try
+    {
+      const sep = asset.includes('?') ? '&' : '?';
+      const urlDistante = `${asset}${sep}maj=${encodeURIComponent(versionCible)}&t=${Date.now()}`;
+
+      const req = new Request(urlDistante, {
+        cache: 'no-store',
+        headers: { 'X-OlyGo-MAJ': '1' }
+      });
+
+      const resp = await fetch(req);
+
+      if (!resp || !resp.ok)
+      {
+        pid('TxtMAJ').innerHTML = "Mise à jour : <b>" + asset + " inexistant</b>";
+        console.log("Erreur téléchargement sur :", asset);
+        lErreur = true;
+        continue;
+      }
+
+      // On stocke sous la clé "asset" (URL propre sans paramètres de téléchargement)
+      await cache.put(asset, resp);
+
+      // Mise à jour de l'avancement
+      nbTelecharges++;
+      pid('TxtMAJ').innerHTML = "Mise à jour : <b>" + (100 * nbTelecharges/total).toFixed(0) + "%</b>";
+    }
+    catch (e)
+    {
+      pid('TxtMAJ').innerHTML = "Mise à jour : <b>échec " + asset + "</b>";
+      console.log("Exception téléchargement sur :", asset, e);
+      lErreur = true;
+    }
+  }
+
+  const cachedKeys = await cache.keys();
+  if (lErreur || cachedKeys.length !== assets.length)
+  {
+    console.log("Échec mise en cache, suppression du cache partiel :", nomCache);
+    await caches.delete(nomCache);
+    throw new Error("Fichiers incomplets (" + cachedKeys.length + "/" + assets.length + ")");
+  }
+
+  // Chargement terminé
+  pid('TxtMAJ').innerHTML = "Mise à jour : <b>100%</b>";
+
+  const allCaches = await caches.keys();
+  for (const existingName of allCaches)
+  {
+    if (existingName.startsWith(APP_CACHE_PREFIX) && existingName !== nomCache)
+    {
+      console.log("Suppression ancien cache :", existingName);
+      await caches.delete(existingName);
+    }
+  }
+
+  console.log("Cache prêt et vérifié :", nomCache);
 }
