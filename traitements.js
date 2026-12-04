@@ -239,16 +239,45 @@ function ButTraitRetourClick()
 async function ButOuvrirOlySeeClick()
 {
   BoutonEtat('ButOuvrirOlySee', 'actif');
-  const lLien = CreeLienOlySeeFamille();
+  const lID = await CreeIDOlySeeAdmin();
 
-  // Ouvre le lien dans un nouvel onglet
-  if (lLien)
+  // Stockage dans le sessionStorage
+  sessionStorage.setItem('id', lID);
+  sessionStorage.setItem('go', '1');
+
+  // Redirection (on peut maintenant appeler la page sans les paramètres dans l'URL si souhaité,
+  // ou garder l'URL propre)
+  const lLien = "see.html";
+
+  window.location.replace(lLien);
+  setTimeout(() =>
   {
-    // window.open(lLien, '_blank');
-    window.location.replace(lLien);
-  }
+    BoutonEtat('ButOuvrirOlySee', 'inactif');
+  }, 300);
+}
 
-  await sleep(300);
-  BoutonEtat('ButOuvrirOlySee', 'inactif');
+//--------------------------------------------------------------------------------------------------
+// Ouvrir OlySee en local et mode Admin
+//--------------------------------------------------------------------------------------------------
+async function ButOuvrirOlySeeDepuisParamClick()
+{
+  BoutonEtat('ButOuvrirOlySeeDepuisParam', 'actif');
 
+  const lID = await CreeIDOlySeeAdmin();
+
+  // Stockage dans le sessionStorage
+  sessionStorage.setItem('id', lID);
+  sessionStorage.setItem('go', '1');
+
+  // Redirection (on peut maintenant appeler la page sans les paramètres dans l'URL si souhaité,
+  // ou garder l'URL propre)
+  const lLien = "see.html";
+
+  window.location.replace(lLien);
+
+  // Note : Le code après replace() peut ne pas s'exécuter si la redirection est immédiate
+  setTimeout(() =>
+  {
+    BoutonEtat('ButOuvrirOlySeeDepuisParam', 'inactif');
+  }, 300);
 }

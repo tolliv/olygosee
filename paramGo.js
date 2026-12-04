@@ -342,14 +342,26 @@ async function ButTesterIDClick()
 async function ButOuvrirOlySeeDepuisParamClick()
 {
   BoutonEtat('ButOuvrirOlySeeDepuisParam', 'actif');
+
   const lID = await CreeIDOlySeeAdmin();
-  const lLien = "see.html?id=" + lID + "&go=1"; // TODO à modifier
+
+  // Stockage dans le sessionStorage
+  sessionStorage.setItem('id', lID);
+  sessionStorage.setItem('go', '1');
+
+  // Redirection (on peut maintenant appeler la page sans les paramètres dans l'URL si souhaité,
+  // ou garder l'URL propre)
+  const lLien = "see.html";
+
   window.location.replace(lLien);
+
+  // Note : Le code après replace() peut ne pas s'exécuter si la redirection est immédiate
   setTimeout(() =>
   {
     BoutonEtat('ButOuvrirOlySeeDepuisParam', 'inactif');
   }, 300);
 }
+
 
 //--------------------------------------------------------------------------------------------------
 // Tester la géolocalisation

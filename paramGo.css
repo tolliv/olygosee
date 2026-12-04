@@ -56,16 +56,23 @@
 #TxtID
 {
   width: 100%;
-  min-height: 40px;
+  box-sizing: border-box;
+  border: 1px solid #AAA;
+  font-family: sans-serif;
+  color: blue;
+  overflow: hidden;
+  text-overflow: ellipsis;
+/*
+  height: 30px;
   field-sizing: content;
   resize: none;
-  padding-bottom: 10px;
   box-sizing: border-box;
   border: 1px solid #AAA;
   font-family: sans-serif;
   color: blue;
   white-space: pre-wrap;
   word-wrap: break-word;
+*/
 }
 
 #TxtCoordonnees

@@ -153,19 +153,14 @@ async function LitParametresSee()
 
   // Vérification si OlySee est lancé depuis OlyGo
   pid('ButMenuSeeRetour').style.display = 'none';    // Par défaut
-  let lRunFromGo = "0";
-  if (lineParams.has("go"))
-  {
-    lRunFromGo = lineParams.get("go");
-    if (lRunFromGo == "1")
-      pid('ButMenuSeeRetour').style.display = 'block';
-  }
+  const lGoValue = sessionStorage.getItem('go') ?? "0";
+  if (lGoValue == "1")
+    pid('ButMenuSeeRetour').style.display = 'block';
 
-  // Vérification si le paramètre id existe en ligne d'adresse
-  if (lineParams.has("id"))
-  {
-    ID = lineParams.get("id");
-  }
+  // Vérifie si on a un ID dans le sessionStorage
+  const lIdValue = sessionStorage.getItem('id') ?? "";
+  if (lIdValue.length > 0)
+    ID = lIdValue;
 
   const lRetDecode = await decodeSupabaseConfig(ID);
   if (lRetDecode.url != "")
