@@ -188,7 +188,7 @@ async function InstallationMAJ()
     await sleep(1000);
     pid('TxtMAJ').innerHTML = "Mise à jour : <b>redémarrage...</b>";
     await sleep(1000);
-    window.location.replace('go.html');
+    window.location.reload();
   }
   catch (err)
   {
