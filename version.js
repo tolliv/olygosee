@@ -1,1 +1,1 @@
-const VERSION = "2612.04a";
+const VERSION = "2612.04b";
