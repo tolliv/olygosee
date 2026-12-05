@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', async function()
   // Affichage de l'écran HOME
   AfficherEcranHOME();
 
-  // Gestion Upload/Download des fichiers communs (fonctions bloquantes au démarrage) TODO
+  // Gestion Upload/Download des fichiers communs (fonctions bloquantes au démarrage)
   await GestionDatabaseEmplacements();
   await GestionDatabaseMessages();
   await GestionDatabaseRoute();

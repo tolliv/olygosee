@@ -12,6 +12,7 @@ HTML, body
   font-family: Verdana, sans-serif;
   font-size: 13px;
   scroll-behavior: smooth;
+  overflow: hidden;
 }
 
 /* Taille de texte plus petite */

@@ -55,6 +55,16 @@ async function ButParamSeeAnnulerClick()
   pid('panBottomContainer').style.display = 'block';
   pid('scrParamSee').style.display = 'none';
   pid('panAffichagePrincipal').style.display = 'flex';
+
+  // Repositionne la map (cas où viewport a changé)
+  window.scrollTo(0, 0); // Revient en haut de l'écran
+  setTimeout(() =>
+  {
+    if (map)
+    {
+      map.invalidateSize({ animate: true });
+    }
+  }, 200);
 }
 
 //-------------------------------------------------------
@@ -94,6 +104,16 @@ async function ButParamSeeValiderClick()
   pid('panBottomContainer').style.display = 'block';
   pid('scrParamSee').style.display = 'none';
   pid('panAffichagePrincipal').style.display = 'flex';
+
+  // Repositionne la map (cas où viewport a changé)
+  window.scrollTo(0, 0); // Revient en haut de l'écran
+  setTimeout(() =>
+  {
+    if (map)
+    {
+      map.invalidateSize({ animate: true });
+    }
+  }, 200);
 
   // Si on doit rafraichir, en quittant le menu
   if (gDoitEtreRafraichi)
@@ -340,7 +360,7 @@ async function ButVerifierCodeConfidentielClick()
     // Code mauvais
     if (lValue != lRetDecode.usr)
     {
-      pid('TxtTestCode').innerHTML = "Erreur : Code incorrect";
+      pid('TxtTestCode').innerHTML = "Erreur : Code vide";
       pid('TxtTitreIdPrincipal').innerHTML = "Non renseigné";
       pid('PanCommandesAdmin').style.display = 'none';
       break;

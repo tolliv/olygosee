@@ -1,6 +1,7 @@
 #scrParamSee
 {
   display: none;
+  overflow-y: auto;
 }
 
 #ButParamSeeAnnuler
@@ -96,8 +97,8 @@
 
 #ButVerifierCodeConfidentiel, #butAdminModifierPrenom, #butAdminModifierNom, #butAdminEffacerDernierePosition, #butAdminEffacerToutesPositions, #butAdminEffacerToutesConsultations, #butAdminEffacerTout, #butAdminCharger
 {
-  position: absolute;
-  left: 150px;
+  position: relative;;
+  left: 5px;
   height: 26px;
   width: 70px;
   margin: 0px;
@@ -168,5 +169,5 @@
 /* Classe du texte de test après le bouton */
 .classAdminTest
 {
-  margin-left: 80px;
+  margin-left: 5px;
 }

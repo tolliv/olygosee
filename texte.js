@@ -145,7 +145,6 @@ function ButTexteEndClick()
 //-------------------------------------------------------
 // Ajouter un bloc de lignes dans le fichier MSG uniquement
 // Saut de ligne = '\n'
-// TODO n'autoriser qu'un seul \n à la fin
 //-------------------------------------------------------
 async function AjouterLigne(pNouvellesLignes)
 {

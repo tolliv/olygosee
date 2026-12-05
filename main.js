@@ -90,14 +90,14 @@ async function copierDansPressePapier(texte)
 }
 
 //--------------------------------------------------------------------------------------------------
-// Prépare l'IHM pour passer en Admin (visibilité des boutons)
+// Fonction secrète
 //--------------------------------------------------------------------------------------------------
-function SequenceAdminOn() // TODO à supprimer
+function SequenceAdminOn()
 {
   gPassageCntAdmin++;
   if (gPassageCntAdmin >= 5)
   {
-    pid('ButMenuSeeParam').style.display = 'inline-block';
+    // TODO
   }
 }
 
@@ -215,10 +215,9 @@ async function ChargementPositions()
   // Mémorise cette consultation si mode famille
   if (IsConnected())
   {
-/* TODO mode admin seulement
-    if (gModeAdmin == false)
+    if (pid('TxtTestCode').innerHTML != "OK")
     {
-      console.log("Mémorisation consultation");
+      console.log("Mode famille, mémorisation consultation");
       const lDate = DateSupabase();
       const nouveauPoint =
       {
@@ -233,7 +232,6 @@ async function ChargementPositions()
         // TODO cas d'erreur
       }
     }
-*/
   }
 
   //----- POSITIONS -----
@@ -708,7 +706,6 @@ function AfficheRattachements()
     indexPosition++;
 
     //----- Définition des limites de recherche -----
-    // TODO actuellement, c'est 1/3 du nombre de points, au lieu de 1/3 de la distance !
     // Cas Début de la rando (entre le début et le tiers de l'itinéraire)
     if (pos.poi == 1)
     {
@@ -1451,7 +1448,7 @@ function parseGpxToCoords(xmlContent)
                     lat:lat,
                     lon:lon,
                     alt:alt,
-                    prec:0,           // TODO voir si on peut utiliser la précision comme index d'incrémentation pour l'ordre
+                    prec:0,
                     poi:0,
                     msg:""
                     });
