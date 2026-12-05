@@ -351,16 +351,27 @@ async function ButVerifierCodeConfidentielClick()
     // ID mauvais
     if (lRetDecode.url == "")
     {
-      pid('TxtTestCode').innerHTML = "Erreur : ID Principal non valide";
+      pid('TxtTestCode').innerHTML = "Erreur : ID invalide";
+      pid('TxtTitreIdPrincipal').innerHTML = "Non renseigné";
+      pid('PanCommandesAdmin').style.display = 'none';
+      break;
+    }
+
+    // Code vide
+    if (lValue == "")
+    {
+      pid('TxtTestCode').innerHTML = "Erreur : Code vide";
       pid('TxtTitreIdPrincipal').innerHTML = "Non renseigné";
       pid('PanCommandesAdmin').style.display = 'none';
       break;
     }
 
     // Code mauvais
+    console.log("lValue = " + lValue);
+    console.log("lRetDecode.usr = " + lRetDecode.usr);
     if (lValue != lRetDecode.usr)
     {
-      pid('TxtTestCode').innerHTML = "Erreur : Code vide";
+      pid('TxtTestCode').innerHTML = "Erreur : mauvais Code";
       pid('TxtTitreIdPrincipal').innerHTML = "Non renseigné";
       pid('PanCommandesAdmin').style.display = 'none';
       break;
