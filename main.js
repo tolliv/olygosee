@@ -235,8 +235,10 @@ async function ChargementPositions()
   // console.log("Consultant: " + detailConsultant);
 
   // Mémorise cette consultation si mode famille
+
   if (IsConnected())
   {
+    console.log("Mode Admin : " + pid('TxtTestCode').innerHTML);
     if (pid('TxtTestCode').innerHTML != "OK")
     {
       console.log("Mode famille, mémorisation consultation");

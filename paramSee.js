@@ -166,7 +166,7 @@ async function LitParametresSee()
   // Code confidentiel
   const lCode = localStorage.getItem('OlySee_CodeConfidentiel') ?? "";
   pid('TxtCodeConfidentiel').value = lCode;
-  ButVerifierCodeConfidentielClick();
+  VerifierCodeConfidentiel();
 
   // Ferme tous les panels
   FermeTousLesPanels();
@@ -333,17 +333,24 @@ async function ButTesterIdCommonClick(element)
 //-------------------------------------------------------
 // Validation du code confidentiel
 //-------------------------------------------------------
+//----- Via le bouton -----
 async function ButVerifierCodeConfidentielClick()
 {
+  BoutonEtat('ButVerifierCodeConfidentiel', 'actif');
+  VerifierCodeConfidentiel();
+  await sleep(500);
+  BoutonEtat('ButVerifierCodeConfidentiel', 'inactif');
+}
+
+//----- Fonction directe -----
+async function VerifierCodeConfidentiel()
+{
+  const lId = pid('TxtIdPrincipal').value;
   const lCode = pid('TxtCodeConfidentiel').value;
   const lValue = Number(lCode);
-
-  BoutonEtat('ButVerifierCodeConfidentiel', 'actif');
-
-  const lId = pid('TxtIdPrincipal').value;
-  pid('TxtTestCode').innerHTML = "Vérification en cours ..";
-  await sleep(500);
   const lRetDecode = await decodeSupabaseConfig(lId);
+
+  pid('TxtTestCode').innerHTML = "Vérification en cours ..";
 
   // Boucle unique
   do
@@ -367,8 +374,6 @@ async function ButVerifierCodeConfidentielClick()
     }
 
     // Code mauvais
-    console.log("lValue = " + lValue);
-    console.log("lRetDecode.usr = " + lRetDecode.usr);
     if (lValue != lRetDecode.usr)
     {
       pid('TxtTestCode').innerHTML = "Erreur : mauvais Code";
