@@ -90,11 +90,15 @@ if ('serviceWorker' in navigator)
       // Si aucun cache applicatif n'existe encore (premier lancement), on met en cache la version courante
       const cacheNames = await caches.keys();
       const hasAppCache = cacheNames.some((name) => name.startsWith(APP_CACHE_PREFIX));
+
       if (!hasAppCache && typeof VERSION !== "undefined" && VERSION)
       {
-        console.log("Initialisation manuelle du cache pour la version :", VERSION);
+        console.log("Première installation pour la version :", VERSION);
         await TelechargerEtVerifierCache(VERSION, ASSETS);
       }
+
+      // Vérifie si nouvelle version sur le réseau
+      await VerifierMiseAJour();
     }
     catch (err)
     {
@@ -193,7 +197,7 @@ async function InstallationMAJ()
       await sleep(100);
       if (gFenetreStatusClicked)
         break;
-    } while(1);
+    } while (1);
     pid('TxtMAJ').innerHTML = "Mise à jour : <b>redémarrage...</b>";
     await sleep(1000);
     window.location.reload();
