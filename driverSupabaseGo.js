@@ -401,19 +401,19 @@ async function SupabaseWrite(data)
   const controller = new AbortController();
   const signal = controller.signal;
 
-  // 1. Délai pour afficher le message "Travail en cours" (2 secondes)
+  // 1. Délai pour afficher le message "Travail en cours"
   const dialogId = setTimeout(() =>
   {
     AfficherAlerte("Accès réseau en cours..", '5px solid #FFF', true);
-  }, 2000);
+  }, 4000);
 
   // 2. Délai pour annuler la requête (5 secondes)
   const timeoutId = setTimeout(() =>
   {
     controller.abort();
-    console.log("SupabaseWrite : Délai dépassé (5s)");
+    console.log("SupabaseWrite : Délai dépassé");
     lErreurTimeout = true;
-  }, 5000);
+  }, 10000);
 
   try
   {

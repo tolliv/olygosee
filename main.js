@@ -19,6 +19,7 @@ var gPassageCntAdmin = 0;
 //----- Démarrage de l'application -----
 document.addEventListener('DOMContentLoaded', function()
 {
+  console.log("********** Démarrage de l'application **********");
   observer.observe(pid('panBottomContainer'));
 });
 
@@ -117,9 +118,6 @@ function S(nombre, texte)
 //--------------------------------------------------------------------------------------------------
 async function AfficheMain()
 {
-  // Affichage du panneau de chargement
-//  pid('panChargement').style.display = 'block'; // TODO
-
   // Par défaut
   pid('spanLegende').style.opacity = '0';
 
@@ -947,15 +945,7 @@ function ButMenuSeeCartesClick()
   if (pid('ButMenuSeeCartes').state != 'actif')
   {
     BoutonEtat('ButMenuSeeCartes', 'actif');
-    const rect = pid('BarreMainSeeHaut').getBoundingClientRect();
     menu.style.display = 'block';
-    menu.style.top = rect.bottom + 'px';
-    menu.style.left = '10px';
-
-    // Si le menu dépasse à droite de l'écran
-    const menuRect = menu.getBoundingClientRect();
-    if (menuRect.right > window.innerWidth)
-        menu.style.left = (rect.right - menuRect.width) + 'px';
   }
 
   // Masquage du menu
@@ -972,58 +962,42 @@ function ButMenuSeeCartesClick()
 //--------------------------------------------------------------------------------------------------
 async function ButMenuSeePartagerClick()
 {
-  const msg = "Suivi de " + gPrenom + " : ";
-  const Lienfamille = await GenerationLienFamille();
-
-  BoutonEtat('ButMenuSeePartager', 'actif');
-  setTimeout(() =>
+  if (pid('ButMenuSeePartager').state != 'actif')
   {
-    BoutonEtat('ButMenuSeePartager', 'inactif');
-  }, 500);
-
-  if (navigator.share)
-  {
-    navigator.share(
-    {
-      title: msg,
-      text: msg,
-      url: Lienfamille
-    })
-    .then(() => console.log("Partage réussi"))
-    .catch((error) => console.log("Erreur de partage", error));
+    BoutonEtat('ButMenuSeePartager', 'actif');
+    pid('TxtSuiviDe').innerHTML = "<b>Suivi de " + gPrenom + "</b>";
+    const Lienfamille = await GenerationLienFamille();
+    pid('TxtLienFamille').innerHTML = Lienfamille;
+    pid('panPartageLien').style.display = 'block';
   }
-
-  // Pas de fonction accessible de partage
   else
   {
-    // On crée une simple boîte de dialogue avec prompt (natif et rapide)
-    // Ou on peut utiliser une zone de texte dédiée dans le HTML
-    // Utilisation du presse-papier si disponible
-    if (navigator.clipboard)
-    {
-      navigator.clipboard.writeText(Lienfamille).then(() =>
-      {
-        alert("Lien copié dans le presse-papier :\n\n" + Lienfamille);
-      }).catch(() =>
-      {
-        // Si la copie automatique échoue, on affiche le lien pour copie manuelle
-        window.prompt(msg, Lienfamille);
-      });
-    }
-
-    // Pas de function accessible de presse papier
-    else
-    {
-      window.prompt(msg, Lienfamille);
-    }
+    BoutonEtat('ButMenuSeePartager', 'inactif');
+    pid('panPartageLien').style.display = 'none';
   }
 }
 
+//--------------------------------------------------------------------------------------------------
+// Générer le lien pour la famille
+//--------------------------------------------------------------------------------------------------
 async function GenerationLienFamille()
 {
   const lBase62 = await encodeSupabaseConfig(API_URL, API_KEY, USER, 0);
   const lLien = gServerSee + "see.html?id=" + lBase62;
   return (lLien);
+}
+
+//--------------------------------------------------------------------------------------------------
+// Copier le lien pour la famille
+//--------------------------------------------------------------------------------------------------
+async function ButCopierLienFamilleClick()
+{
+  BoutonEtat('ButCopierLienFamille', 'actif');
+  copierDansPressePapier(pid('TxtLienFamille').innerHTML);
+  await sleep(300);
+  BoutonEtat('ButCopierLienFamille', 'inactif');
+  await sleep(100);
+  await ButMenuSeePartagerClick();
 }
 
 //--------------------------------------------------------------------------------------------------

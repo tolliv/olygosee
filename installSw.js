@@ -112,16 +112,23 @@ if ('serviceWorker' in navigator)
 //--------------------------------------------------------------------------------------------------
 async function VerifierMiseAJour()
 {
-  const lRet = await LireHistoryVersionDistante();
-  console.log("Version actuelle/distante : " + VERSION + "/" + lRet.version);
-
-  if ((lRet.version != "") && (lRet.version != VERSION))
+  if (IsConnected())
   {
-    gMustBeUpdated = true;
-    gVersionDistante = lRet.version;
-    pid('TxtMAJ').innerHTML = "Mise à jour : <b>" + lRet.version + "</b> disponible";
-    pid('TxtVersionFuture').innerHTML = "&nbsp;version " + lRet.version + " disponible&nbsp;";
-    pid('ButInstallerMAJ').style.display = 'block';
+    const lRet = await LireHistoryVersionDistante();
+    console.log("Version actuelle / distante : " + VERSION + " / " + lRet.version);
+
+    if ((lRet.version != "") && (lRet.version != VERSION))
+    {
+      gMustBeUpdated = true;
+      gVersionDistante = lRet.version;
+      pid('TxtMAJ').innerHTML = "Mise à jour : <b>" + lRet.version + "</b> disponible";
+      pid('TxtVersionFuture').innerHTML = "&nbsp;version " + lRet.version + " disponible&nbsp;";
+      pid('ButInstallerMAJ').style.display = 'block';
+    }
+  }
+  else
+  {
+    console.log("Version actuelle / distante : " + VERSION + " / (hors réseau)");
   }
 }
 

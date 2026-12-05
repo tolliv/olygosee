@@ -34,12 +34,13 @@
       <div class='ClassBHaut' id='BarreMainSeeHaut'>
 
         <!-- Boutons sur la barre du haut -->
-        <button class='ClassBut' id='ButMenuSeeRetour' onclick='ButMenuSeeRetourClick()'></button>
-        &nbsp;
+        <div id='PanSeeRetour'>
+          <button class='ClassBut' id='ButMenuSeeRetour' onclick='ButMenuSeeRetourClick()'></button>
+          &nbsp;
+        </div>
         <button class='ClassBut' id='ButMenuSeeParam' onclick='ButMenuSeeParamClick()'></button>
         &nbsp;
-        <button class='ClassBut' id='ButMenuSeeRafraichir' onclick='ButMenuSeeRafraichirClick("partial")' title="Rafraichir les données"></button>
-        &nbsp;
+        <button class='ClassBut' id='ButMenuSeeRafraichir' onclick='ButMenuSeeRafraichirClick("partial")' title='Rafraichir les données' style='display: none;'></button>
         <button class='ClassBut' id='ButMenuSeeCartes' onclick='ButMenuSeeCartesClick()' title="Changer de carte"></button>
         &nbsp;
         <button class='ClassBut' id='ButMenuSeePartager' onclick='ButMenuSeePartagerClick()' title="Partager le lien"></button>
@@ -55,6 +56,13 @@
         </label><br>
         <label><input type="radio" class='classTexteMenu' id='idSatellite' name="fondCarte" onclick="SelectionnerFond('satellite')">Satellite
         </label>
+      </div>
+
+      <!-- Menu pour le partage du lien -->
+      <div id="panPartageLien">
+        <div id='TxtSuiviDe'></div>
+        <div id='TxtLienFamille'></div>
+        <button id='ButCopierLienFamille' onclick='ButCopierLienFamilleClick()'>Copier</button>
       </div>
 
       <!-- Boutons choix affichage positions -->

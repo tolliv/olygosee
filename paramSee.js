@@ -152,10 +152,10 @@ async function LitParametresSee()
   FermeTousLesPanels();
 
   // Vérification si OlySee est lancé depuis OlyGo
-  pid('ButMenuSeeRetour').style.display = 'none';    // Par défaut
+  pid('PanSeeRetour').style.display = 'none';    // Par défaut
   const lGoValue = sessionStorage.getItem('go') ?? "0";
   if (lGoValue == "1")
-    pid('ButMenuSeeRetour').style.display = 'block';
+    pid('PanSeeRetour').style.display = 'block';
 
   // Vérifie si on a un ID dans le sessionStorage
   const lIdValue = sessionStorage.getItem('id') ?? "";

@@ -22,25 +22,25 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) =>
 {
   const url = new URL(event.request.url);
-
+  const traceSw = false;
   // Laisser passer les téléchargements de mise à jour directement vers le réseau
   if (event.request.headers.get('X-OlyGo-MAJ') === '1')
   {
-    console.log("SW: MAJ " + event.request.url);
+    if (traceSw) console.log("SW: MAJ " + event.request.url);
     return;
   }
 
   // Ignorer Supabase et les méthodes non-GET
   if (url.hostname.includes('supabase.co') || event.request.method !== 'GET')
   {
-    console.log("SW: supabase ou non-GET " + event.request.url);
+    if (traceSw) console.log("SW: supabase ou non-GET " + event.request.url);
     return;
   }
 
   // Ne jamais servir historyVersion.txt depuis le cache
   if (url.pathname.endsWith('historyVersion.txt'))
   {
-    console.log("SW: historyVersion.txt " + event.request.url);
+    if (traceSw) console.log("SW: historyVersion.txt " + event.request.url);
     return;
   }
 
@@ -54,19 +54,19 @@ self.addEventListener('fetch', (event) =>
       // A. Cas des tuiles cartographiques : Cache First + mise en cache dynamique
       if (isTileRequest)
       {
-        console.log("SW: tuile demandée " + event.request.url);
+        if (traceSw) console.log("SW: tuile demandée " + event.request.url);
         const tileCache = await caches.open(TILE_CACHE_NAME);
         const cachedTile = await tileCache.match(event.request, { ignoreSearch: true });
         if (cachedTile)
         {
-          console.log("SW: tuile déjà en cache " + event.request.url);
+          if (traceSw) console.log("SW: tuile déjà en cache " + event.request.url);
           return (cachedTile);
         }
 
         const networkTile = await fetch(event.request);
         if (networkTile && (networkTile.status === 200 || networkTile.status === 0))
         {
-          console.log("SW: tuile récupérée " + event.request.url);
+          if (traceSw) console.log("SW: tuile récupérée " + event.request.url);
           await tileCache.put(event.request, networkTile.clone());
           limitCacheSize(TILE_CACHE_NAME, 5000);
         }

@@ -70,7 +70,6 @@ HTML, body
 /* Bouton Retour du menu */
 #ButMenuSeeRetour
 {
-  display: none;
   background-image: url('imgGauche.png');
 }
 
@@ -149,6 +148,7 @@ HTML, body
   cursor: pointer;
 }
 
+/*----- Cartes  -------------------------------------------------------------------------------*/
 /* Menu pour le choix de la carte */
 #panChoixCarte
 {
@@ -160,6 +160,9 @@ HTML, body
   overflow: hidden;
   padding: 5px;
   margin: 0px;
+  top: 56px;
+  left: 5px;
+  width: 150px;
   box-shadow: 8px 8px 8px rgba(0, 0, 0, 0.4);
   z-index: 1000; /* Panel choix carte */
 }
@@ -171,6 +174,56 @@ HTML, body
   position: relative;
   top: -1px;
   left: -3px;
+}
+
+/*----- Partager  -------------------------------------------------------------------------------*/
+/* Menu pour le partage du lien */
+#panPartageLien
+{
+  display: none;
+  position: fixed;
+  background: #FFF;
+  border: 1px solid #888;
+  border-radius: 5px;
+  overflow: hidden;
+  padding: 5px;
+  margin: 0px;
+  top: 56px;
+  left: 5px;
+  width: 300px;
+  box-shadow: 8px 8px 8px rgba(0, 0, 0, 0.4);
+  z-index: 1000; /* Panel choix carte */
+}
+
+#TxtLienFamille
+{
+  width: 288px;
+  height: auto;
+  min-height: 30px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+  color: #00F;
+  border: 1px solid #888;
+  padding: 5px;
+  font-size: 0.8em;
+}
+
+#ButCopierLienFamille
+{
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 5px;
+  margin-bottom: 0px;
+  height: 30px;
+  width: 70px;
+  border-radius: 10px;
+  background-color: #444;
+  font-family: Verdana, sans-serif;
+  color: #FFF;
+  border: 2px solid #444;
+  box-shadow: none;
 }
 
 /*----- Démarrage  -------------------------------------------------------------------------------*/
