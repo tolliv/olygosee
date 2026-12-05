@@ -257,11 +257,13 @@ body
   text-align: center;
   font-size: 0.9em;
 }
+
 #TxtVersionActuelle
 {
   background-color: #FFF;
   color: black;
 }
+
 #TxtVersionFuture
 {
   background-color: #080;

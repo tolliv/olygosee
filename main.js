@@ -69,8 +69,15 @@ function IsConnected()
 //--------------------------------------------------------------------------------------------------
 async function Run()
 {
+  // Affichage du panneau de démarrage
+  pid('PanStatusSeeText').innerHTML = "";
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>");
+  AjouteTexteChargement("<br><br>");
+
   // Lit les paramètres depuis le local storage
+  AjouteTexteChargement("Configuration..");
   await LitParametresSee();
+  AjouteTexteChargement(" ✅<br>");
   AfficheMain();
 }
 
@@ -114,6 +121,14 @@ function S(nombre, texte)
 }
 
 //--------------------------------------------------------------------------------------------------
+// Ajoute un texte de chargement
+//--------------------------------------------------------------------------------------------------
+function AjouteTexteChargement(texte)
+{
+  pid('PanStatusSeeText').innerHTML += texte;
+}
+
+//--------------------------------------------------------------------------------------------------
 // Affichage du main
 //--------------------------------------------------------------------------------------------------
 async function AfficheMain()
@@ -130,15 +145,17 @@ async function AfficheMain()
     CreationMarqueurs();
 
     // Chargement Positions
+    // 👍✅🆗
+    AjouteTexteChargement("Chargement des positions.. ");
     const lRetChargementPositions  = await ChargementPositions();
-    pid('spanLegende').style.opacity = '1';
+    AjouteTexteChargement(" ✅<br>");
 
-    // Lecture du nom de l'itinéraire
+    // Lecture du nom et de l'itinéraire
+    AjouteTexteChargement("Chargement de l'itinéraire..");
     await LectureNomItinéraire();
     console.log("Nom itinéraire = " + gNomItineraire);
-
-    // Chargement itinéraire
     const lRetChargement = await ChargementItineraire();
+    AjouteTexteChargement(" ✅<br>");
   }
 
   // Affiche le prénom avec le vrai ou celui par défaut
@@ -150,8 +167,10 @@ async function AfficheMain()
   // Afficher le panel principal
   pid('panAffichagePrincipal').style.display = 'flex';
 
+  AjouteTexteChargement("Affichage de la carte ..");
   AfficheCarte();
   AfficherBoutonsPosition();
+  pid('spanLegende').style.opacity = '1';
 
   if (gItineraire.length > 0)
   {
@@ -166,6 +185,9 @@ async function AfficheMain()
     CalculeDistanceTotaleEtParcourue();
     AfficheProgression();
   }
+  AjouteTexteChargement(" ✅<br>");
+  await sleep(1000);
+  pid('PanStatusSee').style.display = 'none';
 }
 
 //--------------------------------------------------------------------------------------------------

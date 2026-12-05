@@ -27,11 +27,35 @@ HTML, body
   font-size: 1.2em; /* 20% plus grand que la normale */
 }
 
-/* Texte pour indiquer une nouvelle version */
-#TxtVersionFuture
+/* Démarrage avant l'affichage de la carte, prend toute la surface */
+#PanStatusSee
 {
-  background-color: #080;
-  color: white;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000; /* PanStatusSee */
+}
+
+/* Panneau blanc contenant les informations de démarage */
+#PanStatusSeeInternal
+{
+  height: 200px;
+  width: 300px;
+  border-radius: 10px;
+  border: 1px solid #444;
+  background-color: #FFF;
+}
+
+/* Text de démarrage */
+#PanStatusSeeText
+{
+  padding: 10px;
 }
 
 /*================================================================================================*/
