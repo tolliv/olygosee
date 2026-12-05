@@ -478,19 +478,19 @@ async function SupabaseRead(pCmd)
   const controller = new AbortController();
   const signal = controller.signal;
 
-  // 1. Délai pour afficher le message "Travail en cours" (2 secondes)
+  // 1. Délai pour afficher le message "Travail en cours"
   const dialogId = setTimeout(() =>
   {
     AfficherAlerte("Accès réseau en cours..", '5px solid #FFF', true);
-  }, 2000);
+  }, 4000);
 
-  // 2. Délai pour annuler la requête (5 secondes)
+  // 2. Délai pour annuler la requête
   const timeoutId = setTimeout(() =>
   {
     controller.abort();
-    console.log("SupabaseRead : Délai dépassé (5s)");
+    console.log("SupabaseRead : Délai dépassé");
     lErreurTimeout = true;
-  }, 5000);
+  }, 10000);
 
   try
   {
@@ -544,12 +544,6 @@ async function SupabaseRead(pCmd)
       {
         MasquerAlerte();
       }, 5000);
-    }
-
-    // Si c'est une autre erreur TODO
-    else
-    {
-        MasquerAlerte();
     }
   }
 }

@@ -17,7 +17,7 @@ self.addEventListener('activate', (event) => {
 });
 
 //--------------------------------------------------------------------------------------------------
-// Stratégie : Cache manuel pour l'application, Cache First dynamique uniquement pour les tuiles
+// FETCH pour les tuiles cartographiques et les fichiers de l'application
 //--------------------------------------------------------------------------------------------------
 self.addEventListener('fetch', (event) =>
 {
@@ -26,39 +26,51 @@ self.addEventListener('fetch', (event) =>
   // Laisser passer les téléchargements de mise à jour directement vers le réseau
   if (event.request.headers.get('X-OlyGo-MAJ') === '1')
   {
+    console.log("SW: MAJ " + event.request.url);
     return;
   }
-  // 1. Ignorer Supabase et les méthodes non-GET
+
+  // Ignorer Supabase et les méthodes non-GET
   if (url.hostname.includes('supabase.co') || event.request.method !== 'GET')
   {
+    console.log("SW: supabase ou non-GET " + event.request.url);
     return;
   }
 
   // Ne jamais servir historyVersion.txt depuis le cache
-  if (url.pathname.endsWith('/historyVersion.txt'))
+  if (url.pathname.endsWith('historyVersion.txt'))
   {
+    console.log("SW: historyVersion.txt " + event.request.url);
     return;
   }
 
+  // Vérifie si c'est une requête de tuile cartographique
   const isTileRequest = url.hostname.includes('tile.openstreetmap.org') || url.pathname.includes('/tiles/');
 
   event.respondWith((async () =>
   {
-    try {
+    try
+    {
       // A. Cas des tuiles cartographiques : Cache First + mise en cache dynamique
-      if (isTileRequest) {
+      if (isTileRequest)
+      {
+        console.log("SW: tuile demandée " + event.request.url);
         const tileCache = await caches.open(TILE_CACHE_NAME);
         const cachedTile = await tileCache.match(event.request, { ignoreSearch: true });
-        if (cachedTile) {
-          return cachedTile;
+        if (cachedTile)
+        {
+          console.log("SW: tuile déjà en cache " + event.request.url);
+          return (cachedTile);
         }
 
         const networkTile = await fetch(event.request);
-        if (networkTile && networkTile.status === 200) {
+        if (networkTile && (networkTile.status === 200 || networkTile.status === 0))
+        {
+          console.log("SW: tuile récupérée " + event.request.url);
           await tileCache.put(event.request, networkTile.clone());
           limitCacheSize(TILE_CACHE_NAME, 5000);
         }
-        return networkTile;
+        return (networkTile);
       }
 
       // B. Cas des fichiers de l'application : lecture uniquement dans les caches gérés manuellement
@@ -68,19 +80,24 @@ self.addEventListener('fetch', (event) =>
         .sort()
         .reverse();
 
-      for (const cacheName of appCaches) {
+      for (const cacheName of appCaches)
+      {
         const appCache = await caches.open(cacheName);
         const cachedResponse = await appCache.match(event.request);
-        if (cachedResponse) {
+        if (cachedResponse)
+        {
           return cachedResponse;
         }
       }
 
       // Absent du cache manuel : passage direct au réseau SANS mise en cache automatique
       return await fetch(event.request);
-    } catch (err) {
+    }
+    catch (err)
+    {
       // Hors réseau et absent du cache
-      return new Response("Ressource indisponible hors ligne", {
+      return new Response("Ressource indisponible hors ligne",
+      {
         status: 503,
         statusText: "Offline"
       });

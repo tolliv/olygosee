@@ -44,7 +44,7 @@ body
   overflow: hidden;
   cursor: pointer;
   border: 1px solid #222;
-  border-shadow: none;
+  box-shadow: none;
 }
 
 #ButMenuParam
@@ -80,7 +80,6 @@ body
   background-image: url('imgAide.png');
 }
 
-
 #ButEffacer
 {
   height: 30px;
@@ -89,9 +88,10 @@ body
   margin-bottom: 2px;
   border-radius: 10px;
   background-color: #444;
+  font-family: Verdana, sans-serif;
   color: #FFF;
   border: 2px solid #444;
-  border-shadow: none;
+  box-shadow: none;
 }
 
 #TxtMessage
@@ -111,10 +111,11 @@ body
   border-radius: 20px;
   display: inline-block;
   background-color: #0F0;
+  font-family: Verdana, sans-serif;
   color: black;
   font-size: 14px;
   border: 1px solid #222;
-  border-shadow: none;
+  box-shadow: none;
 }
 
 #ButPosition
@@ -126,10 +127,11 @@ body
   border-radius: 20px;
   display: inline-block;
   background-color: #008;
+  font-family: Verdana, sans-serif;
   color: white;
   font-size: 14px;
   border: 1px solid #222;
-  border-shadow: none;
+  box-shadow: none;
 }
 
 #ButHorsIti
@@ -141,10 +143,11 @@ body
   border-radius: 20px;
   display: inline-block;
   background-color: #080;
+  font-family: Verdana, sans-serif;
   color: white;
   font-size: 14px;
   border: 1px solid #222;
-  border-shadow: none;
+  box-shadow: none;
 }
 
 #ButVariante
@@ -156,10 +159,11 @@ body
   border-radius: 20px;
   display: inline-block;
   background-color: purple;
+  font-family: Verdana, sans-serif;
   color: white;
   font-size: 14px;
   border: 1px solid #222;
-  border-shadow: none;
+  box-shadow: none;
 }
 
 #ButBivouac
@@ -171,10 +175,11 @@ body
   border-radius: 20px;
   display: inline-block;
   background: #83A;
+  font-family: Verdana, sans-serif;
   color: white;
   font-size: 14px;
   border: 1px solid #222;
-  border-shadow: none;
+  box-shadow: none;
 }
 
 #ButActiviteFin
@@ -186,10 +191,11 @@ body
   border-radius: 20px;
   display: inline-block;
   background-color: #F00;
+  font-family: Verdana, sans-serif;
   color: white;
   font-size: 14px;
   border: 1px solid #222;
-  border-shadow: none;
+  box-shadow: none;
 }
 
 #ButMemo
@@ -201,10 +207,11 @@ body
   border-radius: 20px;
   display: inline-block;
   background-color: #FCC;
+  font-family: Verdana, sans-serif;
   color: black;
   font-size: 14px;
   border: 1px solid #222;
-  border-shadow: none;
+  box-shadow: none;
 }
 
 #scrHome
@@ -283,7 +290,10 @@ body
     background: white;
     margin-left: 20px;
     margin-right: 20px;
-    padding: 20px 20px;
+    padding-left: 20px;
+    padding-right: 20px;
+    padding-top: 10px;
+    padding-bottom: 10px;
     border-radius: 12px;
     border: 5px solid #FFF;
     text-align: center;
@@ -306,4 +316,22 @@ body
 {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
+}
+
+/* Bouton de fermeture de la fenêtre d'alerte */
+#ButFermerStatus
+{
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 10px;
+  margin-bottom: 0px;
+  height: 30px;
+  width: 70px;
+  border-radius: 10px;
+  background-color: #444;
+  font-family: Verdana, sans-serif;
+  color: #FFF;
+  border: 2px solid #444;
+  box-shadow: none;
 }

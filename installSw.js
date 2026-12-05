@@ -11,6 +11,7 @@ const ASSETS = [
   'aide.css',
   'aide.js',
   'apple-touch-icon.png',
+  'common.css',
   'driverSupabaseGo.js',
   'driverSupabaseSee.js',
   'edit.css',
@@ -55,8 +56,8 @@ const ASSETS = [
   'meteo.css',
   'meteo.js',
   'paramGo.css',
-  'paramSee.css',
   'paramGo.js',
+  'paramSee.css',
   'paramSee.js',
   'requetes.css',
   'requetes.js',
@@ -185,7 +186,14 @@ async function InstallationMAJ()
     // Téléchargement et vérification manuelle de tous les fichiers dans le nouveau cache
     await TelechargerEtVerifierCache(gVersionDistante, ASSETS);
 
-    await sleep(1000);
+    // Attente fermeture de la fenêtre d'alerte
+    gFenetreStatusClicked = false;
+    do
+    {
+      await sleep(100);
+      if (gFenetreStatusClicked)
+        break;
+    } while(1);
     pid('TxtMAJ').innerHTML = "Mise à jour : <b>redémarrage...</b>";
     await sleep(1000);
     window.location.reload();
@@ -200,6 +208,17 @@ async function InstallationMAJ()
 }
 
 //--------------------------------------------------------------------------------------------------
+// Ajoute un 's' ou non à un texte
+//--------------------------------------------------------------------------------------------------
+function SiPlusieurs(nombre, texte)
+{
+  let textefinal = texte;
+  if (nombre > 1)
+    textefinal += "s";
+  return (textefinal);
+}
+
+//--------------------------------------------------------------------------------------------------
 // Télécharge, vérifie 100 % des fichiers en cache et nettoie les anciens caches applicatifs
 //--------------------------------------------------------------------------------------------------
 async function TelechargerEtVerifierCache(versionCible, assets)
@@ -207,9 +226,15 @@ async function TelechargerEtVerifierCache(versionCible, assets)
   const nomCache = APP_CACHE_PREFIX + versionCible;
   await caches.delete(nomCache);
   const cache = await caches.open(nomCache);
+  let lFichiersIntrouvables = "";
+  let lNbFichiersIntrouvables = 0;
   let lErreur = false;
-  let nbTelecharges = 0;
-  const total = assets.length;
+  let lNumAsset = 0;
+  const lNbTotal = assets.length;
+
+  // Boite d'information
+  const lChaine = "<b>Installation des fichiers</b><br>";
+  AfficherAlerte(lChaine + "en cours ..", '5px solid #F80', true);
 
   for (const asset of assets)
   {
@@ -218,56 +243,91 @@ async function TelechargerEtVerifierCache(versionCible, assets)
       const sep = asset.includes('?') ? '&' : '?';
       const urlDistante = `${asset}${sep}maj=${encodeURIComponent(versionCible)}&t=${Date.now()}`;
 
-      const req = new Request(urlDistante, {
+      const req = new Request(urlDistante,
+      {
         cache: 'no-store',
         headers: { 'X-OlyGo-MAJ': '1' }
       });
 
+      // Récupération du fichier sur le réseau
       const resp = await fetch(req);
-
       if (!resp || !resp.ok)
       {
-        pid('TxtMAJ').innerHTML = "Mise à jour : <b>" + asset + " inexistant</b>";
-        console.log("Erreur téléchargement sur :", asset);
+        console.log("Erreur téléchargement sur : ", asset);
+        lFichiersIntrouvables += asset + " (introuvable)<br>";
+        lNbFichiersIntrouvables++;
         lErreur = true;
+        lNumAsset++;
         continue;
       }
 
-      // On stocke sous la clé "asset" (URL propre sans paramètres de téléchargement)
+      lNumAsset++;
+
+      // Mise en cache. Si erreur, passe dans le catch
       await cache.put(asset, resp);
 
       // Mise à jour de l'avancement
-      nbTelecharges++;
-      pid('TxtMAJ').innerHTML = "Mise à jour : <b>" + (100 * nbTelecharges/total).toFixed(0) + "%</b>";
+      let lTexte = lChaine;
+      lTexte += (100 * lNumAsset/lNbTotal).toFixed(0) + "%";
+      AfficherAlerte(lTexte, '5px solid #F80', true);
+      await sleep(10);
     }
     catch (e)
     {
-      pid('TxtMAJ').innerHTML = "Mise à jour : <b>échec " + asset + "</b>";
-      console.log("Exception téléchargement sur :", asset, e);
+      lFichiersIntrouvables += asset + "(exception)<br>";
+      lNbFichiersIntrouvables++;
       lErreur = true;
+      console.log("Exception téléchargement sur :", asset, e);
     }
   }
 
-  const cachedKeys = await cache.keys();
-  if (lErreur || cachedKeys.length !== assets.length)
-  {
-    console.log("Échec mise en cache, suppression du cache partiel :", nomCache);
-    await caches.delete(nomCache);
-    throw new Error("Fichiers incomplets (" + cachedKeys.length + "/" + assets.length + ")");
-  }
+  //----- Fin de la boucle de téléchargement -----
 
-  // Chargement terminé
-  pid('TxtMAJ').innerHTML = "Mise à jour : <b>100%</b>";
-
-  const allCaches = await caches.keys();
-  for (const existingName of allCaches)
+  // Boucle unique d'erreur
+  do
   {
-    if (existingName.startsWith(APP_CACHE_PREFIX) && existingName !== nomCache)
+    // Si erreur fichier(s) introuvable()
+    if (lErreur)
     {
-      console.log("Suppression ancien cache :", existingName);
-      await caches.delete(existingName);
+      console.log("Echec téléchargement");
+      await caches.delete(nomCache);
+      let lTexte = lChaine;
+      lTexte += "<b>" + lNbFichiersIntrouvables + "</b>" + SiPlusieurs(lNbFichiersIntrouvables, " fichier") + " en erreur :<br>" + lFichiersIntrouvables;
+      AfficherAlerte(lTexte, '5px solid #F00', false);
+      pid('TxtMAJ').innerHTML = "Mise à jour : <b>erreur</b>";
+      AfficheBoutonFermer();
+      break;
     }
-  }
 
-  console.log("Cache prêt et vérifié :", nomCache);
+    // Vérification du cache
+    const cachedKeys = await cache.keys();
+    const cachedKeysLength = cachedKeys.length;
+    const assetsLength = assets.length;
+    if (cachedKeysLength !== assetsLength)
+    {
+      console.log("Echec mise en cache");
+      await caches.delete(nomCache);
+      let lTexte = lChaine;
+      lTexte += "<br>Seulement <b>" + cachedKeysLength+ "</b>" + SiPlusieurs(cachedKeysLength, " fichier");
+      lTexte += "<br>" + SiPlusieurs(cachedKeysLength, " mémorisé") + " sur <b>" + assetsLength + "</b>";
+      AfficherAlerte(lTexte, '5px solid #F00', false);
+      pid('TxtMAJ').innerHTML = "Mise à jour : <b>erreur</b>";
+      AfficheBoutonFermer();
+      break;
+    }
+
+    // Suppression des anciens caches
+    const allCaches = await caches.keys();
+    for (const existingName of allCaches)
+    {
+      if (existingName.startsWith(APP_CACHE_PREFIX) && existingName !== nomCache)
+      {
+        console.log("Suppression ancien cache :", existingName);
+        await caches.delete(existingName);
+      }
+    }
+    AfficherAlerte(lChaine + "Terminée avec succès", '5px solid #0F0', false);
+    pid('TxtMAJ').innerHTML = "Mise à jour : <b>OK</b>";
+    AfficheBoutonFermer();
+  } while(0);
 }

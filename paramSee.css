@@ -48,7 +48,7 @@
   font-size: 13px;
   color: white;
   border: 1px solid #222;
-  border-shadow: none;
+  box-shadow: none;
   cursor: pointer;
 }
 
@@ -62,7 +62,7 @@
   font-size: 13px;
   color: white;
   border: 1px solid #222;
-  border-shadow: none;
+  box-shadow: none;
   cursor: pointer;
 }
 
@@ -107,7 +107,7 @@
   background-color: #444;
   color: white;
   border: 1px solid #222;
-  border-shadow: none;
+  box-shadow: none;
   cursor: pointer;
   margin-top: 2px;
 }

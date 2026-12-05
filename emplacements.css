@@ -31,7 +31,7 @@
   cursor: pointer;
   background-image: url('imgGauche.png');
   border: 1px solid #222;
-  border-shadow: none;
+  box-shadow: none;
 }
 
 #ButGestionEmplacements
@@ -47,7 +47,7 @@
   background-color: #EFE;
   font-size: 11px;
   border: 1px solid #222;
-  border-shadow: none;
+  box-shadow: none;
 }
 
 

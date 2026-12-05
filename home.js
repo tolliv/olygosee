@@ -237,13 +237,26 @@ function AfficherAlerte(pMessage, pBorder, pFlagIcon)
   pid('panStatusText').innerHTML = pMessage;
   pid('status-card').style.border = pBorder;
   pid('panStatusIcon').style.display = (pFlagIcon?'block':'none');
-
+  pid('ButFermerStatus').style.display = 'none';                                                    // Bouton invisible par défaut
   // Affichage
   pid('panStatus').style.display = 'flex';
 }
+
 function MasquerAlerte()
 {
   pid('panStatus').style.display = 'none';
+}
+
+let gFenetreStatusClicked = false;
+function ButFermerStatusClick()
+{
+  gFenetreStatusClicked = true;
+  MasquerAlerte();
+}
+
+function AfficheBoutonFermer()
+{
+  pid('ButFermerStatus').style.display = 'block';
 }
 
 //--------------------------------------------------------------------------------------------------
