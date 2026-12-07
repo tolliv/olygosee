@@ -182,6 +182,14 @@ async function LitParametresSee()
   if (lIdValue.length > 0)
     ID = lIdValue;
 
+  // Lecture de l'ID passé en paramètre (prioritaire)
+  if (lineParams.has("id"))
+  {
+    ID = lineParams.get("id");
+  }
+
+
+  // Décodage de la configuration
   const lRetDecode = await decodeSupabaseConfig(ID);
   if (lRetDecode.url != "")
   {
