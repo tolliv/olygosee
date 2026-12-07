@@ -1,2 +1,2 @@
-2612.07b
+2612.07c
 - Mise en place chargement à la demande

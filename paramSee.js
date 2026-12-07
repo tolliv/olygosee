@@ -188,7 +188,6 @@ async function LitParametresSee()
     ID = lineParams.get("id");
   }
 
-
   // Décodage de la configuration
   const lRetDecode = await decodeSupabaseConfig(ID);
   if (lRetDecode.url != "")

@@ -15,6 +15,8 @@ var gRafraichirEnCours = false;
 var gMapInitialized = false;
 var gAffichagePositions = 'last';
 var gPassageCntAdmin = 0;
+const C_OK = "🟩"; // 👍✅🆗🟩
+const C_KO = "🟥" // 🟥
 
 //----- Démarrage de l'application -----
 document.addEventListener('DOMContentLoaded', function()
@@ -71,13 +73,21 @@ async function Run()
 {
   // Affichage du panneau de démarrage
   pid('PanStatusSeeText').innerHTML = "";
-  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.07b</small>");
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.07c</small>");
   AjouteTexteChargement("<br><br>");
 
   // Lit les paramètres depuis le local storage
   AjouteTexteChargement("Configuration..");
   await LitParametresSee();
-  AjouteTexteChargement(" ✅<br>");
+  AjouteTexteChargement(" " + C_OK + "<br>");
+
+  // ID
+  AjouteTexteChargement("ID de l'utilisateur..");
+  if (API_URL == "")
+    AjouteTexteChargement(" " + C_KO + "<br>");
+  else
+    AjouteTexteChargement(" " + C_OK + "<br>");
+
   AfficheMain();
 }
 
@@ -145,17 +155,16 @@ async function AfficheMain()
     CreationMarqueurs();
 
     // Chargement Positions
-    // 👍✅🆗
     AjouteTexteChargement("Chargement des positions.. ");
     const lRetChargementPositions  = await ChargementPositions();
-    AjouteTexteChargement(" ✅<br>");
+    AjouteTexteChargement(" " + C_OK + "<br>");
 
     // Lecture du nom et de l'itinéraire
     AjouteTexteChargement("Chargement de l'itinéraire..");
     await LectureNomItinéraire();
     console.log("Nom itinéraire = " + gNomItineraire);
     const lRetChargement = await ChargementItineraire();
-    AjouteTexteChargement(" ✅<br>");
+    AjouteTexteChargement(" " + C_OK + "<br>");
   }
 
   // Affiche le prénom avec le vrai ou celui par défaut
@@ -185,7 +194,7 @@ async function AfficheMain()
     CalculeDistanceTotaleEtParcourue();
     AfficheProgression();
   }
-  AjouteTexteChargement(" ✅<br>");
+  AjouteTexteChargement(" " + C_OK + "<br>");
   await sleep(1000);
   pid('PanStatusSee').style.display = 'none';
 }

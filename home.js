@@ -22,11 +22,11 @@ document.addEventListener('DOMContentLoaded', async function()
   sPlateforme = getPlatform();
 
   // Dans écran PARAM
-  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>" + VERSION + "</b>";
+  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.07c</b>";
   pid('TxtPlateforme').innerHTML= "Plateforme  : <b>" + sPlateforme + "</b>";
 
   // Dans écran HOME
-  pid('TxtVersionActuelle').innerHTML = "Version " + VERSION;
+  pid('TxtVersionActuelle').innerHTML = "Version 2612.07c";
 
   if (gServerSee.includes("github"))
     console.log("Serveur OlySee github");
