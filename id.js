@@ -35,7 +35,7 @@ const sleep = ms => new Promise(res => setTimeout(res, ms));
 function InfosConnexion()
 {
   // Texte de démarrage
-  pid('txtDemarrage').innerHTML = "<span style='font-size: 1em;'>2612.08a</span><br>";
+  pid('txtDemarrage').innerHTML = "<span style='font-size: 1em;'>2612.09a</span><br>";
 
   let txtUrlLocal = "";
   let txtKeyLocal = "";
