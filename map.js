@@ -393,5 +393,5 @@ function SelectionnerFond(nomFond)
 
     // Fermer le menu après sélection
     pid('panChoixCarte').style.display = 'none';
-    BoutonEtat('ButMenuSeeCartes', 'inactif');
+//    BoutonEtat('ButMenuSeeCartes', 'inactif');
 }

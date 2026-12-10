@@ -15,13 +15,15 @@ var gRafraichirEnCours = false;
 var gMapInitialized = false;
 var gAffichagePositions = 'last';
 var gPassageCntAdmin = 0;
+const C_OR = "🟨"; // ⌛🟧
 const C_OK = "🟩"; // 👍✅🆗🟩
-const C_KO = "🟥" // 🟥
+const C_KO = "🟥"; // 🟥
 
 //----- Démarrage de l'application -----
 document.addEventListener('DOMContentLoaded', function()
 {
   console.log("********** Démarrage de l'application **********");
+  // verifierGlobalDateRef(); TODO ne fonctionne pas
   observer.observe(pid('panBottomContainer'));
 });
 
@@ -56,6 +58,57 @@ function pid(id)
 //--------------------------------------------------------------------------------------------------
 const sleep = ms => new Promise(res => setTimeout(res, ms));
 
+
+//--------------------------------------------------------------------------------------------------
+// Vérification d'un version plus récente
+//--------------------------------------------------------------------------------------------------
+async function verifierGlobalDateRef()
+{
+  if (IsConnected())
+  {
+    try
+    {
+      const urlSansCache = "./GlobalDate.ref?t=" + Date.now();
+      const response = await fetch(urlSansCache,
+      {
+        method: "GET",
+        cache: "no-store",
+        headers:
+        {
+          "Cache-Control": "no-cache, no-store, must-revalidate",
+          "Pragma": "no-cache",
+          "Expires": "0"
+        }
+      });
+
+      if (!response.ok)
+      {
+        console.error("Erreur lecture GlobalDate.ref");
+        return;
+      }
+
+      const texteServeur = (await response.text()).trim();
+      if (!texteServeur)
+      {
+        console.error("GlobalDate.ref est vide.");
+        return;
+      }
+
+      // Nouvelle référence détectée sur le serveur
+      const refLocale = "2612.10d";
+      console.log("Version locale : " + refLocale + " / " + " Version serveur : " + texteServeur);
+      if (refLocale !== texteServeur)
+      {
+        window.location.reload();
+      }
+    }
+    catch (erreur)
+    {
+      console.error("Erreur lors de la vérification de GlobalDate.ref :", erreur);
+    }
+  }
+}
+
 //--------------------------------------------------------------------------------------------------
 // Connexion réseau
 //--------------------------------------------------------------------------------------------------
@@ -73,20 +126,20 @@ async function Run()
 {
   // Affichage du panneau de démarrage
   pid('PanStatusSeeText').innerHTML = "";
-  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.10b</small>");
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.10d</small>");
   AjouteTexteChargement("<br><br>");
 
   // Lit les paramètres depuis le local storage
-  AjouteTexteChargement("Configuration..");
+  AjouteTexteChargement(C_OR + " Configuration..");
   await LitParametresSee();
-  AjouteTexteChargement(" " + C_OK + "<br>");
+  RemplaceTexteChargement(C_OK + " Configuration<br>");
 
   // ID
-  AjouteTexteChargement("ID de l'utilisateur..");
+  AjouteTexteChargement(C_OR + " ID de l'utilisateur..");
   if (API_URL == "")
-    AjouteTexteChargement(" " + C_KO + "<br>");
+    RemplaceTexteChargement(C_KO + " ID de l'utilisateur<br>");
   else
-    AjouteTexteChargement(" " + C_OK + "<br>");
+    RemplaceTexteChargement(C_OK + " ID de l'utilisateur<br>");
 
   AfficheMain();
 }
@@ -133,8 +186,15 @@ function S(nombre, texte)
 //--------------------------------------------------------------------------------------------------
 // Ajoute un texte de chargement
 //--------------------------------------------------------------------------------------------------
+let gTexteChargement = "";
 function AjouteTexteChargement(texte)
 {
+  gTexteChargement = pid('PanStatusSeeText').innerHTML; // Mémorise le texte avant modification
+  pid('PanStatusSeeText').innerHTML += texte;
+}
+function RemplaceTexteChargement(texte)
+{
+  pid('PanStatusSeeText').innerHTML = gTexteChargement; // Restore le texte initial
   pid('PanStatusSeeText').innerHTML += texte;
 }
 
@@ -155,16 +215,16 @@ async function AfficheMain()
     CreationMarqueurs();
 
     // Chargement Positions
-    AjouteTexteChargement("Chargement des positions.. ");
+    AjouteTexteChargement(C_OR + " Chargement des positions.. ");
     const lRetChargementPositions  = await ChargementPositions();
-    AjouteTexteChargement(" " + C_OK + "<br>");
+    RemplaceTexteChargement(C_OK + " Chargement des positions<br>");
 
     // Lecture du nom et de l'itinéraire
-    AjouteTexteChargement("Chargement de l'itinéraire..");
+    AjouteTexteChargement(C_OR + " Chargement de l'itinéraire..");
     await LectureNomItinéraire();
     console.log("Nom itinéraire = " + gNomItineraire);
     const lRetChargement = await ChargementItineraire();
-    AjouteTexteChargement(" " + C_OK + "<br>");
+    RemplaceTexteChargement(C_OK + " Chargement de l'itinéraire<br>");
   }
 
   // Affiche le prénom avec le vrai ou celui par défaut
@@ -176,7 +236,7 @@ async function AfficheMain()
   // Afficher le panel principal
   pid('panAffichagePrincipal').style.display = 'flex';
 
-  AjouteTexteChargement("Affichage de la carte ..");
+  AjouteTexteChargement(C_OR + " Affichage de la carte ..");
   AfficheCarte();
   AfficherBoutonsPosition();
   pid('spanLegende').style.opacity = '1';
@@ -194,8 +254,8 @@ async function AfficheMain()
     CalculeDistanceTotaleEtParcourue();
     AfficheProgression();
   }
-  AjouteTexteChargement(" " + C_OK + "<br>");
-  await sleep(1000);
+  RemplaceTexteChargement(C_OK + " Affichage de la carte <br>");
+  await sleep(500);
   pid('PanStatusSee').style.display = 'none';
 }
 
@@ -204,7 +264,8 @@ async function AfficheMain()
 //--------------------------------------------------------------------------------------------------
 function AffichePrenom()
 {
-  pid('txtPrenom').innerHTML = "<b>" + gPrenom + "</b>";
+//  pid('txtPrenom').innerHTML = "<b>" + gPrenom + "</b>";
+  pid('txtPrenom').innerHTML = "<b>Thierry</b>";
 }
 
 //--------------------------------------------------------------------------------------------------

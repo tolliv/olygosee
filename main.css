@@ -84,12 +84,6 @@ HTML, body
   margin-top: 48px;
 }
 
-#txtTitre
-{
-  background-color: #FFF;
-  user-select: none;
-}
-
 /*----- Boutons et menus -------------------------------------------------------------------------*/
 
 /* Bouton Retour du menu */
@@ -122,10 +116,36 @@ HTML, body
   background-image: url('imgPartager.png');
 }
 
+/* Panel du Prénom et avancement */
 #panTitreSuivi
 {
-  padding-top: 5px;
+  padding: 0px;
+  justify-content: center;
+  font-size: 20px;
 }
+
+/* Prénom dans la barre du haut */
+#txtPrenom
+{
+  justify-content: center;
+}
+
+/* Pourcentage de l'avancement */
+#txtPourcentage
+{
+  color: #FFF;
+  background-color: #008;
+  padding-left: 5px;
+  padding-right: 5px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  border-radius: 10px;
+  opacity: 0;
+  font-size: 24px;
+  text-align: center;
+  justify-content: center;
+}
+
 
 
 /* Boutons du menu */
@@ -412,20 +432,6 @@ HTML, body
   padding-bottom: 0px;
   padding-left: 10px;
   padding-right: 10px;
-}
-
-/* Pourcentage de l'avancement */
-#txtPourcentage
-{
-  color: #FFF;
-  background-color: #008;
-  font-weight: bold;
-  padding-left: 10px;
-  padding-right: 10px;
-  padding-bottom: 2px;
-  border-radius: 10px;
-  opacity: 0;
-  width: 60px;
 }
 
 /* Conteneur pour la progression */
