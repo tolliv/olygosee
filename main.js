@@ -95,7 +95,7 @@ async function verifierGlobalDateRef()
       }
 
       // Nouvelle référence détectée sur le serveur
-      const refLocale = "2612.10d";
+      const refLocale = "2612.10e";
       console.log("Version locale : " + refLocale + " / " + " Version serveur : " + texteServeur);
       if (refLocale !== texteServeur)
       {
@@ -126,7 +126,7 @@ async function Run()
 {
   // Affichage du panneau de démarrage
   pid('PanStatusSeeText').innerHTML = "";
-  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.10d</small>");
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.10e</small>");
   AjouteTexteChargement("<br><br>");
 
   // Lit les paramètres depuis le local storage
@@ -238,7 +238,6 @@ async function AfficheMain()
 
   AjouteTexteChargement(C_OR + " Affichage de la carte ..");
   AfficheCarte();
-  AfficherBoutonsPosition();
   pid('spanLegende').style.opacity = '1';
 
   if (gItineraire.length > 0)
@@ -1025,28 +1024,6 @@ function CreationMarqueurs()
   pid('imgLegendeFin').style.width = '20px';
   pid('imgLegendeFin').style.height = '20px';
 }
-
-//--------------------------------------------------------------------------------------------------
-// Choix du fond de carte
-//--------------------------------------------------------------------------------------------------
-function ButMenuSeeCartesClick()
-{
-  // Menu non affiché, on l'affiche
-  const menu = pid('panChoixCarte');
-  if (pid('ButMenuSeeCartes').state != 'actif')
-  {
-    BoutonEtat('ButMenuSeeCartes', 'actif');
-    menu.style.display = 'block';
-  }
-
-  // Masquage du menu
-  else
-  {
-    menu.style.display = 'none';
-    BoutonEtat('ButMenuSeeCartes', 'inactif');
-  }
-}
-
 
 //--------------------------------------------------------------------------------------------------
 // Partager l'adresse pour la famille ou les secours

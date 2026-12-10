@@ -41,3 +41,10 @@
   border: 2px solid #CCC;
   z-index: 1; /* map */
 }
+
+/* Réduit la durée de l'animation de zoom (ex: 100ms au lieu de 250ms)
+.leaflet-zoom-animated
+{
+    transition-duration: 0.25s !important;
+}
+*/

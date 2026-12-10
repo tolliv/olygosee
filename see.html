@@ -42,14 +42,27 @@
         &nbsp;
         <button class='ClassBut' id='ButMenuSeePartager' onclick='ButMenuSeePartagerClick()' title="Partager le lien"></button>
         &nbsp;
-        <!----- PARTIE Titre ----->
+        <!----- PARTIE Prénom et % sur barre du haut ------>
         <div id='panTitreSuivi'>
           <span  id='txtPrenom'>&nbsp;</span>
           <span id='txtPourcentage'></span>
         </div>
       </div>
 
-      <!-- Menu pour la carte avec Radio Buttons -->
+      <!----- PARTIE SubButtons ------>
+      <div id='BarreMainSubBoutons'>
+        <button class='ClassSubButton' id='ButMenuSeeZoom' onclick='ButMenuSeeZoomClick()'>Zoom</button>
+        <button class='ClassSubButton' id='ButMenuSeeCartes' onclick='ButMenuSeeCartesClick()'>Cartes</button>
+        <button class='ClassSubButton' id='ButMenuSeePositions' onclick='ButMenuSeePositionsClick()'>Positions</button>
+      </div>
+
+      <!-- Menu pour choisir le zoom -->
+      <div id="panChoixZoom">
+        <button class='ClassSubButton' id='ButMenuSeePlus' onclick='ButMenuSeePlusClick()'>+</button>
+        <button class='ClassSubButton' id='ButMenuSeeMoins' onclick='ButMenuSeeMoinsClick()'>-</button>
+      </div>
+
+      <!-- Menu pour choisir la carte -->
       <div id="panChoixCarte">
         <label><input type="radio" class='classTexteMenu' id='idOsm' name="fondCarte" onclick="SelectionnerFond('osm')" checked>OpenStreetMap&nbsp;
         </label><br>
@@ -61,18 +74,17 @@
         </label>
       </div>
 
+      <!-- Menu pour choisir les positions -->
+      <div id="panChoixPositions">
+        <label><input type="radio" class='classTexteMenu' id='idPositionLast' name="ChoixAffichagePositions" onclick="SelectionnerChoixPosition('last')" checked>Dernière</label><br>
+        <label><input type="radio" class='classTexteMenu' id='idPositionAll' name="ChoixAffichagePositions" onclick="SelectionnerChoixPosition('all')">Toutes</label>
+      </div>
+
       <!-- Menu pour le partage du lien -->
       <div id="panPartageLien">
         <div id='TxtSuiviDe'></div>
         <div id='TxtLienFamille'></div>
         <button id='ButCopierLienFamille' onclick='ButCopierLienFamilleClick()'>Copier</button>
-      </div>
-
-      <!-- Boutons choix affichage positions -->
-      <div id='panBoutonsPositions'>
-        <b>Position :</b>
-        <label><input type="radio" class='classTexteMenu' id='idPositionLast' name="ChoixAffichagePositions" onclick="SelectionnerChoixPosition('last')" checked>Dernière</label>
-        <label><input type="radio" class='classTexteMenu' id='idPositionAll' name="ChoixAffichagePositions" onclick="SelectionnerChoixPosition('all')">Toutes</label>
       </div>
 
       <!----- PARTIE Progression (Nom itinéraire + position + distances) ----->

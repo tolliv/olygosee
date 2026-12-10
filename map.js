@@ -113,21 +113,98 @@ function AfficheCarte()
 {
   map = L.map('map',
   {
-      maxZoom: MAX_ZOOM
+      maxZoom: MAX_ZOOM,
+      zoomControl: false
   }).setView(gCurrentCenter, gCurrentZoom);
   SelectionnerFond('osm');
 }
 
 //--------------------------------------------------------------------------------------------------
-// Affichage des boutons Dernière position, Toutes les positions
+// Affichage du panneau de zoom
 //--------------------------------------------------------------------------------------------------
-function AfficherBoutonsPosition()
+function ButMenuSeeZoomClick()
 {
-  const rect = pid('map').getBoundingClientRect();
-  pid('panBoutonsPositions').style.top = (rect.top + 12) + 'px';
-  pid('panBoutonsPositions').style.display = 'block';
+  // Affichage du menu
+  if (pid('ButMenuSeeZoom').state != 'actif')
+  {
+    pid('panChoixZoom').style.display = 'block';
+    BoutonEtat('ButMenuSeeZoom', 'actif');
+  }
+
+  // Masquage du menu
+  else
+  {
+    pid('panChoixZoom').style.display = 'none';
+    BoutonEtat('ButMenuSeeZoom', 'inactif');
+  }
 }
 
+//--------------------------------------------------------------------------------------------------
+// Zoom +
+//--------------------------------------------------------------------------------------------------
+async function ButMenuSeePlusClick()
+{
+  if (map)
+  {
+    BoutonEtat('ButMenuSeePlus', 'actif');
+    map.zoomIn();
+    await sleep(200);
+    BoutonEtat('ButMenuSeePlus', 'inactif');
+  }
+}
+
+//--------------------------------------------------------------------------------------------------
+// Zoom -
+//--------------------------------------------------------------------------------------------------
+async function ButMenuSeeMoinsClick()
+{
+  if (map) {
+    BoutonEtat('ButMenuSeeMoins', 'actif');
+    map.zoomOut();
+    await sleep(200);
+    BoutonEtat('ButMenuSeeMoins', 'inactif');
+  }
+}
+
+//--------------------------------------------------------------------------------------------------
+// Affichage du panneau de cartes
+//--------------------------------------------------------------------------------------------------
+function ButMenuSeeCartesClick()
+{
+  // Affichage du menu
+  if (pid('ButMenuSeeCartes').state != 'actif')
+  {
+    pid('panChoixCarte').style.display = 'block';
+    BoutonEtat('ButMenuSeeCartes', 'actif');
+  }
+
+  // Masquage du menu
+  else
+  {
+    pid('panChoixCarte').style.display = 'none';
+    BoutonEtat('ButMenuSeeCartes', 'inactif');
+  }
+}
+
+//--------------------------------------------------------------------------------------------------
+// Affichage du panneau des positions
+//--------------------------------------------------------------------------------------------------
+function ButMenuSeePositionsClick()
+{
+  // Affichage du menu
+  if (pid('ButMenuSeePositions').state != 'actif')
+  {
+    pid('panChoixPositions').style.display = 'block';
+    BoutonEtat('ButMenuSeePositions', 'actif');
+  }
+
+  // Masquage du menu
+  else
+  {
+    pid('panChoixPositions').style.display = 'none';
+    BoutonEtat('ButMenuSeePositions', 'inactif');
+  }
+}
 
 //--------------------------------------------------------------------------------------------------
 // Affichage de l'itinéraire
@@ -391,7 +468,7 @@ function SelectionnerFond(nomFond)
     // Mettre à jour la référence
     coucheActuelle = nouveauFond;
 
-    // Fermer le menu après sélection
-    pid('panChoixCarte').style.display = 'none';
-//    BoutonEtat('ButMenuSeeCartes', 'inactif');
+    // Fermer le menu après sélection (voir si on peut faire mieux)
+    // pid('panChoixCarte').style.display = 'none';
+    // BoutonEtat('ButMenuSeeCartes', 'inactif');
 }

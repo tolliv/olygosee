@@ -107,7 +107,6 @@ HTML, body
 /* Bouton Cartes du menu */
 #ButMenuSeeCartes
 {
-  background-image: url('imgCartes.png');
 }
 
 /* Bouton Partager du menu */
@@ -193,6 +192,71 @@ HTML, body
   cursor: pointer;
 }
 
+/*----- SubButtons ----------------------------------------------------------------------------*/
+#BarreMainSubBoutons
+{
+  display: flex;
+  margin-left: -5px;
+  margin-right: -5px;
+  padding: 0px;
+  background: #CCC;
+  height: 36px;
+}
+
+.ClassSubButton
+{
+  height: 28px;
+  width: 80px;
+  margin-top: 4px;
+  margin-left: 5px;
+  margin-right: 0px;
+  background-color: #444;
+  border: 1px solid #444;
+  color: #FFF;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Verdana, sans-serif;
+  font-size: 1em;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+/*----- Zoom  -------------------------------------------------------------------------------*/
+/* Menu pour le choix du zoom */
+#panChoixZoom
+{
+  display: none;
+  position: fixed;
+  background: #FFF;
+  border: 1px solid #888;
+  border-radius: 5px;
+  overflow: hidden;
+  padding: 5px;
+  margin: 0px;
+  top: 90px;
+  left: 5px;
+  width: 40px;
+  box-shadow: 8px 8px 8px rgba(0, 0, 0, 0.4);
+  z-index: 1000; /* Panel choix carte */
+}
+
+/* Bouton zoom + */
+#ButMenuSeePlus
+{
+  height: 28px;
+  width: 28px;
+  font-size: 1.2em;
+}
+
+/* Bouton zoom - */
+#ButMenuSeeMoins
+{
+  height: 28px;
+  width: 28px;
+  font-size: 1.2em;
+}
+
 /*----- Cartes  -------------------------------------------------------------------------------*/
 /* Menu pour le choix de la carte */
 #panChoixCarte
@@ -205,8 +269,8 @@ HTML, body
   overflow: hidden;
   padding: 5px;
   margin: 0px;
-  top: 56px;
-  left: 5px;
+  top: 90px;
+  left: 50px;
   width: 150px;
   box-shadow: 8px 8px 8px rgba(0, 0, 0, 0.4);
   z-index: 1000; /* Panel choix carte */
@@ -214,6 +278,34 @@ HTML, body
 
 /* Radiobuttons pour pouvoir les centrer */
 #panChoixCarte input[type="radio"]
+{
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
+  left: -3px;
+}
+
+/*----- Positions  -------------------------------------------------------------------------------*/
+/* Menu pour le choix des positions affichées */
+#panChoixPositions
+{
+  display: none;
+  position: fixed;
+  background: #FFF;
+  border: 1px solid #888;
+  border-radius: 5px;
+  overflow: hidden;
+  padding: 5px;
+  margin: 0px;
+  top: 90px;
+  left: 140px;
+  width: 120px;
+  box-shadow: 8px 8px 8px rgba(0, 0, 0, 0.4);
+  z-index: 1000; /* Panel choix carte */
+}
+
+/* Radiobuttons pour pouvoir les centrer */
+#panChoixPositions input[type="radio"]
 {
   vertical-align: middle;
   position: relative;
@@ -546,31 +638,6 @@ HTML, body
 {
   height: 22px;
   border-bottom: 4px dotted #00F;
-}
-
-
-/* Panel pour les boutons sur la map */
-#panBoutonsPositions
-{
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  position: fixed;
-  margin: 0px;
-  margin-left: 20px;
-  padding-top: 4px;
-  padding-left: 10px;
-  padding-right: 10px;
-  padding-bottom: 2px;
-  z-index: 2; /* panel des boutons sur la carte */
-  border: 2px solid #AAA;
-  box-sizing: border-box;
-  background-color: #FFF;
-  border-radius: 5px;
-  width: 250px;
-  left: 50%;
-  transform: translateX(-50%);
 }
 
 /* Radiobuttons pour pouvoir les centrer */
