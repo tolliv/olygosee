@@ -33,6 +33,7 @@ const ASSETS = [
   'imgAPetit.png',
   'imgBas.png',
   'imgBivouac.png',
+  'imgButSee.png',
   'imgCartes.png',
   'imgEditer.png',
   'imgEmplacements.png',
@@ -90,10 +91,10 @@ if ('serviceWorker' in navigator)
       // Si aucun cache applicatif n'existe encore (premier lancement), on met en cache la version courante
       const cacheNames = await caches.keys();
       const hasAppCache = cacheNames.some((name) => name.startsWith(APP_CACHE_PREFIX));
-      const VERSION = "2612.12c";
+      const VERSION = "2612.12e";
       if (!hasAppCache && typeof VERSION !== "undefined" && VERSION)
       {
-        console.log("Première installation pour la version : 2612.12c");
+        console.log("Première installation pour la version : 2612.12e");
         await TelechargerEtVerifierCache(VERSION, ASSETS);
       }
 
@@ -115,9 +116,9 @@ async function VerifierMiseAJour()
   if (IsConnected())
   {
     const lRet = await LireHistoryVersionDistante();
-    console.log("Version actuelle = 2612.12c , version distante = " + lRet.version);
+    console.log("Version actuelle = 2612.12e , version distante = " + lRet.version);
 
-    if ((lRet.version != "") && (lRet.version != "2612.12c"))
+    if ((lRet.version != "") && (lRet.version != "2612.12e"))
     {
       gMustBeUpdated = true;
       gVersionDistante = lRet.version;
@@ -128,7 +129,7 @@ async function VerifierMiseAJour()
   }
   else
   {
-    console.log("Version actuelle / distante : 2612.12c / (hors réseau)");
+    console.log("Version actuelle / distante : 2612.12e / (hors réseau)");
   }
 }
 

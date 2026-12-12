@@ -72,6 +72,11 @@ body
   // Pas d'image
 }
 
+#ButMenuSee
+{
+  background-image: url('imgButSee.png');
+}
+
 #ButMenuAide
 {
   background-color: #FFF;

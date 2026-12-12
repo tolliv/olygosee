@@ -37,6 +37,8 @@
     &nbsp;
     <button class='ButMenu' id='ButMenuReq'    onclick='ButMenuReqClicked()'>0 Req</button>
     &nbsp;
+    <button class='ButMenu' id='ButMenuSee'    onclick='ButMenuSeeClicked()'></button>
+    &nbsp;
     <button class='ButMenu' id='ButMenuAide'   onclick='ButMenuAideClicked()'></button>
     &nbsp;
   </div>
@@ -77,15 +79,13 @@
   <!-- Cloud -->
   <div style='font-size: 1.2em;'><b>Paramètres Cloud</b></div>
   <label for='TxtID'>ID</label>
-  <input id='TxtID' name='olygo_id' type='text' autocomplete='on' placeholder="">
+  <input id='TxtID' name='olygo_id' type='text  ' autocomplete='on' placeholder="">
   <div style='height: 5px;'></div>
   <button id='ButTesterID' onclick='ButTesterIDClick()'>Tester</button> <span id='txtResultatTestID'></span>
   <div style='height: 5px;'></div>
   <button id='ButCopierID' onclick='ButCopierIDClick()' style='display: in-line;'>Copier ID</button> <span id='txtResultatCopierID'></span><br>
   <div style='height: 5px;'></div>
   <button id='ButCopierLien' onclick='ButCopierLienClick()' style='display: in-line;'>Copier Lien</button> <span id='txtResultatCopierLien'></span><br>
-  <div style='height: 5px;'></div>
-  <button id='ButOuvrirOlySeeDepuisParam' onclick='ButOuvrirOlySeeDepuisParamClick()'>OlySee</button>
   <div style='height: 10px;'></div>
 
   Synchronisation automatique <input type='checkbox' id='ChkSynchronisation' checked><br>

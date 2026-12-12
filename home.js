@@ -22,11 +22,11 @@ document.addEventListener('DOMContentLoaded', async function()
   sPlateforme = getPlatform();
 
   // Dans écran PARAM
-  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.12c</b>";
+  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.12e</b>";
   pid('TxtPlateforme').innerHTML= "Plateforme  : <b>" + sPlateforme + "</b>";
 
   // Dans écran HOME
-  pid('TxtVersionActuelle').innerHTML = "Version 2612.12c";
+  pid('TxtVersionActuelle').innerHTML = "Version 2612.12e";
 
   if (gServerSee.includes("github"))
     console.log("Serveur OlySee github");
@@ -173,12 +173,34 @@ function ButMenuReqClicked()
   AfficherEcranREQ();
 }
 
+function ButMenuSeeClicked()
+{
+  OuvrirOlySee();
+}
+
 function ButMenuAideClicked()
 {
   pid('scrHome').style.display = 'none';
   AfficherEcranAIDE();
 }
 
+//--------------------------------------------------------------------------------------------------
+// Ouvrir OlySee
+//--------------------------------------------------------------------------------------------------
+async function OuvrirOlySee()
+{
+  const lID = await CreeIDOlySeeAdmin();
+
+  // Stockage dans le sessionStorage
+  sessionStorage.setItem('id', lID);
+  sessionStorage.setItem('go', '1');
+
+  // Redirection (on peut maintenant appeler la page sans les paramètres dans l'URL si souhaité,
+  // ou garder l'URL propre)
+  const lLien = "see.html";
+
+  window.location.replace(lLien);
+}
 
 //--------------------------------------------------------------------------------------------------
 // Effacement du message
