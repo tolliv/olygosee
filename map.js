@@ -172,7 +172,7 @@ async function ButMenuSeeMoinsClick()
 function ButMenuSeeCartesClick()
 {
   // Affichage du menu
-  if (pid('ButMenuSeeCarte  s').state != 'actif')
+  if (pid('ButMenuSeeCartes').state != 'actif')
   {
     pid('panChoixCarte').style.display = 'block';
     BoutonEtat('ButMenuSeeCartes', 'actif');
