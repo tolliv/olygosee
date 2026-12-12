@@ -6,6 +6,11 @@
   La partie basse sert à trouver la dimension pour la partie haute
 ==================================================================================================*/
 
+/* Variables communes */
+:root {
+  --LEFT: 35px;
+}
+
 /* Taille générale du texte */
 HTML, body
 {
@@ -96,12 +101,6 @@ HTML, body
 #ButMenuSeeParam
 {
   background-image: url('imgParam.png');
-}
-
-/* Bouton Rafraichir du menu */
-#ButMenuSeeRafraichir
-{
-  background-image: url('imgRafraichir.png');
 }
 
 /* Bouton Cartes du menu */
@@ -206,12 +205,13 @@ HTML, body
 .ClassSubButton
 {
   height: 28px;
-  width: 80px;
+  width: auto;
   margin-top: 4px;
   margin-left: 5px;
   margin-right: 0px;
   background-color: #444;
-  border: 1px solid #444;
+  border: 3px solid #444;
+  box-sizing: border-box;
   color: #FFF;
   display: flex;
   justify-content: center;
@@ -423,38 +423,6 @@ HTML, body
   box-sizing: border-box;
 }
 
-/* Bouton de validation */
-.classeValidationBoutons
-{
-  display: block;
-  margin-left: auto;
-  margin-right: auto;
-  width: 200px;
-  height: 30px;
-  border-radius: 5px;
-  border: 1px solid #CCC;
-  background: #EEE;
-  user-select: none;
-  cursor: pointer;
-}
-
-/* Bouton de copie */
-.classeCopierBoutons
-{
-  display: inline-block;
-  margin-bottom: 0px;
-  margin-top: 0px;
-  margin-left: 5px;
-  padding: 0px;
-  width: 60px;
-  height: 20px;
-  border-radius: 5px;
-  border: 1px solid #CCC;
-  background: #EEE;
-  user-select: none;
-  cursor: pointer;
-}
-
 #butAdminAfficherModeFamille
 {
   background: #CFC;
@@ -514,140 +482,155 @@ HTML, body
 
 #panAllProgression
 {
-  border: 2px solid #FFF;
+  border: 0px solid #FFF;
   border-radius: 2px;
-  background-color: #FFFFFF;
+  background-color: #FFF;
   box-sizing: border-box;
-  margin-top: 10px;
+  margin: 0px;
   margin-bottom: 5px;
-  padding-top: 0px;
-  padding-bottom: 0px;
-  padding-left: 10px;
-  padding-right: 10px;
 }
 
 /* Conteneur pour la progression */
 #panProgression
 {
+  margin: 0px;
+  height: 75px;
   display: block;
-  border: 0px solid #FFF; /* 0 pour le rendre transparent */
+  border: 1px solid #FFF;
   box-sizing: border-box;
 }
 
-/* Conteneur global de la barre */
-#progression-container
-{
-  position: relative;
-  display: flex;
-  align-items: center;
-  margin-left: 13px;
-  margin-right: 13px;
-  margin-top: 65px;
-}
-
-/* Affichage de la date */
+/* Affichage de la date et de l'heure*/
 #txtHeurePosition
 {
   position: absolute;
-  left: 0%;
-  width: 100px;
+  top: 85px;
+  left: 0px;
+  width: 90px;
   border: 1px solid #444;
-  border-radius: 10px;
+  border-radius: 8px;
   background-color: #FFC;
-  transform: translate(-50%, -35px);
-  font-size: 1em;
-  font-weight: normal; /* ou bold */
-  opacity: 0;
+  font-size: 12px;
   text-align: center;
-  padding: 3px;
+  padding: 3px 6px;
+  margin-top: 3px;
+  z-index: 3; /* Lien Date Heure */
+  opacity: 0;
 }
 
 /* Curseur progression */
 #imgCurseur
 {
   position: absolute;
-  width: 24px;
-  height: 24px;
-  left: 0%;
-  top: -13px;
-  transform: translateX(-50%);
+  left: calc(var(--LEFT) - 12px);
+  top: 94px;
   z-index: 3; /* Curseur progression */
-  opacity: 0;
   transition: left 0.5s ease;
   margin-bottom: 0px;
+  opacity: 0;
 }
 
-/* La ligne horizontale Restant */
-#progression-track
+/* Trait entre curseur et DateHeure */
+#spanLienDateHeure
 {
   position: absolute;
-  left: 10px;
-  right: 10px;
+  top: 105px;
+  width: 20px;
+  border-bottom: 1px dotted #888;
+  z-index: 0; /* Lien Date Heure */
+  opacity: 0;
+}
+
+/* Commun à la ligne pointillée et continue */
+#progressionRestante, #progressionParcourue
+{
+  position: absolute;
+  left: var(--LEFT);
+}
+
+/* La ligne horizontale de la distante "Restante" en pointillé */
+/* Elle est dessinée en premier */
+#progressionRestante
+{
+  top: 148px;
+  right: 68px;
   border-bottom: 4px dotted #00F;
   radius: 4px;
-  z-index: 1; /* Ligne Restant */
+  z-index: 1; /* Ligne Restante */
 }
 
-/* La ligne horizontale Parcouru */
-#progression-fill
+/* La ligne horizontale de la distante "Parcourue" en trait continu */
+#progressionParcourue
 {
-  position: absolute;
-  left: 10px;
-  right: 10px;
+  top: 118px;
+  height: 30px;
   width: 0%;
   border-bottom: 4px solid #00F;
+  border-right: 1px solid #888;
   radius: 4px;
   transition: width 0.5s ease;
-  z-index: 2; /* Ligne Parcouru */
+  z-index: 2; /* Ligne Parcourue */
+  opacity: 0;
 }
 
-/* Labels de distance sous la barre de progression */
-#progression-labels
+/* Toujours à 0km */
+#spanDistanceMin
 {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  margin-top: 13px;
-  margin-bottom: 0px;
-  padding-bottom: 0px;
+  position: absolute;
+  top: 141px;
+  left: 0px;
+  text-align: right;
 }
 
-/* Distances */
-#divDistances
+/* Distance totale */
+#spanDistanceMax
 {
-  text-align: center;
-  color: #000;
-  padding: 5px;
-  margin-left: 0px;
-  margin-top: 5px;
-  margin-bottom: 0px;
-  height: 22px;
-  border: 1px solid #CCC;
-  border-radius: 5px;
-  background-color: #EEE;
-  opacity: 1;
+  position: absolute;
+  top: 141px;
+  width: 60px;
+  right: 0px;
+  text-align: left;
 }
 
+/* Distance parcourue depuis le début */
 #txtDistanceParcourue
 {
-  height: 22px;
-  border-bottom: 3px solid #00F;
+  text-align: right;
 }
 
+/* Distance restante jusqu'à la fin */
 #txtDistanceRestante
 {
-  height: 22px;
-  border-bottom: 4px dotted #00F;
+  text-align: left;
 }
 
-/* Radiobuttons pour pouvoir les centrer */
-#panBoutonsPositions input[type="radio"]
+/* Commun */
+#txtDistanceParcourue, #txtDistanceRestante
 {
-  vertical-align: middle;
-  position: relative;
-  top: -1px;
-  left: -1px;
+  position: absolute;
+  padding: 0px;
+  margin: 0px;
+  top: 130px;
+  width: 50px;
+  border: 0px solid #000;
+  height: 16px;
+  color: #008;
+  font-size: 0.85em;
+  opacity: 0;
 }
+
+/* Nom de l'itinéraire */
+#txtNomItineraire
+{
+  display: none;
+  margin: 0px;
+  padding: 0px;
+  width: 100%;
+  text-align: center;
+  color: #008;
+  font-weight: bold;
+}
+
 
 
 /*----- Partager ------------------------------------------------------------------------------------*/
@@ -660,6 +643,7 @@ HTML, body
 /* Container Bas de page */
 #panBottomContainer
 {
+  display: none;
   position: fixed;
   bottom: 0px;
   left: 5px;
@@ -678,7 +662,7 @@ HTML, body
 
 /* Texte bas de page */
 /* Invisible par défaut pour avoir le redimensionnement automatique */
-#spanLegende
+#spanLegendes
 {
   opacity: 0;
   background-color: #FFF;

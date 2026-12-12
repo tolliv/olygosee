@@ -54,6 +54,7 @@
         <button class='ClassSubButton' id='ButMenuSeeZoom' onclick='ButMenuSeeZoomClick()'>Zoom</button>
         <button class='ClassSubButton' id='ButMenuSeeCartes' onclick='ButMenuSeeCartesClick()'>Cartes</button>
         <button class='ClassSubButton' id='ButMenuSeePositions' onclick='ButMenuSeePositionsClick()'>Positions</button>
+        <button class='ClassSubButton' id='ButMenuSeeLegendes' onclick='ButMenuSeeLegendesClick()'>Légendes</button>
       </div>
 
       <!-- Menu pour choisir le zoom -->
@@ -90,26 +91,21 @@
       <!----- PARTIE Progression (Nom itinéraire + position + distances) ----->
       <div id='panAllProgression'>
 
-        <!----- PARTIE Nom de l'itinéraire ----->
-        <div id='txtNomItineraire' style='display: none;'>Itinéraire</div>
-
         <!----- PARTIE Progression ----->
         <div id='panProgression'>
-          <div id='progression-container'>
-            <span id='spanDeplacementCurseur'><img id='imgCurseur'></span>
-            <span id='txtHeurePosition'></span>
-            <div id='progression-track'></div>
-            <div id='progression-fill'></div>
-          </div>
-          <div id="progression-labels">
-            <span id='spanDistanceMin'>0km</span><span id='spanDistanceMax'>0km</span>
-          </div>
-          <div id="divDistances">
-            <span id='txtDistanceParcourue'></span>
-            &nbsp;&nbsp;-&nbsp;&nbsp;
-            <span id='txtDistanceRestante'></span>
-          </div>
+          <span id='txtHeurePosition'><b>Aujourd'hui</b><br>10h59</span><br>
+          <img id='imgCurseur'>
+          <div id='progressionRestante'></div>
+          <div id='progressionParcourue'></div>
+          <span id='spanLienDateHeure'></span>
+          <span id='spanDistanceMin'>0km</span>
+          <span id='spanDistanceMax'>0km</span>
+          <span id='txtDistanceParcourue'>0km</span>
+          <span id='txtDistanceRestante'>0km</span>
         </div>
+
+        <!----- PARTIE Nom de l'itinéraire ----->
+        <div id='txtNomItineraire'></div>
       </div>
 
       <!----- PARTIE Map ----->
@@ -134,7 +130,7 @@
 
       <!-- ID Principal -->
       <button id='ButPanIdPrincipal' onclick='TogglePanId("Principal")'>+</button>
-      ID Principal :
+      ID Principal
       <span id='TxtTitreIdPrincipal'></span>
       <div id='panIdPrincipal' style='display: none;'>
         <textarea type='texte' id='TxtIdPrincipal' oninput='ChampModifie()'></textarea><br>
@@ -146,7 +142,7 @@
       <!-- ID Secondaire 1 -->
       <button id='ButPanIdSecondaire1' onclick='TogglePanId("Secondaire1")'>+</button>
       <input type='checkbox' id='ChkIDSecondaire1'>
-      ID Secondaire 1 :
+      ID Secondaire 1
       <span id='TxtTitreIdSecondaire1'></span>
       <div id='panIdSecondaire1' style='display: none;'>
         <textarea type='texte' id='TxtIdSecondaire1' oninput='ChampModifie()'></textarea><br>
@@ -158,7 +154,7 @@
       <!-- ID Secondaire 2 -->
       <button id='ButPanIdSecondaire2' onclick='TogglePanId("Secondaire2")'>+</button>
       <input type='checkbox' id='ChkIDSecondaire2'>
-      ID Secondaire 2 :
+      ID Secondaire 2
       <span id='TxtTitreIdSecondaire2'></span>
       <div id='panIdSecondaire2' style='display: none;'>
         <textarea type='texte' id='TxtIdSecondaire2' oninput='ChampModifie()'></textarea><br>
@@ -170,7 +166,7 @@
       <!-- ID Secondaire 3 -->
       <button id='ButPanIdSecondaire3' onclick='TogglePanId("Secondaire3")'>+</button>
       <input type='checkbox' id='ChkIDSecondaire3'>
-      ID Secondaire 3 :
+      ID Secondaire 3
       <span id='TxtTitreIdSecondaire3'></span>
       <div id='panIdSecondaire3' style='display: none;'>
         <textarea type='texte' id='TxtIdSecondaire3' oninput='ChampModifie()'></textarea><br>
@@ -263,7 +259,7 @@
 
   <!----- CONTAINER BOTTOM ------------------------------------------------------------------------>
   <div id='panBottomContainer'>
-    <span id='spanLegende' class='classTextePetit'>
+    <span id='spanLegendes' class='classTextePetit'>
       <span><b>Légende</b>&nbsp;&nbsp;</span>
       <img id='imgLegendeDebut'>
       <span>&nbsp;Début&nbsp;&nbsp;&nbsp;</span>

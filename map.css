@@ -38,7 +38,7 @@
   width: 100%;
   flex: 1;
   border-radius: 0px;
-  border: 2px solid #CCC;
+  border: 1px solid #CCC;
   z-index: 1; /* map */
 }
 

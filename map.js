@@ -172,7 +172,7 @@ async function ButMenuSeeMoinsClick()
 function ButMenuSeeCartesClick()
 {
   // Affichage du menu
-  if (pid('ButMenuSeeCartes').state != 'actif')
+  if (pid('ButMenuSeeCarte  s').state != 'actif')
   {
     pid('panChoixCarte').style.display = 'block';
     BoutonEtat('ButMenuSeeCartes', 'actif');
@@ -203,6 +203,27 @@ function ButMenuSeePositionsClick()
   {
     pid('panChoixPositions').style.display = 'none';
     BoutonEtat('ButMenuSeePositions', 'inactif');
+  }
+}
+
+//--------------------------------------------------------------------------------------------------
+// Affichage du panneau des légendes
+//--------------------------------------------------------------------------------------------------
+function ButMenuSeeLegendesClick()
+{
+  if (pid('ButMenuSeeLegendes').state != 'actif')
+  {
+    BoutonEtat('ButMenuSeeLegendes', 'actif');
+    pid('panBottomContainer').style.display = 'block';
+    const lAffichageLegendes = '1';
+    localStorage.setItem('OlySee_affichageLegendes', lAffichageLegendes);
+  }
+  else
+  {
+    BoutonEtat('ButMenuSeeLegendes', 'inactif');
+    pid('panBottomContainer').style.display = 'none';
+    const lAffichageLegendes = '0';
+    localStorage.setItem('OlySee_affichageLegendes', lAffichageLegendes);
   }
 }
 

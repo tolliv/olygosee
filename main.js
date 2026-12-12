@@ -1,11 +1,11 @@
 //==================================================================================================
 // OlySee : fichier principal
 //==================================================================================================
-const NOM_ITINEAIRE_DEFAUT = "(aucun itinéraire)";
+const NOM_ITINERAIRE_DEFAUT = "(aucun itinéraire)";
 const PRENOM_DEFAUT = "Non renseigné";
 var gPrenom = PRENOM_DEFAUT;
 var gPositions = [];
-var gNomItineraire = NOM_ITINEAIRE_DEFAUT;
+var gNomItineraire = NOM_ITINERAIRE_DEFAUT;
 var gItineraire = [];
 var gDistanceTotaleItineraire = 0;
 var gDistanceParcourue = 0;
@@ -18,12 +18,12 @@ var gPassageCntAdmin = 0;
 const C_OR = "🟨"; // ⌛🟧
 const C_OK = "🟩"; // 👍✅🆗🟩
 const C_KO = "🟥"; // 🟥
+const C_DIV = "<div style='height: 4px;'></div>";
 
 //----- Démarrage de l'application -----
 document.addEventListener('DOMContentLoaded', function()
 {
   console.log("********** Démarrage de l'application **********");
-  // verifierGlobalDateRef(); TODO ne fonctionne pas
   observer.observe(pid('panBottomContainer'));
 });
 
@@ -32,7 +32,7 @@ const observer = new ResizeObserver(() =>
 {
   // Redimensionnement de panTopContainer
   const heightBottom = pid('panBottomContainer').offsetHeight;
-  pid('panTopContainer').style.bottom = (heightBottom+1) + "px";
+  pid('panTopContainer').style.bottom = (heightBottom + 1) + "px";
 
   // On peut afficher la carte maintenant
   if (gMapInitialized == false)
@@ -95,7 +95,7 @@ async function verifierGlobalDateRef()
       }
 
       // Nouvelle référence détectée sur le serveur
-      const refLocale = "2612.11a";
+      const refLocale = "2612.12a";
       console.log("Version locale : " + refLocale + " / " + " Version serveur : " + texteServeur);
       if (refLocale !== texteServeur)
       {
@@ -126,20 +126,20 @@ async function Run()
 {
   // Affichage du panneau de démarrage
   pid('PanStatusSeeText').innerHTML = "";
-  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.11a</small>");
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.12a</small>");
   AjouteTexteChargement("<br><br>");
 
   // Lit les paramètres depuis le local storage
   AjouteTexteChargement(C_OR + " Configuration..");
   await LitParametresSee();
-  RemplaceTexteChargement(C_OK + " Configuration<br>");
+  RemplaceTexteChargement(C_OK + " Configuration" + C_DIV);
 
   // ID
   AjouteTexteChargement(C_OR + " ID de l'utilisateur..");
   if (API_URL == "")
-    RemplaceTexteChargement(C_KO + " ID de l'utilisateur<br>");
+    RemplaceTexteChargement(C_KO + " ID de l'utilisateur" + C_DIV);
   else
-    RemplaceTexteChargement(C_OK + " ID de l'utilisateur<br>");
+    RemplaceTexteChargement(C_OK + " ID de l'utilisateur" + C_DIV);
 
   AfficheMain();
 }
@@ -204,7 +204,7 @@ function RemplaceTexteChargement(texte)
 async function AfficheMain()
 {
   // Par défaut
-  pid('spanLegende').style.opacity = '0';
+  pid('spanLegendes').style.opacity = '0';
 
   // Si on a un ID valide
   if (API_URL !="")
@@ -217,14 +217,16 @@ async function AfficheMain()
     // Chargement Positions
     AjouteTexteChargement(C_OR + " Chargement des positions.. ");
     const lRetChargementPositions  = await ChargementPositions();
-    RemplaceTexteChargement(C_OK + " Chargement des positions<br>");
+    RemplaceTexteChargement(C_OK + " Chargement des positions" + C_DIV);
 
     // Lecture du nom et de l'itinéraire
     AjouteTexteChargement(C_OR + " Chargement de l'itinéraire..");
     await LectureNomItinéraire();
     console.log("Nom itinéraire = " + gNomItineraire);
+    pid('txtNomItineraire').innerHTML = gNomItineraire;
+    pid('txtNomItineraire').style.display = 'block';
     const lRetChargement = await ChargementItineraire();
-    RemplaceTexteChargement(C_OK + " Chargement de l'itinéraire<br>");
+    RemplaceTexteChargement(C_OK + " Chargement de l'itinéraire" + C_DIV);
   }
 
   // Affiche le prénom avec le vrai ou celui par défaut
@@ -238,7 +240,7 @@ async function AfficheMain()
 
   AjouteTexteChargement(C_OR + " Affichage de la carte ..");
   AfficheCarte();
-  pid('spanLegende').style.opacity = '1';
+  pid('spanLegendes').style.opacity = '1';
 
   if (gItineraire.length > 0)
   {
@@ -253,7 +255,13 @@ async function AfficheMain()
     CalculeDistanceTotaleEtParcourue();
     AfficheProgression();
   }
-  RemplaceTexteChargement(C_OK + " Affichage de la carte <br>");
+
+  // Affichage des légendes suivant la mémorisation
+  const lAffichageLegendes = localStorage.getItem('OlySee_affichageLegendes') ?? '1';
+  if (lAffichageLegendes == '1')
+    ButMenuSeeLegendesClick();
+
+  RemplaceTexteChargement(C_OK + " Affichage de la carte" + C_DIV);
   await sleep(500);
   pid('PanStatusSee').style.display = 'none';
 }
@@ -536,7 +544,7 @@ async function ChargementItineraire()
     else
     {
       gItineraire = JSON.parse(localStorage.getItem('OlySee_itineraire'));
-      console.log("Itinéraire à jour, on conserve celui du local storage : " + gItineraire.length + " points");
+      console.log("Itinéraire à jour, on conserve celui mémorisé : " + gItineraire.length + " points");
       lRet = "OK";
     }
   }
@@ -598,7 +606,7 @@ function BoutonEtat(bouton, etat)
   {
     but.style.backgroundColor = '#444';
     but.style.color = '#FFF';
-    but.style.border = '1px solid #444';
+    but.style.border = '3px solid #444';
     but.state = 'inactif';
   }
 }
@@ -608,53 +616,131 @@ function BoutonEtat(bouton, etat)
 //--------------------------------------------------------------------------------------------------
 async function AfficheProgression()
 {
-  // Distances
-  const lTotale = Math.round(gDistanceTotaleItineraire * 10) / 10;
-  const lParcourue = Math.round(gDistanceParcourue * 10) / 10;
+
+  // Distances avec limitation du nombre de chiffres à partir de 1000km
+  let lTotale = Math.round(gDistanceTotaleItineraire * 10) / 10;
+  if (lTotale >= 1000)
+    lTotale = Math.round(lTotale);
+  let lParcourue = Math.round(gDistanceParcourue * 10) / 10;
+  if (lParcourue >= 1000)
+    lParcourue = math.round(lParcourue);
   const lRestant = lTotale - lParcourue;
   const lPourcentage = Math.round(lParcourue * 100 / lTotale);
-  pid('spanDistanceMin').innerHTML = "0km";
-  pid('spanDistanceMax').innerHTML = lTotale + "km";
+  pid('spanDistanceMin').innerHTML = "<b>" + 0 + "</b><small>km</small>";
+  pid('spanDistanceMax').innerHTML = "<b>" + lTotale + "</b><small>km</small>";
 
+  // Calcul général de la progression
   let p = Math.max(0, Math.min(100, lPourcentage));
+  //  p = 50;
 
-  // Barre de progression
-  pid('progression-fill').style.width = p + '%';
+  // Calcul de la position graphique de l'avancement (en retranchant 13 pixels pour centrer le curseur)
+  const largeurProgression = pid('progressionRestante').offsetWidth;
 
-  // Position sur la barre de progression
+  // Si on a des positions
   if (gPositions.length > 0)
   {
+    const pos = gPositions[gPositions.length - 1];
+    const lDate = (pos.date).toString();
+    const lDateAffichee = FormaterDateRelative(lDate);
+
+    //----- Affichage du curseur  -----
+    // Image du curseur
+    if (pos.poi == 1) // Début
+      pid('imgCurseur').src = IconeDebut.options.iconUrl;
+    if (pos.poi == 2) // Position
+      pid('imgCurseur').src = IconePosition.options.iconUrl;
+    if (pos.poi == 3) // Bivouac
+      pid('imgCurseur').src = IconeBivouac.options.iconUrl;
+    if (pos.poi == 4) // Fin
+      pid('imgCurseur').src = IconeFin.options.iconUrl;
     pid('imgCurseur').style.opacity = '1';
-    pid('imgCurseur').style.left = p.toFixed(0) + '%';
-  }
-  else
-  {
-    pid('imgCurseur').style.opacity = '0';
-    pid('imgCurseur').style.left = p.toFixed(0) + '%';
-  }
+    const positionPx = (pid('progressionRestante').offsetLeft + largeurProgression * p / 100 - 12);
+    const positionCurseur = positionPx.toFixed(0);
+    pid('imgCurseur').style.left = positionCurseur + 'px';
 
-  // Si <> 0, On attend la fin de déplacement de la position pour afficher la date
-  let flagFini = false;
-  if (p > 0)
-  {
-    pid('imgCurseur').addEventListener('transitionend', () =>
+    //----- Tracé parcouru et Tracé restant -----
+    // Barre de progression
+    const positionRestante = largeurProgression * p / 100;
+    pid('progressionParcourue').style.opacity = '1';
+    pid('progressionParcourue').style.width = positionRestante.toFixed(0) + 'px';
+
+    //----- Attente de la fin de déplacement de la position pour afficher le reste -----
+    let flagFini = false;
+    if (p > 0)
     {
+      pid('imgCurseur').addEventListener('transitionend', () =>
+      {
+        flagFini = true;
+      }, { once: true });
+    }
+    else
       flagFini = true;
-    }, { once: true });
+    let count = 0;
+    for (count = 0; count < 15; count++)
+    {
+      if (flagFini == true)
+        break;
+      await sleep(100);
+    }
+
+    //----- Affichage de la date de la dernière position -----
+    pid('txtHeurePosition').innerHTML = "<b>" + lDateAffichee.j + "</b><br>" + lDateAffichee.h;
+    let positionDateHeure, positionLientDateHeure;
+    if (p < 50)
+    {
+      positionLientDateHeure = positionPx + 19;
+      positionDateHeure = positionPx + 40;
+    }
+    else
+    {
+      positionLientDateHeure = positionPx - 20;
+      positionDateHeure = positionPx - 120;
+    }
+    pid('txtHeurePosition').style.left = positionDateHeure.toFixed(0) + 'px';
+    pid('txtHeurePosition').style.opacity = '1';
+    pid('spanLienDateHeure').style.left = positionLientDateHeure.toFixed(0) + 'px';
+    pid('spanLienDateHeure').style.opacity = '1';
+
+    //----- Affichage distance parcourue et restante -----
+    const positionDistanceParcourue = positionPx - 43;
+    pid('txtDistanceParcourue').innerHTML = "<b>" + lParcourue + "</b><small>km</small>";
+    pid('txtDistanceParcourue').style.left = positionDistanceParcourue + 'px';
+    pid('txtDistanceParcourue').style.opacity = '1';
+    const positionDistanceRestante = positionPx + 16;
+    pid('txtDistanceRestante').innerHTML = "<b>" + lRestant + "</b><small>km</small>";
+    pid('txtDistanceRestante').style.left = positionDistanceRestante + 'px';
+    pid('txtDistanceRestante').style.opacity = '1';
+
+    //----- Affichage du pourcentage d'avancement dans la barre du haut -----
+    // lPourcentage à 100% si on est à la fin
+    if (pos.poi == 4) // Fin
+    {
+      pid('txtPourcentage').innerHTML = "100<small>%</small>";
+    }
+    // Pas la fin, on affiche le % normal
+    else
+    {
+      pid('txtPourcentage').innerHTML = p.toFixed(0) + "<small>%</small>";
+    }
+    pid('txtPourcentage').style.opacity = '1';
   }
+
+  // Pas de position en mémoire
   else
-    flagFini = true;
-
-  // Attend la fin de l'animation s'il y en a, maximum 1.5 seconde
-  let count = 0;
-  for (count = 0; count < 15; count++)
   {
-    if (flagFini == true)
-      break;
-    await sleep(100);
+    pid('txtPourcentage').style.opacity = '0';
+    pid('imgCurseur').style.opacity = '0';
+    pid('txtHeurePosition').style.opacity = '0';
+    pid('progressionParcourue').style.opacity = '0';
+    pid('spanLienDateHeure').style.opacity = '0';
+    pid('txtDistanceParcourue').style.opacity = '0';
+    pid('txtDistanceRestante').style.opacity = '0';
   }
 
-  //----- S'il y a des positions -----
+
+
+/*
+  //----- Affichage des positions -----
   if (gPositions.length > 0)
   {
     // On récupère la dernière position
@@ -663,7 +749,7 @@ async function AfficheProgression()
 
     // Date et heure
     const lDateAffichee = FormaterDateRelative(lDate);
-    pid('txtHeurePosition').innerHTML = "<b>" + lDateAffichee.j + "</b><br>" + lDateAffichee.h;
+//¤    pid('txtHeurePosition').innerHTML = "<b>" + lDateAffichee.j + "</b><br>" + lDateAffichee.h;
 
     // Image du curseur
     if (pos.poi == 1) // Début
@@ -675,19 +761,19 @@ async function AfficheProgression()
     if (pos.poi == 4) // Fin
       pid('imgCurseur').src = IconeFin.options.iconUrl;
 
-    const containerWidth = pid('progression-container').offsetWidth;
-    const minPx = 42;
-    const maxPx = containerWidth-42;
+//    const containerWidth = pid('progression-container').offsetWidth;
+//    const minPx = 42;
+//    const maxPx = containerWidth-42;
 
     // Conversion du pourcentage p en pixels
-    let targetPx = (p / 100) * containerWidth;
+//    let targetPx = (p / 100) * containerWidth;
 
     // On contraint la position (Clamp)
-    if (targetPx < minPx) targetPx = minPx;
-    if (targetPx > maxPx) targetPx = maxPx;
+//    if (targetPx < minPx) targetPx = minPx;
+//    if (targetPx > maxPx) targetPx = maxPx;
 
     // On applique la position en pixels
-    pid('txtHeurePosition').style.left = targetPx + 'px';
+//¤    pid('txtHeurePosition').style.left = targetPx + 'px';
     pid('txtHeurePosition').style.opacity = '1';
 
     // lPourcentage à 100% si on est à la fin
@@ -712,6 +798,8 @@ async function AfficheProgression()
     pid('txtPourcentage').style.opacity = '0';
     pid('txtHeurePosition').style.opacity = '0';
   }
+
+*/
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -843,10 +931,9 @@ async function ButMenuSeeRafraichirClick(pMode)
   if (gRafraichirEnCours == false)
   {
     gRafraichirEnCours = true;
-    BoutonEtat('ButMenuSeeRafraichir', 'actif');
 
     // Par défaut
-    pid('spanLegende').style.opacity = '0';
+    pid('spanLegendes').style.opacity = '0';
 
     // Mémorise vue actuelle avant de rafraichir
     gCurrentZoom = map.getZoom();
@@ -854,15 +941,15 @@ async function ButMenuSeeRafraichirClick(pMode)
 
     //---------- Remet tout à 0 ----------
     // Remet les curseurs à 0 rapidement
-    const backupTransitionBarre = pid('progression-fill').style.transition;
+    const backupTransitionBarre = pid('progressionParcourue').style.transition;
     const backupTransitionImage = pid('imgCurseur').style.transition;
-    pid('progression-fill').style.transition = 'width 0s ease';
+    pid('progressionParcourue').style.transition = 'width 0s ease';
     pid('imgCurseur').style.transition = 'left 0s ease';
     pid('imgCurseur').style.left = '0%';
     pid('imgCurseur').style.opacity = '0';
 
     pid('txtHeurePosition').style.opacity = '0';
-    pid('progression-fill').style.width = '0%';
+    pid('progressionParcourue').style.width = '0%';
     pid('txtPourcentage').style.opacity = 0;
     pid('txtDistanceParcourue').innerHTML = "";
     pid('txtDistanceRestante').innerHTML = "";
@@ -895,14 +982,14 @@ async function ButMenuSeeRafraichirClick(pMode)
 
     // Attente pour que tout soit effacé
     await sleep(300);
-    pid('progression-fill').style.transition = backupTransitionBarre;
+    pid('progressionParcourue').style.transition = backupTransitionBarre;
     pid('imgCurseur').style.transition = backupTransitionImage;
 
     //---------- Relire tout ----------
     if (API_URL != "")
     {
       await LecturePrenom();
-      pid('spanLegende').style.opacity = '1';
+      pid('spanLegendes').style.opacity = '1';
       CreationMarqueurs();
     }
     AffichePrenom();
@@ -933,7 +1020,6 @@ async function ButMenuSeeRafraichirClick(pMode)
   gRafraichirEnCours = false;
 
   // Bouton désactivé
-  BoutonEtat('ButMenuSeeRafraichir', 'inactif');
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -950,7 +1036,7 @@ async function LectureNomItinéraire()
     if (lRet.status == "OK" && lRet.length > 0)
       gNomItineraire = lRet.data[0].msg;
     else
-      gNomItineraire = NOM_ITINEAIRE_DEFAUT;
+      gNomItineraire = NOM_ITINERAIRE_DEFAUT;
     localStorage.setItem('SeeNomItineraire', gNomItineraire);
   }
 
@@ -1151,7 +1237,7 @@ async function ButAdminModifierNomClick()
     lStatus = await SupabaseReadNomItineraire();
     if (lStatus.status != "OK" || lStatus.length == 0)
     {
-      gNomItineraire = NOM_ITINEAIRE_DEFAUT;
+      gNomItineraire = NOM_ITINERAIRE_DEFAUT;
       await sleep(300);
       pid('TxtTestNomItineraire').innerHTML = lStatus.status;
       break;
@@ -1336,7 +1422,7 @@ async function ButAdminEffacerToutClick()
     gItineraire = [];
     gPositions = [];
     pid('txtAdminNbPoints').innerHTML = S(gItineraire.length, "point");
-    pid('txtAdminNomItineraire').value = NOM_ITINEAIRE_DEFAUT;
+    pid('txtAdminNomItineraire').value = NOM_ITINERAIRE_DEFAUT;
     pid('txtAdminNbPositions').innerHTML = S(gPositions.length, "position");
     pid('txtAdminPrenom').value = PRENOM_DEFAUT;
 
@@ -1392,7 +1478,7 @@ async function LoadGPX()
       pid('txtAdminDebug').innerHTML += "<br>Taille lue: " + gpxContent1.length;
       if (gpxContent1 && gpxContent1.length > 0)
       {
-        LoadGPXSuite(lFile.name, gpxContent1);
+        await LoadGPXSuite(lFile.name, gpxContent1);
       }
 
       // Lecture du fichier Méthode 2
@@ -1405,7 +1491,7 @@ async function LoadGPX()
         pid('txtAdminDebug').innerHTML += "<br>Taille lue: " + gpxContent2.length;
         if (gpxContent2 && gpxContent2.length > 0)
         {
-          LoadGPXSuite(lFile.name, gpxContent2);
+          await LoadGPXSuite(lFile.name, gpxContent2);
         }
 
         // Impossible de lire le fichier

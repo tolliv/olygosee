@@ -34,7 +34,7 @@ async function AfficherEcranParamSee()
   });
 
   // Version
-  pid('txtVersion').innerHTML = "Version : <b>2612.11a</b>";
+  pid('txtVersion').innerHTML = "Version : <b>2612.12a</b>";
 
   // Flag pour savoir si on doit rafraichir quand on désactive le menu Admin
   gDoitEtreRafraichi = false;
@@ -52,7 +52,8 @@ async function ButParamSeeAnnulerClick()
 {
   // On remet les valeurs du local storage puis on ferme
   await LitParametresSee();
-  pid('panBottomContainer').style.display = 'block';
+  if (pid('ButMenuSeeLegendes').state == 'actif')
+    pid('panBottomContainer').style.display = 'block';
   pid('scrParamSee').style.display = 'none';
   pid('panAffichagePrincipal').style.display = 'flex';
 
@@ -101,7 +102,8 @@ async function ButParamSeeValiderClick()
   FermeTousLesPanels();
 
   // Ferme la fenêtre
-  pid('panBottomContainer').style.display = 'block';
+  if (pid('ButMenuSeeLegendes').state == 'actif')
+    pid('panBottomContainer').style.display = 'block';
   pid('scrParamSee').style.display = 'none';
   pid('panAffichagePrincipal').style.display = 'flex';
 
@@ -135,7 +137,7 @@ async function LitParametresSee()
   const lIDPrincipal = localStorage.getItem('TxtID') ?? "";
   pid('TxtIdPrincipal').value = lIDPrincipal;
   txt = localStorage.getItem('OlySee_NomPrincipal') ?? "Non renseigné";
-  pid('TxtTitreIdPrincipal').innerText = txt;
+  // TODO pid('TxtTitreIdPrincipal').innerText = txt;
   ID = lIDPrincipal;
 
   const lIDSecondaire1 = localStorage.getItem('OlySee_IDSecondaire1') ?? "";
@@ -143,21 +145,21 @@ async function LitParametresSee()
   const lCocheIdSecondaire1 = localStorage.getItem('OlySee_CocheIdSecondaire1') ?? "0";
   pid('ChkIDSecondaire1').checked = (lCocheIdSecondaire1 == "1");
   txt = localStorage.getItem('OlySee_NomSecondaire1') ?? "Non renseigné";
-  pid('TxtTitreIdSecondaire1').innerText = txt
+  // TODO pid('TxtTitreIdSecondaire1').innerText = txt
 
   const lIDSecondaire2 = localStorage.getItem('OlySee_IDSecondaire2') ?? "";
   pid('TxtIdSecondaire2').value = lIDSecondaire2;
   const lCocheIdSecondaire2 = localStorage.getItem('OlySee_CocheIdSecondaire2') ?? "0";
   pid('ChkIDSecondaire2').checked = (lCocheIdSecondaire2 == "1");
   txt = localStorage.getItem('OlySee_NomSecondaire2') ?? "Non renseigné";
-  pid('TxtTitreIdSecondaire2').innerText = txt;
+  // TODO pid('TxtTitreIdSecondaire2').innerText = txt;
 
   const lIDSecondaire3 = localStorage.getItem('OlySee_IDSecondaire3') ?? "";
   pid('TxtIdSecondaire3').value = lIDSecondaire3;
   const lCocheIdSecondaire3 = localStorage.getItem('OlySee_CocheIdSecondaire3') ?? "0";
   pid('ChkIDSecondaire3').checked = (lCocheIdSecondaire3 == "1");
   txt = localStorage.getItem('OlySee_NomSecondaire3') ?? "Non renseigné";
-  pid('TxtTitreIdSecondaire3').innerText = txt;
+  // TODO pid('TxtTitreIdSecondaire3').innerText = txt;
 
   // Récupération ID sur ligne d'adresse qui est prioritaire
   const queryString = window.location.search;
@@ -204,7 +206,7 @@ async function LitParametresSee()
     USER = "";
     gPrenom = PRENOM_DEFAUT;
     gPositions = [];
-    gNomItineraire = NOM_ITINEAIRE_DEFAUT;
+    gNomItineraire = NOM_ITINERAIRE_DEFAUT;
     gItineraire = [];
   }
 }
@@ -232,6 +234,7 @@ function FermeTousLesPanels()
 //-------------------------------------------------------
 function TogglePanId(suffix)
 {
+  const butPlus = 'ButPanId' + suffix;
   const pan = document.getElementById('panId' + suffix);
   const but = document.getElementById('ButPanId' + suffix);
 
@@ -255,12 +258,12 @@ function TogglePanId(suffix)
 //-------------------------------------------------------
 async function ButTesterIdCommonClick(element)
 {
+  const but = 'ButTesterId' + element;
   const val = pid('TxtId' + element);
   const txt = pid('TxtTestId' + element);
-  const titre = pid('TxtTitreId' + element);
 
+  BoutonEtat(but, 'actif');
   txt.innerHTML = "Test en cours...";
-  titre.innerHTML = "Non renseigné";
 
   // Boucle unique
   let API_URL_back = API_URL;
@@ -327,14 +330,15 @@ async function ButTesterIdCommonClick(element)
     // Tout est OK
     const lPrenom = lRetPrenom.data[0].msg;
     await sleep(300);
-    txt.innerHTML = "OK";
-    titre.innerHTML = lPrenom;
+    txt.innerHTML = 'OK : "Suivi de <b>' + lPrenom + '</b>"';
   } while (0);
 
   // Restauration
   API_URL = API_URL_back;
   API_KEY = API_KEY_back;
   USER = USER_back;
+
+  BoutonEtat(but, 'inactif');
 }
 
 //-------------------------------------------------------
@@ -366,7 +370,7 @@ async function VerifierCodeConfidentiel()
     if (lRetDecode.url == "")
     {
       pid('TxtTestCode').innerHTML = "Erreur : ID invalide";
-      pid('TxtTitreIdPrincipal').innerHTML = "Non renseigné";
+      // TODO pid('TxtTitreIdPrincipal').innerHTML = "Non renseigné";
       pid('PanCommandesAdmin').style.display = 'none';
       break;
     }
@@ -375,7 +379,7 @@ async function VerifierCodeConfidentiel()
     if (lValue == "")
     {
       pid('TxtTestCode').innerHTML = "Erreur : Code vide";
-      pid('TxtTitreIdPrincipal').innerHTML = "Non renseigné";
+      // TODO pid('TxtTitreIdPrincipal').innerHTML = "Non renseigné";
       pid('PanCommandesAdmin').style.display = 'none';
       break;
     }
@@ -384,7 +388,7 @@ async function VerifierCodeConfidentiel()
     if (lValue != lRetDecode.usr)
     {
       pid('TxtTestCode').innerHTML = "Erreur : mauvais Code";
-      pid('TxtTitreIdPrincipal').innerHTML = "Non renseigné";
+      // TODO pid('TxtTitreIdPrincipal').innerHTML = "Non renseigné";
       pid('PanCommandesAdmin').style.display = 'none';
       break;
     }
@@ -405,3 +409,8 @@ function ChampModifie()
 {
   gDoitEtreRafraichi = true;
 }
+
+//===== NOTES ======================================================================================
+/*
+  setTimeout(() => { action; }, 200);
+*/
