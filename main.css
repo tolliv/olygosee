@@ -142,6 +142,8 @@ HTML, body
   font-size: 24px;
   text-align: center;
   justify-content: center;
+  user-select: none;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
 }
 
 

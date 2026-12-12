@@ -397,7 +397,6 @@ function AffichePositions()
           lParcourue = Math.round(gItineraire[lPointItineraire].distanceParcourue * 10) / 10;
           lRestante = lTotale - lParcourue;
           lAvancement = Math.round(100 * lParcourue / lTotale);
-          // console.log("Parcourue="+lParcourue + "  Restante="+lRestante + "  Totale="+lTotale + "  Avancement="+lAvancement);
         }
         else
         {
@@ -492,4 +491,319 @@ function SelectionnerFond(nomFond)
     // Fermer le menu après sélection (voir si on peut faire mieux)
     // pid('panChoixCarte').style.display = 'none';
     // BoutonEtat('ButMenuSeeCartes', 'inactif');
+}
+
+//--------------------------------------------------------------------------------------------------
+// Gestion de l'affichage de la Géolocalisation
+//--------------------------------------------------------------------------------------------------
+let positionMarker = null;
+let accuracyCircle = null;
+let lastCoord = null;
+
+/**
+ * Calcule l'azimut (cap en degrés, 0..360) entre deux points [lat, lon].
+ */
+function calculerCap(lat1, lon1, lat2, lon2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const toDeg = (rad) => (rad * 180) / Math.PI;
+
+  const phi1 = toRad(lat1);
+  const phi2 = toRad(lat2);
+  const dLambda = toRad(lon2 - lon1);
+
+  const y = Math.sin(dLambda) * Math.cos(phi2);
+  const x =
+    Math.cos(phi1) * Math.sin(phi2) -
+    Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLambda);
+
+  return (toDeg(Math.atan2(y, x)) + 360) % 360;
+}
+
+/**
+ * Crée une icône SVG directionnelle (pointe orientée vers le haut = 0° Nord).
+ */
+function creerIconeDirectionnelle({
+  color = "#F00",
+  strokeColor = "#ffffff",
+  size = 36
+} = {}) {
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 36 36" class="gps-heading-svg">
+      <polygon
+        points="18,3 30,30 18,23 6,30"
+        fill="${color}"
+        stroke="${strokeColor}"
+        stroke-width="1"
+        stroke-linejoin="round"
+      />
+    </svg>
+  `.trim();
+
+  return L.divIcon({
+    html: svg,
+    className: "gps-heading-marker",
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -size / 2]
+  });
+}
+
+/**
+ * Applique la rotation CSS sur l'élément SVG interne du marqueur.
+ */
+function appliquerRotation(marker, heading) {
+  if (!marker || typeof heading !== "number" || Number.isNaN(heading)) {
+    return;
+  }
+  const el = marker.getElement();
+  if (!el) return;
+  const svg = el.querySelector(".gps-heading-svg");
+  if (svg) {
+    svg.style.transformOrigin = "center";
+    svg.style.transform = `rotate(${heading}deg)`;
+  }
+}
+
+/**
+ * Affiche ou met à jour la position actuelle, son icône et son cap sur Leaflet.
+ *
+ * @param {L.Map} map - Carte Leaflet initialisée.
+ * @param {number} lat - Latitude en degrés décimaux.
+ * @param {number} lon - Longitude en degrés décimaux.
+ * @param {Object} [options]
+ * @param {number|null} [options.heading=null] - Cap en degrés (0-360). Si null et autoHeading=true, déduit du mouvement.
+ * @param {boolean} [options.autoHeading=true] - Calcule le cap si la distance parcourue dépasse minMoveMeters.
+ * @param {number} [options.minMoveMeters=2] - Seuil minimal de déplacement pour mettre à jour le cap auto.
+ * @param {L.DivIcon|L.Icon|null} [options.icon=null] - Icône personnalisée (sinon flèche SVG par défaut).
+ * @param {number|null} [options.accuracy=null] - Précision en mètres.
+ * @param {number|null} [options.zoom=null] - Niveau de zoom optionnel.
+ * @param {boolean} [options.panTo=true] - Centre la carte sur la position.
+ * @param {string} [options.popupText="Position actuelle"] - Texte de la popup.
+ */
+
+//--------------------------------------------------------------------------------------------------
+// Affichage d'une position avec un cap
+//--------------------------------------------------------------------------------------------------
+function afficherPositionAvecCap(map, lat, lon, options = {})
+{
+  const {
+    heading = null,
+    autoHeading = true,
+    minMoveMeters = 2,
+    icon = null,
+    accuracy = null,
+    zoom = null,
+    panTo = true,
+    popupText = "Position actuelle"
+  } = options;
+
+  const latLng = [lat, lon];
+  const activeIcon = icon || creerIconeDirectionnelle();
+
+  // Détermination du cap : valeur explicite ou calculée depuis la position précédente
+  let resolvedHeading =
+    typeof heading === "number" && !Number.isNaN(heading)
+      ? ((heading % 360) + 360) % 360
+      : null;
+
+  if (resolvedHeading === null && autoHeading && lastCoord) {
+    const distance = map.distance(lastCoord, latLng);
+    if (distance >= minMoveMeters) {
+      resolvedHeading = calculerCap(lastCoord[0], lastCoord[1], lat, lon);
+    }
+  }
+
+  if (!positionMarker)
+  {
+    positionMarker = L.marker(latLng, { icon: activeIcon }).addTo(map);
+    if (popupText) {
+      positionMarker.bindPopup(popupText);
+    }
+  }
+  else
+  {
+    positionMarker.setLatLng(latLng);
+    if (icon) {
+      positionMarker.setIcon(icon);
+    }
+    if (popupText) {
+      positionMarker.setPopupContent(popupText);
+    }
+  }
+
+  if (resolvedHeading !== null)
+  {
+    appliquerRotation(positionMarker, resolvedHeading);
+  }
+
+  lastCoord = latLng;
+
+  // Cercle de précision optionnel
+  if (typeof accuracy === "number" && accuracy > 0)
+  {
+    if (!accuracyCircle)
+    {
+      accuracyCircle = L.circle(latLng,
+      {
+        radius: accuracy,
+        color: "#F00",
+        fillColor: "#3b82f6",
+        fillOpacity: 0.15,
+        weight: 1
+      }).addTo(map);
+    }
+    else
+    {
+      accuracyCircle.setLatLng(latLng).setRadius(accuracy);
+    }
+  }
+  else if (accuracyCircle)
+  {
+    map.removeLayer(accuracyCircle);
+    accuracyCircle = null;
+  }
+
+  // Centrage / zoom
+  if (typeof zoom === "number") {
+    map.setView(latLng, zoom, { animate: true });
+  } else if (panTo) {
+    map.panTo(latLng, { animate: true });
+  }
+}
+
+//--------------------------------------------------------------------------------------------------
+// Activaiton de la géolocalisation
+//--------------------------------------------------------------------------------------------------
+function ButMenuSeeGeolocClick()
+{
+  if (pid('ButMenuSeeGeoloc').state != 'actif')
+  {
+    BoutonEtat('ButMenuSeeGeoloc', 'actif');
+    RunGeoSee();
+  }
+  else
+  {
+    BoutonEtat('ButMenuSeeGeoloc', 'inactif');
+    ArretGeoSee();
+  }
+}
+
+//--------------------------------------------------------------------------------------------------
+// Géolocalisation propre à OlySee
+//--------------------------------------------------------------------------------------------------
+let gGeoStatus = -99;
+let gGeoWatchId = 0;
+let gGeoLatitude = 0;
+let gGeoLongitude = 0;
+let gGeoAccuracy = 0;
+let gGeoAltitude = 0;
+function RunGeoSee()
+{
+  gGeoStatus = 1;
+
+  // Options pour la demande de géolocalisation
+  const lGeoOptions =
+  {
+    enableHighAccuracy: true,
+    timeout: 10000,
+    maximumAge: 0
+  };
+
+  // Vérifie si l'API de géolocalisation est supportée par le navigateur
+  if (!navigator.geolocation)
+  {
+    gGeoStatus = -1;
+    console.log("Erreur : Geolocalisation non supportée");
+    return;
+  }
+
+  // Surveillance de la position
+  gGeoWatchId = navigator.geolocation.watchPosition
+  (
+    //----- SUCCESS Fonction est appelée chaque fois que la position change -----
+    (position) =>
+    {
+      gGeoLatitude = position.coords.latitude;
+      gGeoLongitude = position.coords.longitude;
+      gGeoAccuracy = Math.round(position.coords.accuracy);
+      gGeoAltitude = Math.round(position.coords.altitude);
+      gGeoStatus++;
+      afficherPositionAvecCap(map, gGeoLatitude, gGeoLongitude,
+      {
+        heading: 0,
+        accuracy: gGeoAccuracy,
+        popupText: "Précision: " + gGeoAccuracy + "m"
+      });
+    },
+
+    //----- ERROR Fonction appelée en cas d'erreur -----
+    (error) =>
+    {
+      switch (error.code)
+      {
+        case error.PERMISSION_DENIED:
+          gGeoStatus = -2; // L'utilisateur a refusé la demande de géolocalisation, on arrête
+          ArretGeolocalisation();
+          break;
+
+        case error.POSITION_UNAVAILABLE:
+          // Les informations de localisation ne sont pas disponibles, on continue
+          break;
+
+        case error.TIMEOUT:
+          // Expiration du timeout pour 1 mesure de position, on continue
+          break;
+
+        case error.UNKNOWN_ERROR:
+          // Une erreur inconnue s'est produite, on continue
+          break;
+      }
+    },
+    lGeoOptions
+  );
+}
+
+//-------------------------------------------------------
+// Supprime le marqueur de position actuelle et le cercle de précision de la carte.
+//-------------------------------------------------------
+function supprimerPositionActuelle(map, options = {})
+{
+  const { resetHeadingHistory = true } = options;
+
+  if (positionMarker)
+  {
+    if (map && map.hasLayer(positionMarker)) {
+      map.removeLayer(positionMarker);
+    } else {
+      positionMarker.remove();
+    }
+    positionMarker = null;
+  }
+
+  if (accuracyCircle)
+  {
+    if (map && map.hasLayer(accuracyCircle)) {
+      map.removeLayer(accuracyCircle);
+    } else {
+      accuracyCircle.remove();
+    }
+    accuracyCircle = null;
+  }
+
+  if (resetHeadingHistory) {
+    lastCoord = null;
+  }
+}
+
+//-------------------------------------------------------
+// Arrêt géolocalisation
+//-------------------------------------------------------
+function ArretGeoSee()
+{
+  if (gGeoWatchId != 0)
+  {
+    navigator.geolocation.clearWatch(gGeoWatchId);
+    gGeoWatchId = 0;
+    supprimerPositionActuelle();
+  }
 }

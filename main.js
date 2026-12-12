@@ -95,7 +95,7 @@ async function verifierGlobalDateRef()
       }
 
       // Nouvelle référence détectée sur le serveur
-      const refLocale = "2612.12f";
+      const refLocale = "2612.12g";
       console.log("Version locale : " + refLocale + " / " + " Version serveur : " + texteServeur);
       if (refLocale !== texteServeur)
       {
@@ -126,7 +126,7 @@ async function Run()
 {
   // Affichage du panneau de démarrage
   pid('PanStatusSeeText').innerHTML = "";
-  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.12f</small>");
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.12g</small>");
   AjouteTexteChargement("<br><br>");
 
   // Lit les paramètres depuis le local storage
@@ -156,18 +156,6 @@ async function copierDansPressePapier(texte)
   catch (err)
   {
     console.error("Erreur lors de la copie : ", err);
-  }
-}
-
-//--------------------------------------------------------------------------------------------------
-// Fonction secrète
-//--------------------------------------------------------------------------------------------------
-function SequenceAdminOn()
-{
-  gPassageCntAdmin++;
-  if (gPassageCntAdmin >= 5)
-  {
-    // TODO
   }
 }
 
