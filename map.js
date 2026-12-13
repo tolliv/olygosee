@@ -525,8 +525,8 @@ function ButMenuSeeGeolocClick()
 // Géolocalisation
 let gGeoWatchId = 0;
 let gGeoStatus = -99;
-let gGeoLatitude = 0;
-let gGeoLongitude = 0;
+let gGeoLatitude = -1;
+let gGeoLongitude = -1;
 let gGeoAccuracy = 0;
 let gGeoAltitude = 0;
 let gNewGeo = false;
@@ -690,6 +690,13 @@ async function RunGeoEtBoussole()
     else
       optionHeading = -1; // Non utilisé
 
+    // S'il n'y a pas eu encore de géolocalisation on efface les flags
+    if (gGeoLatitude == -1 || gGeoLongitude == -1)
+    {
+      gNewGeo = false;
+      gNewCap = false;
+    }
+
     // Mise à jour de la carte si de nouvelles données sont disponibles
     if (gNewGeo || gNewCap)
     {
@@ -721,7 +728,7 @@ async function RunGeoEtBoussole()
       gNewGeo = false;
       gNewCap = false;
     }
-  }, 1000);
+  }, 200);
 
   Log("Timer : " + (gTimerId ? "ON" : "off"));
 }
@@ -778,11 +785,15 @@ document.addEventListener("visibilitychange", () =>
 {
   if (document.visibilityState === 'hidden')
   {
+    // Effacement des dernières valeurs
+    gGeoLatitude = -1;
+    gGeoLongitude = -1;
+    gNewGeo = false;
+    gNewCap = false;
+
     // Si la géolocalisation est en cours, on mémorise l'emplacement
     if (gGeoWatchId !== 0)
-    {
       memoriserPositionActuelle();
-    }
   }
 });
 
