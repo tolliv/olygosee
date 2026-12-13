@@ -530,6 +530,9 @@ let gGeoLongitude = 0;
 let gGeoAccuracy = 0;
 let gGeoAltitude = 0;
 let gNewGeo = false;
+let gPrevLat = "";
+let gPrevLon = "";
+let gPrevAcc = "";
 
 // Boussole
 let gBoussoleActive = false;
@@ -537,6 +540,7 @@ let gBoussoleIdAbsolute = null;
 let gBoussoleIdRelative = null;
 let gBoussoleCap = -1;
 let gNewCap = false;
+let gPrevCap = "";
 
 // Timer général
 let gTimerId = null;
@@ -689,14 +693,29 @@ async function RunGeoEtBoussole()
     // Mise à jour de la carte si de nouvelles données sont disponibles
     if (gNewGeo || gNewCap)
     {
-      Log("Lat, Long, Précision, Cap : " + gGeoLatitude.toFixed(4) + ", " + gGeoLongitude.toFixed(4) + ", " + gGeoAccuracy + "m, " + optionHeading);
+      // Limitation en longueur
+      const newLat = gGeoLatitude.toFixed(6);
+      const newLon = gGeoLongitude.toFixed(6);
+      const newCap = optionHeading.toFixed(0);
+      const newAcc = gGeoAccuracy.toFixed(0);
 
-      afficherPositionAvecCap(map, gGeoLatitude, gGeoLongitude,
+      // Changement que si différent des valeurs précédentes
+      if (newLat != gPrevLat || newLon != gPrevLon || newCap != gPrevCap || newAcc != gPrevAcc)
       {
-        heading: optionHeading,
-        accuracy: gGeoAccuracy,
-        popupText: "Précision: <b>" + gGeoAccuracy + "m</b>"
-      });
+        gPrevLat = newLat;
+        gPrevLon = newLon;
+        gPrevCap = newCap;
+        gPrevAcc = newAcc;
+
+        Log("Lat: " + newLat + ", Lon: " + newLon + ", " + newAcc + "m, Cap: " + newCap);
+
+        afficherPositionAvecCap(map, gGeoLatitude, gGeoLongitude,
+        {
+          heading: optionHeading,
+          accuracy: gGeoAccuracy,
+          popupText: "Précision: <b>" + gGeoAccuracy + "m</b>"
+        });
+      }
 
       // Réinitialiser les drapeaux après traitement
       gNewGeo = false;
