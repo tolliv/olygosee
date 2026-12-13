@@ -664,8 +664,8 @@ HTML, body
 
 #panAltigraphe
 {
+  display: none;
   position: relative;
-  display: block;
   left: var(--LEFT);
   width: 100%;
   border: 0px solid #F00;
@@ -674,7 +674,7 @@ HTML, body
   background-color: #FFF;
   box-sizing: border-box;
   margin: 0px;
-  margin-bottom: 5px;
+  margin-bottom: 2px;
   overflow: hidden;
 }
 

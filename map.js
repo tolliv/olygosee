@@ -282,6 +282,7 @@ function AfficheItineraire()
     map.fitBounds(bounds);
   }
 
+//  pid('panAltigraphe').style.display = 'block';
   AfficheAltigraphe(gItineraire);
 }
 
