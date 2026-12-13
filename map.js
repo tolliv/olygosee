@@ -560,7 +560,7 @@ async function RunGeoEtBoussole()
   // Vérifie si l'API de géolocalisation est supportée par le navigateur
   if (!navigator.geolocation)
   {
-    Log("Erreur : Geolocalisation non supportée");  // TODO
+    Log("Erreur : Geolocalisation non supportée");
     return;
   }
 
@@ -683,6 +683,8 @@ async function RunGeoEtBoussole()
     // Mise à jour de la carte si de nouvelles données sont disponibles
     if (gNewGeo || gNewCap)
     {
+      Log("Lat, Long, Précision, Cap : " + gGeoLatitude.toFixed(4) + ", " + gGeoLongitude.toFixed(4) + ", " + gGeoAccuracy + "m," + optionHeading);
+
       afficherPositionAvecCap(map, gGeoLatitude, gGeoLongitude,
       {
         heading: optionHeading,
@@ -697,7 +699,16 @@ async function RunGeoEtBoussole()
   }, 1000);
 
   Log("Timer : " + (gTimerId ? "ON" : "off"));
+}
 
+function ButDebugClick() // TODO Debug, à supprimer
+{
+  gBoussoleActive = true;
+  gBoussoleCap = 45;
+  gGeoLatitude = 43.5361;
+  gGeoLongitude = 1.4142;
+  gGeoAccuracy = 6;
+  gNewGeo = true;
 }
 
 //-------------------------------------------------------
@@ -877,7 +888,7 @@ function creerIconeDirectionnelle({
         points="18,3 30,30 18,23 6,30"
         fill="${color}"
         stroke="${strokeColor}"
-        stroke-width="1"
+        stroke-width="2"
         stroke-linejoin="round"
       />
     </svg>
@@ -927,10 +938,11 @@ function creerIconeCroix({
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24">
       <path
-        d="M11,4 L13,4 L13,11 L20,11 L20,13 L13,13 L13,20 L11,20 L11,13 L4,13 L4,11 L11,11 Z"
+        d="M10,4 L14,4 L14,10 L20,10 L20,14 L14,14 L14,20 L10,20 L10,14 L4,14 L4,10 L10,10 Z"
         fill="${color}"
         stroke="${strokeColor}"
         stroke-width="1"
+        stroke-linejoin="round"
       />
     </svg>
   `.trim();
