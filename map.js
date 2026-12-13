@@ -683,7 +683,7 @@ async function RunGeoEtBoussole()
     // Mise à jour de la carte si de nouvelles données sont disponibles
     if (gNewGeo || gNewCap)
     {
-      Log("Lat, Long, Précision, Cap : " + gGeoLatitude.toFixed(4) + ", " + gGeoLongitude.toFixed(4) + ", " + gGeoAccuracy + "m," + optionHeading);
+      Log("Lat, Long, Précision, Cap : " + gGeoLatitude.toFixed(4) + ", " + gGeoLongitude.toFixed(4) + ", " + gGeoAccuracy + "m, " + optionHeading);
 
       afficherPositionAvecCap(map, gGeoLatitude, gGeoLongitude,
       {
@@ -798,14 +798,20 @@ function afficherPositionAvecCap(map, lat, lon, options = {})
   // Mise à jour ou création du marqueur
   if (!positionMarker)
   {
-    positionMarker = L.marker(latLng, { icon: activeIcon }).addTo(map);
-    if (popupText) positionMarker.bindPopup(popupText);
+    positionMarker = L.marker(latLng, {
+      icon: activeIcon,
+      zIndexOffset: 1000
+    }).addTo(map);
+    if (popupText)
+      positionMarker.bindPopup(popupText);
   }
   else
   {
     positionMarker.setLatLng(latLng);
-    positionMarker.setIcon(activeIcon); // Changement dynamique d'icône
-    if (popupText) positionMarker.setPopupContent(popupText);
+    positionMarker.setIcon(activeIcon);
+    positionMarker.setZIndexOffset(1000);
+    if (popupText)
+      positionMarker.setPopupContent(popupText);
   }
 
   // Appliquer la rotation seulement si on a un cap réel (différent de -1 et null)
