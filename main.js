@@ -95,7 +95,7 @@ async function verifierGlobalDateRef()
       }
 
       // Nouvelle référence détectée sur le serveur
-      const refLocale = "2612.13e";
+      const refLocale = "2612.13f";
       Log("Version locale : " + refLocale + " / " + " Version serveur : " + texteServeur);
       if (refLocale !== texteServeur)
       {
@@ -126,7 +126,7 @@ async function Run()
 {
   // Affichage du panneau de démarrage
   pid('PanStatusSeeText').innerHTML = "";
-  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.13e</small>");
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.13f</small>");
   AjouteTexteChargement("<br><br>");
 
   // Lit les paramètres depuis le local storage
@@ -531,7 +531,7 @@ async function ChargementItineraire()
     else
     {
       gItineraire = JSON.parse(localStorage.getItem('OlySee_itineraire'));
-      Log("Itinéraire à jour, on conserve celui mémorisé : " + gItineraire.length + " points");
+      Log("Itinéraire mémorisé déjà à jour : " + gItineraire.length + " points");
       lRet = "OK";
     }
   }
@@ -1708,3 +1708,48 @@ function ButMenuSeeRetourClick()
 {
   window.location.replace("go.html");
 }
+
+
+//===== GESTION DU LOG =============================================================================
+
+
+//--------------------------------------------------------------------------------------------------
+// Gestion du panneau Log
+//--------------------------------------------------------------------------------------------------
+// Affichage du panneau
+function SeeLog()
+{
+  pid('PanLog').style.display = 'block';
+}
+
+// Fermeture du panneau
+function ButQuitLogClick()
+{
+  pid('PanLog').style.display = 'none';
+}
+
+// Effacement du log
+function ButClearLogClick()
+{
+  pid('TxtLogText').innerHTML = "";
+}
+
+//--------------------------------------------------------------------------------------------------
+// Ajoute une ligne dans le log
+//--------------------------------------------------------------------------------------------------
+function Log(texte)
+{
+  let message = texte;
+  console.log(texte);
+
+  // Vérifie si le texte commence par "ERREUR" (insensible à la casse)
+  if (texte.toUpperCase().startsWith("ERREUR"))
+  {
+    // Applique un style rouge pour les erreurs
+    message = "<span style='color: red;'>" + texte + "</span>";
+  }
+
+  // Ajoute le message
+  pid('TxtLogText').innerHTML += message + "<br>";
+}
+

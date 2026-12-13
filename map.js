@@ -534,7 +534,7 @@ let gNewGeo = false;
 // Boussole
 let gBoussoleActive = false;
 let gBoussoleId = null;
-let gBoussoleCap = 0;
+let gBoussoleCap = -1;
 let gNewCap = false;
 
 // Timer général
@@ -545,7 +545,8 @@ let gTimerId = null;
 //--------------------------------------------------------------------------------------------------
 async function RunGeoEtBoussole()
 {
-  //----- Partie Géolocalisation -------------------------------------------------------------------
+
+  //----- Partie GEOLOCALISATION -------------------------------------------------------------------
   gGeoStatus = 1;
 
   // Options pour la demande de géolocalisation
@@ -575,7 +576,6 @@ async function RunGeoEtBoussole()
       gGeoAltitude = Math.round(position.coords.altitude);
       gGeoStatus++;
       gNewGeo = true;
-      Log("Pos : " + gGeoLatitude.toFixed(4) + " " + gGeoLongitude.toFixed(4) + " " + gGeoAccuracy + "m");
     },
 
     // ERROR Fonction appelée en cas d'erreur -----
@@ -603,38 +603,44 @@ async function RunGeoEtBoussole()
     lGeoOptions
   );
 
-  //----- Partie Boussole --------------------------------------------------------------------------
-  // Vérifier si l'API est supportée
+  Log("Géolocalisation : " + (navigator.geolocation ? "ON" : "off"));
+
+  //----- Partie BOUSSOLE --------------------------------------------------------------------------
+  // Vérifier si l'API globale est supportée
   gBoussoleActive = true;
   if (!window.DeviceOrientationEvent)
   {
     gBoussoleActive = false;
     Log("Erreur : Boussole non supportée");
   }
-
-  /*
-  // Cas spécifique iOS (13+) : demande de permission
-  if (typeof DeviceOrientationEvent.requestPermission === 'function')
+  else
   {
-    try
+    // Cas spécifique iOS (13+) : demande de permission
+    if (typeof DeviceOrientationEvent.requestPermission === 'function')
     {
-      const permissionState = await DeviceOrientationEvent.requestPermission();
-      if (permissionState !== 'granted')
+      try
       {
-        Log("Erreur : permission refusée");
+        const permissionState = await DeviceOrientationEvent.requestPermission();
+        if (permissionState !== 'granted')
+        {
+          Log("Erreur : permission refusée");
+          gBoussoleActive = false;
+        }
+      }
+      catch (error)
+      {
+        Log("Erreur demande de permission boussole:" + error);
         gBoussoleActive = false;
       }
     }
-    catch (error)
+    else
     {
-      Log("Erreur lors de la demande de permission boussole:", error);
       gBoussoleActive = false;
+      Log("Erreur : permission iOS non supportée");
     }
   }
-  */
 
-  Log("Boussole : " + (gBoussoleActive ? "active" : "désactivée"));
-  Log("Géolocalisation : " + (navigator.geolocation ? "active" : "désactivée"));
+  Log("Boussole : " + (gBoussoleActive ? "ON" : "off"));
 
   //----- Surveillance de la Boussole  -----
   if (gBoussoleActive)
@@ -658,24 +664,28 @@ async function RunGeoEtBoussole()
         // Attention: le calcul peut varier selon le navigateur
         gBoussoleCap = 360 - event.alpha;
         gNewCap = true;
-        Log("Cap : ", gBoussoleCap);
       }
     };
     window.addEventListener('deviceorientationabsolute', gBoussoleId, true);    // Navigateurs récents
     window.addEventListener('deviceorientation', gBoussoleId, true);            // Navigateurs anciens
   }
 
-  //----- Puisque tout s'est bien passé, on démarre le timer pour la gestion complète --------------
+  //----- Partie TIMER pour la gestion complète ----------------------------------------------------
   gTimerId = setInterval(() =>
   {
-    Log("Tick timer 1s");
+    // Si la boussole est activée et qu'il y a déjà eu un cap
+    let optionHeading;
+    if (gBoussoleActive && gBoussoleCap != -1)
+      optionHeading = gBoussoleCap;
+    else
+      optionHeading = -1; // Non utilisé
 
     // Mise à jour de la carte si de nouvelles données sont disponibles
     if (gNewGeo || gNewCap)
     {
       afficherPositionAvecCap(map, gGeoLatitude, gGeoLongitude,
       {
-        heading: -1,
+        heading: optionHeading,
         accuracy: gGeoAccuracy,
         popupText: "Précision: <b>" + gGeoAccuracy + "m</b>"
       });
@@ -685,6 +695,9 @@ async function RunGeoEtBoussole()
       gNewCap = false;
     }
   }, 1000);
+
+  Log("Timer : " + (gTimerId ? "ON" : "off"));
+
 }
 
 //-------------------------------------------------------
@@ -751,7 +764,7 @@ function afficherPositionAvecCap(map, lat, lon, options = {})
 
   const latLng = [lat, lon];
 
-  // 1. Détermination du cap
+  // Détermination du cap
   // On accepte -1 comme une valeur valide pour le traitement
   let resolvedHeading =
     typeof heading === "number" && !Number.isNaN(heading)
@@ -766,23 +779,27 @@ function afficherPositionAvecCap(map, lat, lon, options = {})
     }
   }
 
-  // 2. CHOIX DE L'ICÔNE : Si cap est null ou égal à -1 -> Rond, sinon -> Flèche
+  // CHOIX DE L'ICÔNE : Si cap est null ou égal à -1 -> Rond, sinon -> Flèche
   const activeIcon = (resolvedHeading === null || resolvedHeading === -1)
     ? creerIconeStatique()
     : (icon || creerIconeDirectionnelle());
 
   // Mise à jour ou création du marqueur
-  if (!positionMarker) {
+  if (!positionMarker)
+  {
     positionMarker = L.marker(latLng, { icon: activeIcon }).addTo(map);
     if (popupText) positionMarker.bindPopup(popupText);
-  } else {
+  }
+  else
+  {
     positionMarker.setLatLng(latLng);
     positionMarker.setIcon(activeIcon); // Changement dynamique d'icône
     if (popupText) positionMarker.setPopupContent(popupText);
   }
 
-  // 3. Appliquer la rotation seulement si on a un cap réel (différent de -1 et null)
-  if (resolvedHeading !== null && resolvedHeading !== -1) {
+  // Appliquer la rotation seulement si on a un cap réel (différent de -1 et null)
+  if (resolvedHeading !== null && resolvedHeading !== -1)
+  {
     // Normalisation pour l'affichage (0-360) si c'est un cap de mouvement
     const displayHeading = ((resolvedHeading % 360) + 360) % 360;
     appliquerRotation(positionMarker, displayHeading);
@@ -790,27 +807,37 @@ function afficherPositionAvecCap(map, lat, lon, options = {})
 
   lastCoord = latLng;
 
-  // 4. Conservation du cercle de précision (inchangé)
-  if (typeof accuracy === "number" && accuracy > 0) {
-    if (!accuracyCircle) {
-      accuracyCircle = L.circle(latLng, {
+  // Conservation du cercle de précision (inchangé)
+  if (typeof accuracy === "number" && accuracy > 0)
+  {
+    if (!accuracyCircle)
+    {
+      accuracyCircle = L.circle(latLng,
+      {
         radius: accuracy,
         color: "#F00",
         fillColor: "#3b82f6",
         fillOpacity: 0.15,
         weight: 1
       }).addTo(map);
-    } else {
+    }
+    else
+    {
       accuracyCircle.setLatLng(latLng).setRadius(accuracy);
     }
-  } else if (accuracyCircle) {
+  }
+  else if (accuracyCircle)
+  {
     map.removeLayer(accuracyCircle);
     accuracyCircle = null;
   }
 
-  if (typeof zoom === "number") {
+  if (typeof zoom === "number")
+  {
     map.setView(latLng, zoom, { animate: true });
-  } else if (panTo) {
+  }
+  else if (panTo)
+  {
     map.panTo(latLng, { animate: true });
   }
 }
@@ -941,29 +968,30 @@ function supprimerPositionActuelle(map, options = {})
 {
   const { resetHeadingHistory = true } = options;
 
+  // Marqueur
   if (positionMarker)
   {
-    if (map && map.hasLayer(positionMarker)) {
+    if (map && map.hasLayer(positionMarker))
       map.removeLayer(positionMarker);
-    } else {
+    else
       positionMarker.remove();
-    }
+
     positionMarker = null;
   }
 
+  // Rond de précision
   if (accuracyCircle)
   {
-    if (map && map.hasLayer(accuracyCircle)) {
+    if (map && map.hasLayer(accuracyCircle))
       map.removeLayer(accuracyCircle);
-    } else {
+    else
       accuracyCircle.remove();
-    }
+
     accuracyCircle = null;
   }
 
-  if (resetHeadingHistory) {
+  if (resetHeadingHistory)
     lastCoord = null;
-  }
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -973,53 +1001,19 @@ function memoriserPositionActuelle()
 {
   if (positionMarker)
   {
-    // 1. On change l'icône pour la croix
+    // Change le marqueur pour la croix
     positionMarker.setIcon(creerIconeCroix());
 
-    // 2. On supprime la rotation au cas où c'était une flèche
+    // Supprime la rotation au cas où c'était une flèche
     const el = positionMarker.getElement();
-    if (el) {
+    if (el)
+    {
       const svg = el.querySelector(".gps-heading-svg");
-      if (svg) svg.style.transform = "none";
+      if (svg)
+        svg.style.transform = "none";
     }
 
-    // 3. On met à jour le popup pour indiquer que c'est un point mémorisé
+    // Met à jour le popup pour indiquer que c'est un point mémorisé
     positionMarker.setPopupContent("Position mémorisée");
   }
 }
-
-//--------------------------------------------------------------------------------------------------
-// Affiche le panneau de log
-//--------------------------------------------------------------------------------------------------
-function SeeLog()
-{
-  pid('PanLog').style.display = 'block';
-}
-function ButQuitLogClick()
-{
-  pid('PanLog').style.display = 'none';
-}
-function ButClearLogClick()
-{
-  pid('TxtLogText').innerHTML = "";
-}
-
-//--------------------------------------------------------------------------------------------------
-// Ajoute une ligne dans le log
-//--------------------------------------------------------------------------------------------------
-function Log(texte)
-{
-  let message = texte;
-  console.log(texte);
-
-  // Vérifie si le texte commence par "ERREUR" (insensible à la casse)
-  if (texte.toUpperCase().startsWith("ERREUR"))
-  {
-    // Applique un style rouge pour les erreurs
-    message = "<span style='color: red;'>" + texte + "</span>";
-  }
-
-  // Ajoute le message
-  pid('TxtLogText').innerHTML += message + "<br>";
-}
-

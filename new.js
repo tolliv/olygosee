@@ -1,27 +1,27 @@
-//--------------------------------------------------------------------------------------------------
-// Ajoute une ligne dans le log
-//--------------------------------------------------------------------------------------------------
-function Log(texte)
-{
-  console.log(texte);
-  const logPanel = pid('PanLog');
+//----- Partie BOUSSOLE --------------------------------------------------------------------------
+gBoussoleActive = true;
 
-  if (logPanel)
-  {
-    let message = texte;
-
-    // Vérifie si le texte commence par "ERREUR" (insensible à la casse)
-    if (texte.toUpperCase().startsWith("ERREUR"))
-    {
-      // Applique un style rouge pour les erreurs
-      message = `<span style="color: red; font-weight: bold;">${texte}</span>`;
-      
-      // Affiche automatiquement le panneau de log pour alerter l'utilisateur
-      SeeLog();
+// 1. Vérifier d'abord si l'API globale existe
+if (!window.DeviceOrientationEvent) {
+    gBoussoleActive = false;
+    Log("Erreur : Boussole non supportée");
+} else {
+    // 2. Cas spécifique iOS (13+) : demande de permission
+    // Utilisation de l'opérateur de chaînage optionnel ou vérification de type sécurisée
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+            const permissionState = await DeviceOrientationEvent.requestPermission();
+            if (permissionState !== 'granted') {
+                Log("Erreur : permission refusée");
+                gBoussoleActive = false;
+            }
+        } catch (error) {
+            Log("Erreur lors de la demande de permission boussole:", error);
+            gBoussoleActive = false;
+        }
+    } else {
+        // Sur Android, la permission est généralement gérée via les permissions du navigateur
+        // ou n'est pas requise explicitement via cette API.
+        Log("iOS requestPermission non détecté (Android ou ancien iOS)");
     }
-
-    // Ajoute le message et défile vers le bas
-    logPanel.innerHTML += message + "<br>";
-    logPanel.scrollTop = logPanel.scrollHeight;
-  }
 }
