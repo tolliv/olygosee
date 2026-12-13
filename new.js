@@ -1,28 +1,27 @@
-#BarreMainSubBoutons {
-    /* 1. Aligne les boutons sur une seule ligne */
-    display: flex;
-    
-    /* 2. Empêche le retour à la ligne automatique */
-    flex-wrap: nowrap;
-    
-    /* 3. Active le défilement horizontal si le contenu dépasse */
-    overflow-x: auto;
-    
-    /* 4. Pour un défilement fluide sur mobile (iOS) */
-    -webkit-overflow-scrolling: touch;
-    
-    /* 5. Optionnel : Masque la barre de défilement pour un look plus "app" */
-    scrollbar-width: none; /* Firefox */
-    padding: 5px; /* Un peu d'espace interne */
-}
+//--------------------------------------------------------------------------------------------------
+// Ajoute une ligne dans le log
+//--------------------------------------------------------------------------------------------------
+function Log(texte)
+{
+  console.log(texte);
+  const logPanel = pid('PanLog');
 
-/* Masque la barre de défilement pour Chrome, Safari et Edge */
-#BarreMainSubBoutons::-webkit-scrollbar {
-    display: none;
-}
+  if (logPanel)
+  {
+    let message = texte;
 
-/* 6. Important : Empêche les boutons de rétrécir */
-#BarreMainSubBoutons .ClassSubButton {
-    flex-shrink: 0;
-    margin-right: 10px; /* Espace entre les boutons */
+    // Vérifie si le texte commence par "ERREUR" (insensible à la casse)
+    if (texte.toUpperCase().startsWith("ERREUR"))
+    {
+      // Applique un style rouge pour les erreurs
+      message = `<span style="color: red; font-weight: bold;">${texte}</span>`;
+      
+      // Affiche automatiquement le panneau de log pour alerter l'utilisateur
+      SeeLog();
+    }
+
+    // Ajoute le message et défile vers le bas
+    logPanel.innerHTML += message + "<br>";
+    logPanel.scrollTop = logPanel.scrollHeight;
+  }
 }

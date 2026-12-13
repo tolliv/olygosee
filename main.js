@@ -23,7 +23,7 @@ const C_DIV = "<div style='height: 4px;'></div>";
 //----- Démarrage de l'application -----
 document.addEventListener('DOMContentLoaded', function()
 {
-  console.log("********** Démarrage de l'application **********");
+  Log("********** Démarrage de l'application **********");
   observer.observe(pid('panBottomContainer'));
 });
 
@@ -95,8 +95,8 @@ async function verifierGlobalDateRef()
       }
 
       // Nouvelle référence détectée sur le serveur
-      const refLocale = "2612.13c";
-      console.log("Version locale : " + refLocale + " / " + " Version serveur : " + texteServeur);
+      const refLocale = "2612.13e";
+      Log("Version locale : " + refLocale + " / " + " Version serveur : " + texteServeur);
       if (refLocale !== texteServeur)
       {
         window.location.reload();
@@ -126,7 +126,7 @@ async function Run()
 {
   // Affichage du panneau de démarrage
   pid('PanStatusSeeText').innerHTML = "";
-  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.13c</small>");
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.13e</small>");
   AjouteTexteChargement("<br><br>");
 
   // Lit les paramètres depuis le local storage
@@ -199,7 +199,7 @@ async function AfficheMain()
   {
     // Prénom et marqueurs
     await LecturePrenom();
-    console.log("Prénom = " + gPrenom);
+    Log("Prénom = " + gPrenom);
     CreationMarqueurs();
 
     // Chargement Positions
@@ -210,7 +210,7 @@ async function AfficheMain()
     // Lecture du nom et de l'itinéraire
     AjouteTexteChargement(C_OR + " Chargement de l'itinéraire..");
     await LectureNomItinéraire();
-    console.log("Nom itinéraire = " + gNomItineraire);
+    Log("Nom itinéraire = " + gNomItineraire);
     pid('txtNomItineraire').innerHTML = "Itinéraire : " + gNomItineraire;
     pid('txtNomItineraire').style.display = 'block';
     const lRetChargement = await ChargementItineraire();
@@ -296,16 +296,16 @@ async function ChargementPositions()
 
   //----- CONSULTATION -----
   // const detailConsultant = await getIPlocation();
-  // console.log("Consultant: " + detailConsultant);
+  // Log("Consultant: " + detailConsultant);
 
   // Mémorise cette consultation si mode famille
 
   if (IsConnected())
   {
-    console.log("Mode Admin : " + pid('TxtTestCode').innerHTML);
+    Log("Mode Admin : " + pid('TxtTestCode').innerHTML);
     if (pid('TxtTestCode').innerHTML != "OK")
     {
-      console.log("Mode famille, mémorisation consultation");
+      Log("Mode famille, mémorisation consultation");
       const lDate = DateSupabase();
       const nouveauPoint =
       {
@@ -375,16 +375,16 @@ async function ChargementPositions()
 
         // Fin du chargement
         if (status !== "OK")
-          console.log("Erreur chargement positions : " + status);
+          Log("Erreur chargement positions : " + status);
         else
-          console.log("Chargement positions OK " + gPositions.length + " points");
+          Log("Chargement positions OK " + gPositions.length + " points");
         lRet = status;
       }
 
       // Aucun point mais ce n'est pas une erreur
       else
       {
-        console.log("Aucune position mémorisée");
+        Log("Aucune position mémorisée");
         lRet = "OK";
       }
     }
@@ -401,7 +401,7 @@ async function ChargementPositions()
   else
   {
     gPositions = JSON.parse(localStorage.getItem('OlySee_positions'));
-    console.log("Pas de connexion pour les Positions, restore : " + gPositions.length + " points");
+    Log("Pas de connexion pour les Positions, restore : " + gPositions.length + " points");
   }
 
   // Affichage et retour
@@ -498,9 +498,9 @@ async function ChargementItineraire()
 
           // Fin du chargement
           if (status !== "OK")
-            console.log("Erreur chargement itinéraire : " + status);
+            Log("Erreur chargement itinéraire : " + status);
           else
-            console.log("Chargement itinéraire OK " + gItineraire.length + " points");
+            Log("Chargement itinéraire OK " + gItineraire.length + " points");
           lRet = status;
         }
 
@@ -531,7 +531,7 @@ async function ChargementItineraire()
     else
     {
       gItineraire = JSON.parse(localStorage.getItem('OlySee_itineraire'));
-      console.log("Itinéraire à jour, on conserve celui mémorisé : " + gItineraire.length + " points");
+      Log("Itinéraire à jour, on conserve celui mémorisé : " + gItineraire.length + " points");
       lRet = "OK";
     }
   }
@@ -540,7 +540,7 @@ async function ChargementItineraire()
   else
   {
     gItineraire = JSON.parse(localStorage.getItem('OlySee_itineraire'));
-    console.log("Pas de connexion pour l'itinéraire mais restore : " + gItineraire.length + " points");
+    Log("Pas de connexion pour l'itinéraire mais restore : " + gItineraire.length + " points");
     lRet = "OK";
   }
   return(lRet);
@@ -682,7 +682,6 @@ async function AfficheProgression()
     //----- Affichage de la date de la dernière position -----
     pid('txtHeurePosition').innerHTML = "<b>" + lDateAffichee.j + "</b><br>" + lDateAffichee.h;
     const largeurDate = pid('panDateHeure').offsetWidth;
-    console.log("Largeur date : " + largeurDate);
     let positionDateHeure, positionLientDateHeure;
     if (p < 50)
     {
@@ -836,7 +835,7 @@ function AfficheRattachements()
     pos.numeroItineraire = 0;                           // Numéro de l'itinéraire (pas encore utilisé)
     pos.numeroPointItineraire = indexLePlusProche;      // Numéro du point de l'itinéraire
     pos.distance = Math.sqrt(distanceMin);
-//    console.log("Position " + indexPosition +" -> point " + indexLePlusProche + " (Dist: " + pos.distance.toFixed(3) + " km) " + "POI : " + pos.poi + "  Start=" + lIndexStart + " Stop=" + lIndexStop);
+//    Log("Position " + indexPosition +" -> point " + indexLePlusProche + " (Dist: " + pos.distance.toFixed(3) + " km) " + "POI : " + pos.poi + "  Start=" + lIndexStart + " Stop=" + lIndexStop);
   }
 }
 
@@ -1565,10 +1564,10 @@ async function ButAdminTstAddPoint()
       // On mémorise cette position
       if (nb > gPositions.length)
       {
-        console.log("add nb = " + nb);
+        Log("add nb = " + nb);
 
         let lLigne = {...gItineraire[i]};
-          console.log("Coordonnées mémorisées: ", lLigne.lat, lLigne.lon);
+        Log("Coordonnées mémorisées: ", lLigne.lat, lLigne.lon);
 
         // POINT 1
         if (nb == 1)
@@ -1592,7 +1591,7 @@ async function ButAdminTstAddPoint()
           // Ecriture
           const lStatus = await SupabaseWrite(nouveauPoint);
           const delta = Math.round(0.100*(performance.now() - t0))/100;
-          console.log("Ecriture " + lStatus + " (" + delta + "s)");
+          Log("Ecriture " + lStatus + " (" + delta + "s)");
         }
 
         // POINT 2..5
@@ -1617,7 +1616,7 @@ async function ButAdminTstAddPoint()
           // Ecriture
           const lStatus = await SupabaseWrite(nouveauPoint);
           const delta = Math.round(0.100*(performance.now() - t0))/100;
-          console.log("Ecriture " + lStatus + " (" + delta + "s)");
+          Log("Ecriture " + lStatus + " (" + delta + "s)");
         }
 
         // POINT 6
@@ -1642,7 +1641,7 @@ async function ButAdminTstAddPoint()
           // Ecriture
           const lStatus = await SupabaseWrite(nouveauPoint);
           const delta = Math.round(0.100*(performance.now() - t0))/100;
-          console.log("Ecriture " + lStatus + " (" + delta + "s)");
+          Log("Ecriture " + lStatus + " (" + delta + "s)");
         }
 
         // POINT 7..9
@@ -1667,7 +1666,7 @@ async function ButAdminTstAddPoint()
           // Ecriture
           const lStatus = await SupabaseWrite(nouveauPoint);
           const delta = Math.round(0.100*(performance.now() - t0))/100;
-          console.log("Ecriture " + lStatus + " (" + delta + "s)");
+          Log("Ecriture " + lStatus + " (" + delta + "s)");
         }
 
         // POINT 10
@@ -1692,7 +1691,7 @@ async function ButAdminTstAddPoint()
           // Ecriture
           const lStatus = await SupabaseWrite(nouveauPoint);
           const delta = Math.round(0.100*(performance.now() - t0))/100;
-          console.log("Ecriture " + lStatus + " (" + delta + "s)");
+          Log("Ecriture " + lStatus + " (" + delta + "s)");
         }
 
         // 1 point à la fois

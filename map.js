@@ -509,26 +509,43 @@ function ButMenuSeeGeolocClick()
   if (pid('ButMenuSeeGeoloc').state != 'actif')
   {
     BoutonEtat('ButMenuSeeGeoloc', 'actif');
-    RunGeoSee();
+    RunGeoEtBoussole();
   }
   else
   {
     BoutonEtat('ButMenuSeeGeoloc', 'inactif');
-    ArretGeoSee();
+    ArretGeoEtBoussole();
   }
 }
 
+
 //--------------------------------------------------------------------------------------------------
-// Géolocalisation propre à OlySee
+// Géolocalisation OlySee
 //--------------------------------------------------------------------------------------------------
-let gGeoStatus = -99;
+// Géolocalisation
 let gGeoWatchId = 0;
+let gGeoStatus = -99;
 let gGeoLatitude = 0;
 let gGeoLongitude = 0;
 let gGeoAccuracy = 0;
 let gGeoAltitude = 0;
-function RunGeoSee()
+let gNewGeo = false;
+
+// Boussole
+let gBoussoleActive = false;
+let gBoussoleId = null;
+let gBoussoleCap = 0;
+let gNewCap = false;
+
+// Timer général
+let gTimerId = null;
+
+//--------------------------------------------------------------------------------------------------
+// Géolocalisation et Boussole OlySee
+//--------------------------------------------------------------------------------------------------
+async function RunGeoEtBoussole()
 {
+  //----- Partie Géolocalisation -------------------------------------------------------------------
   gGeoStatus = 1;
 
   // Options pour la demande de géolocalisation
@@ -542,15 +559,14 @@ function RunGeoSee()
   // Vérifie si l'API de géolocalisation est supportée par le navigateur
   if (!navigator.geolocation)
   {
-    gGeoStatus = -1;
-    console.log("Erreur : Geolocalisation non supportée");
+    Log("Erreur : Geolocalisation non supportée");  // TODO
     return;
   }
 
-  // Surveillance de la position
+  //----- Surveillance de la position -----
   gGeoWatchId = navigator.geolocation.watchPosition
   (
-    //----- SUCCESS Fonction est appelée chaque fois que la position change -----
+    // SUCCESS Fonction est appelée chaque fois que la position change -----
     (position) =>
     {
       gGeoLatitude = position.coords.latitude;
@@ -558,22 +574,17 @@ function RunGeoSee()
       gGeoAccuracy = Math.round(position.coords.accuracy);
       gGeoAltitude = Math.round(position.coords.altitude);
       gGeoStatus++;
-      afficherPositionAvecCap(map, gGeoLatitude, gGeoLongitude,
-      {
-        heading: -1,
-        accuracy: gGeoAccuracy,
-        popupText: "Précision: " + gGeoAccuracy + "m"
-      });
+      gNewGeo = true;
+      Log("Pos : " + gGeoLatitude.toFixed(4) + " " + gGeoLongitude.toFixed(4) + " " + gGeoAccuracy + "m");
     },
 
-    //----- ERROR Fonction appelée en cas d'erreur -----
+    // ERROR Fonction appelée en cas d'erreur -----
     (error) =>
     {
       switch (error.code)
       {
         case error.PERMISSION_DENIED:
           gGeoStatus = -2; // L'utilisateur a refusé la demande de géolocalisation, on arrête
-          ArretGeolocalisation();
           break;
 
         case error.POSITION_UNAVAILABLE:
@@ -591,19 +602,118 @@ function RunGeoSee()
     },
     lGeoOptions
   );
+
+  //----- Partie Boussole --------------------------------------------------------------------------
+  // Vérifier si l'API est supportée
+  gBoussoleActive = true;
+  if (!window.DeviceOrientationEvent)
+  {
+    gBoussoleActive = false;
+    Log("Erreur : Boussole non supportée");
+  }
+
+  /*
+  // Cas spécifique iOS (13+) : demande de permission
+  if (typeof DeviceOrientationEvent.requestPermission === 'function')
+  {
+    try
+    {
+      const permissionState = await DeviceOrientationEvent.requestPermission();
+      if (permissionState !== 'granted')
+      {
+        Log("Erreur : permission refusée");
+        gBoussoleActive = false;
+      }
+    }
+    catch (error)
+    {
+      Log("Erreur lors de la demande de permission boussole:", error);
+      gBoussoleActive = false;
+    }
+  }
+  */
+
+  Log("Boussole : " + (gBoussoleActive ? "active" : "désactivée"));
+  Log("Géolocalisation : " + (navigator.geolocation ? "active" : "désactivée"));
+
+  //----- Surveillance de la Boussole  -----
+  if (gBoussoleActive)
+  {
+    gBoussoleId = (event) =>
+    {
+      let gBoussoleCap = -1;
+
+      // iOS : propriété propriétaire directe
+      if (event.webkitCompassHeading !== undefined)
+      {
+        gBoussoleCap = event.webkitCompassHeading;
+        gNewCap = true;
+        Log("Cap : ", gBoussoleCap);
+      }
+
+      // Android / Standard : nécessite l'orientation absolue
+      else if (event.absolute === true && event.alpha !== null)
+      {
+        // Sur Android, alpha est souvent le cap magnétique si absolute est vrai
+        // Attention: le calcul peut varier selon le navigateur
+        gBoussoleCap = 360 - event.alpha;
+        gNewCap = true;
+        Log("Cap : ", gBoussoleCap);
+      }
+    };
+    window.addEventListener('deviceorientationabsolute', gBoussoleId, true);    // Navigateurs récents
+    window.addEventListener('deviceorientation', gBoussoleId, true);            // Navigateurs anciens
+  }
+
+  //----- Puisque tout s'est bien passé, on démarre le timer pour la gestion complète --------------
+  gTimerId = setInterval(() =>
+  {
+    Log("Tick timer 1s");
+
+    // Mise à jour de la carte si de nouvelles données sont disponibles
+    if (gNewGeo || gNewCap)
+    {
+      afficherPositionAvecCap(map, gGeoLatitude, gGeoLongitude,
+      {
+        heading: -1,
+        accuracy: gGeoAccuracy,
+        popupText: "Précision: <b>" + gGeoAccuracy + "m</b>"
+      });
+
+      // Réinitialiser les drapeaux après traitement
+      gNewGeo = false;
+      gNewCap = false;
+    }
+  }, 1000);
 }
 
 //-------------------------------------------------------
 // Arrêt géolocalisation
 //-------------------------------------------------------
-function ArretGeoSee()
+function ArretGeoEtBoussole()
 {
+  // Arrêt Géolocalisation
   if (gGeoWatchId != 0)
   {
     navigator.geolocation.clearWatch(gGeoWatchId);
     gGeoWatchId = 0;
     memoriserPositionActuelle();
     lastCoord = null;
+  }
+
+  // Arrêt Boussole
+  if (gBoussoleId != null)
+  {
+    window.removeEventListener('deviceorientationabsolute', gBoussoleId, true);
+    window.removeEventListener('deviceorientation', gBoussoleId, true);
+    gBoussoleId = null;
+  }
+
+  // Arrêt timer
+  if (gTimerId != null)
+  {
+    clearInterval(gTimerId);
+    gTimerId = null;
   }
 }
 
@@ -625,24 +735,10 @@ document.addEventListener("visibilitychange", () =>
 //--------------------------------------------------------------------------------------------------
 // Affichage d'une position avec un cap
 //--------------------------------------------------------------------------------------------------
-/**
- * Affiche ou met à jour la position actuelle, son icône et son cap sur Leaflet.
- *
- * @param {L.Map} map - Carte Leaflet initialisée.
- * @param {number} lat - Latitude en degrés décimaux.
- * @param {number} lon - Longitude en degrés décimaux.
- * @param {Object} [options]
- * @param {number|null} [options.heading=null] - Cap en degrés (0-360). Si null et autoHeading=true, déduit du mouvement.
- * @param {boolean} [options.autoHeading=true] - Calcule le cap si la distance parcourue dépasse minMoveMeters.
- * @param {number} [options.minMoveMeters=2] - Seuil minimal de déplacement pour mettre à jour le cap auto.
- * @param {L.DivIcon|L.Icon|null} [options.icon=null] - Icône personnalisée (sinon flèche SVG par défaut).
- * @param {number|null} [options.accuracy=null] - Précision en mètres.
- * @param {number|null} [options.zoom=null] - Niveau de zoom optionnel.
- * @param {boolean} [options.panTo=true] - Centre la carte sur la position.
- * @param {string} [options.popupText="Position actuelle"] - Texte de la popup.
- */
-function afficherPositionAvecCap(map, lat, lon, options = {}) {
-  const {
+function afficherPositionAvecCap(map, lat, lon, options = {})
+{
+  const
+  {
     heading = null,
     autoHeading = false,
     minMoveMeters = 2,
@@ -873,8 +969,10 @@ function supprimerPositionActuelle(map, options = {})
 //--------------------------------------------------------------------------------------------------
 // Transforme le curseur actuel en croix rouge pour mémoriser la position
 //--------------------------------------------------------------------------------------------------
-function memoriserPositionActuelle() {
-  if (positionMarker) {
+function memoriserPositionActuelle()
+{
+  if (positionMarker)
+  {
     // 1. On change l'icône pour la croix
     positionMarker.setIcon(creerIconeCroix());
 
@@ -887,13 +985,41 @@ function memoriserPositionActuelle() {
 
     // 3. On met à jour le popup pour indiquer que c'est un point mémorisé
     positionMarker.setPopupContent("Position mémorisée");
-
-    // 4. On détache la référence pour que ArretGeoSee ne le supprime pas de la carte
-    // mais on garde le cercle de précision si vous le souhaitez (ou on le supprime)
-    const savedMarker = positionMarker;
-    positionMarker = null;
-
-    // Note: savedMarker reste sur la carte car positionMarker est maintenant null
-    return savedMarker;
   }
 }
+
+//--------------------------------------------------------------------------------------------------
+// Affiche le panneau de log
+//--------------------------------------------------------------------------------------------------
+function SeeLog()
+{
+  pid('PanLog').style.display = 'block';
+}
+function ButQuitLogClick()
+{
+  pid('PanLog').style.display = 'none';
+}
+function ButClearLogClick()
+{
+  pid('TxtLogText').innerHTML = "";
+}
+
+//--------------------------------------------------------------------------------------------------
+// Ajoute une ligne dans le log
+//--------------------------------------------------------------------------------------------------
+function Log(texte)
+{
+  let message = texte;
+  console.log(texte);
+
+  // Vérifie si le texte commence par "ERREUR" (insensible à la casse)
+  if (texte.toUpperCase().startsWith("ERREUR"))
+  {
+    // Applique un style rouge pour les erreurs
+    message = "<span style='color: red;'>" + texte + "</span>";
+  }
+
+  // Ajoute le message
+  pid('TxtLogText').innerHTML += message + "<br>";
+}
+

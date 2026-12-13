@@ -43,7 +43,7 @@
         <button class='ClassBut' id='ButMenuSeePartager' onclick='ButMenuSeePartagerClick()' title="Partager le lien"></button>
         &nbsp;
         <!----- PARTIE Prénom et % sur barre du haut ------>
-        <span id='txtPrenom'>&nbsp;</span>
+        <span id='txtPrenom' ondblclick='SeeLog();'>&nbsp;</span>
       </div>
 
       <!----- PARTIE SubButtons ------>
@@ -275,12 +275,18 @@
   </div>
 
   <!----- PAN STATUS ------------------------------------------------------------------------>
-  <div id='PanStatusSee'>
+  <div id='PanStatusSee' ondblclick='SeeLog();'>
     <div id='PanStatusSeeInternal'>
       <div id='PanStatusSeeText'></div>
     </div>
   </div>
 
+  <!----- PAN LOG --------------------------------------------------------------------------->
+  <div id='PanLog'>
+    <button onclick='ButQuitLogClick()' style='font-size: 11px;'>Fermer</button>
+    <button onclick='ButClearLogClick()' style='font-size: 11px;'>Effacer</button>
+    <div id='TxtLogText'></div>
+  </div>
 </body>
 </html>
 
