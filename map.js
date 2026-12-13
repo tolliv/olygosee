@@ -533,7 +533,8 @@ let gNewGeo = false;
 
 // Boussole
 let gBoussoleActive = false;
-let gBoussoleId = null;
+let gBoussoleIdAbsolute = null;
+let gBoussoleIdRelative = null;
 let gBoussoleCap = -1;
 let gNewCap = false;
 
@@ -607,37 +608,33 @@ async function RunGeoEtBoussole()
 
   //----- Partie BOUSSOLE --------------------------------------------------------------------------
   // Vérifier si l'API globale est supportée
-  gBoussoleActive = true;
+  gBoussoleActive = false;
   if (!window.DeviceOrientationEvent)
   {
-    gBoussoleActive = false;
     Log("Erreur : Boussole non supportée");
   }
+
+  // Cas iOS 13+
+  else if (typeof DeviceOrientationEvent.requestPermission === 'function')
+  {
+    try
+    {
+      const permissionState = await DeviceOrientationEvent.requestPermission();
+      if (permissionState === 'granted')
+        gBoussoleActive = true;
+      else
+        Log("Erreur : permission refusée");
+    }
+    catch (error)
+    {
+      Log("Erreur demande de permission boussole : " + error);
+    }
+  }
+
+  // Android / navigateurs sans requestPermission()
   else
   {
-    // Cas spécifique iOS (13+) : demande de permission
-    if (typeof DeviceOrientationEvent.requestPermission === 'function')
-    {
-      try
-      {
-        const permissionState = await DeviceOrientationEvent.requestPermission();
-        if (permissionState !== 'granted')
-        {
-          Log("Erreur : permission refusée");
-          gBoussoleActive = false;
-        }
-      }
-      catch (error)
-      {
-        Log("Erreur demande de permission boussole:" + error);
-        gBoussoleActive = false;
-      }
-    }
-    else
-    {
-      gBoussoleActive = false;
-      Log("Erreur : permission iOS non supportée");
-    }
+    gBoussoleActive = true;
   }
 
   Log("Boussole : " + (gBoussoleActive ? "ON" : "off"));
@@ -645,29 +642,38 @@ async function RunGeoEtBoussole()
   //----- Surveillance de la Boussole  -----
   if (gBoussoleActive)
   {
-    gBoussoleId = (event) =>
-    {
-      let gBoussoleCap = -1;
+    let hasAbsoluteEvent = false;
 
-      // iOS : propriété propriétaire directe
-      if (event.webkitCompassHeading !== undefined)
+    const handleOrientation = (event, isAbsoluteChannel) =>
+    {
+      if (event.webkitCompassHeading !== undefined && event.webkitCompassHeading !== null)
       {
         gBoussoleCap = event.webkitCompassHeading;
         gNewCap = true;
-        Log("Cap : ", gBoussoleCap);
+        return;
       }
 
-      // Android / Standard : nécessite l'orientation absolue
-      else if (event.absolute === true && event.alpha !== null)
+      if (event.alpha === null || event.alpha === undefined)
+        return;
+
+      if (isAbsoluteChannel || event.absolute === true)
       {
-        // Sur Android, alpha est souvent le cap magnétique si absolute est vrai
-        // Attention: le calcul peut varier selon le navigateur
-        gBoussoleCap = 360 - event.alpha;
+        hasAbsoluteEvent = true;
+        gBoussoleCap = (360 - event.alpha) % 360;
+        gNewCap = true;
+      }
+      else if (!hasAbsoluteEvent)
+      {
+        // Repli si aucun événement absolu n'est émis par l'appareil
+        gBoussoleCap = (360 - event.alpha) % 360;
         gNewCap = true;
       }
     };
-    window.addEventListener('deviceorientationabsolute', gBoussoleId, true);    // Navigateurs récents
-    window.addEventListener('deviceorientation', gBoussoleId, true);            // Navigateurs anciens
+
+    gBoussoleIdAbsolute = (e) => handleOrientation(e, true);
+    window.addEventListener('deviceorientationabsolute', gBoussoleIdAbsolute, true);
+    gBoussoleIdRelative = (e) => handleOrientation(e, false);
+    window.addEventListener('deviceorientation', gBoussoleIdRelative, true);
   }
 
   //----- Partie TIMER pour la gestion complète ----------------------------------------------------
@@ -726,11 +732,16 @@ function ArretGeoEtBoussole()
   }
 
   // Arrêt Boussole
-  if (gBoussoleId != null)
+  if (gBoussoleIdAbsolute)
   {
-    window.removeEventListener('deviceorientationabsolute', gBoussoleId, true);
-    window.removeEventListener('deviceorientation', gBoussoleId, true);
-    gBoussoleId = null;
+    window.removeEventListener('deviceorientationabsolute', gBoussoleIdAbsolute, true);
+    gBoussoleIdAbsolute = null;
+  }
+
+  if (gBoussoleIdRelative)
+  {
+    window.removeEventListener('deviceorientation', gBoussoleIdRelative, true);
+    gBoussoleIdRelative = null;
   }
 
   // Arrêt timer
