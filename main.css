@@ -115,36 +115,12 @@ HTML, body
   background-image: url('imgPartager.png');
 }
 
-/* Panel du Prénom et avancement */
-#panTitreSuivi
-{
-  padding: 0px;
-  justify-content: center;
-  font-size: 20px;
-}
-
 /* Prénom dans la barre du haut */
 #txtPrenom
 {
-  justify-content: center;
-}
-
-/* Pourcentage de l'avancement */
-#txtPourcentage
-{
-  color: #FFF;
-  background-color: #008;
-  padding-left: 5px;
-  padding-right: 5px;
-  padding-top: 2px;
-  padding-bottom: 2px;
-  border-radius: 10px;
-  opacity: 0;
-  font-size: 24px;
-  text-align: center;
-  justify-content: center;
-  user-select: none;
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  font-family: Verdana, sans-serif;
+  font-size: 20px;
+  font-weight: normal;
 }
 
 /* Boutons du menu */
@@ -203,10 +179,11 @@ HTML, body
   padding: 0px;
   background: #CCC;
   height: 36px;
-
-  -webkit-overflow-scrolling: touch; /* pour iOS */
+  user-select: none;
   overflow-x: auto;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; /* pour iOS */
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
 }
 
 /* Masque la barre de défilement pour Chrome, Safari et Edge */
@@ -233,6 +210,7 @@ HTML, body
   font-size: 1em;
   cursor: pointer;
   border-radius: 4px;
+  user-select: none;
 }
 
 /*----- Zoom  -------------------------------------------------------------------------------*/
@@ -514,21 +492,53 @@ HTML, body
 }
 
 /* Affichage de la date et de l'heure*/
-#txtHeurePosition
+#panDateHeure
 {
   position: absolute;
+  display: flex;
   top: 85px;
   left: 0px;
-  width: 90px;
+  width: auto;
+  height: 30px;
   border: 1px solid #444;
   border-radius: 8px;
   background-color: #FFC;
-  font-size: 12px;
   text-align: center;
-  padding: 3px 6px;
+  padding: 3px 3px;
   margin-top: 3px;
   z-index: 3; /* Lien Date Heure */
+  align-items: center;
   opacity: 0;
+}
+
+/* Texte pour l'heure et la date */
+#txtHeurePosition
+{
+  width: auto;
+  font-size: 12px;
+  text-align: center;
+  margin: 0px;
+  padding: 0px;
+}
+
+/* Affichage du pourcentage de progression */
+#txtPourcentage
+{
+  width: auto;
+  text-align: center;
+  margin: 0px;
+  margin-left: 5px;
+  padding: 4px 4px;
+
+  font-size: 14px;
+  color: #FFF;
+  background-color: #000;
+
+  border-radius: 5px;
+  text-align: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
 }
 
 /* Curseur progression */

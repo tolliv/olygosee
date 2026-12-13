@@ -95,7 +95,7 @@ async function verifierGlobalDateRef()
       }
 
       // Nouvelle référence détectée sur le serveur
-      const refLocale = "2612.13b";
+      const refLocale = "2612.13c";
       console.log("Version locale : " + refLocale + " / " + " Version serveur : " + texteServeur);
       if (refLocale !== texteServeur)
       {
@@ -126,7 +126,7 @@ async function Run()
 {
   // Affichage du panneau de démarrage
   pid('PanStatusSeeText').innerHTML = "";
-  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.13b</small>");
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.13c</small>");
   AjouteTexteChargement("<br><br>");
 
   // Lit les paramètres depuis le local storage
@@ -211,7 +211,7 @@ async function AfficheMain()
     AjouteTexteChargement(C_OR + " Chargement de l'itinéraire..");
     await LectureNomItinéraire();
     console.log("Nom itinéraire = " + gNomItineraire);
-    pid('txtNomItineraire').innerHTML = gNomItineraire;
+    pid('txtNomItineraire').innerHTML = "Itinéraire : " + gNomItineraire;
     pid('txtNomItineraire').style.display = 'block';
     const lRetChargement = await ChargementItineraire();
     RemplaceTexteChargement(C_OK + " Chargement de l'itinéraire" + C_DIV);
@@ -259,8 +259,7 @@ async function AfficheMain()
 //--------------------------------------------------------------------------------------------------
 function AffichePrenom()
 {
-  pid('txtPrenom').innerHTML = "<b>" + gPrenom + "</b>";
-//  pid('txtPrenom').innerHTML = "<b>Thierry</b>";
+  pid('txtPrenom').innerHTML = "<small>Suivi de </small><b>" + gPrenom + "</b>";
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -619,7 +618,7 @@ async function AfficheProgression()
 
   // Calcul général de la progression
   let p = Math.max(0, Math.min(100, lPourcentage));
-  //  p = 50;
+  // p = 52;
 
   // Calcul de la position graphique de l'avancement (en retranchant 13 pixels pour centrer le curseur)
   const largeurProgression = pid('progressionRestante').offsetWidth;
@@ -671,8 +670,19 @@ async function AfficheProgression()
       await sleep(100);
     }
 
+    //----- Remplissage du pourcentage d'avancement -----
+    // lPourcentage à 100% si on est à la fin
+    if (pos.poi == 4) // Fin
+      pid('txtPourcentage').innerHTML = "100<small>%</small>";
+
+    // Pas la fin, on affiche le % normal
+    else
+      pid('txtPourcentage').innerHTML = p.toFixed(0) + "<small>%</small>";
+
     //----- Affichage de la date de la dernière position -----
     pid('txtHeurePosition').innerHTML = "<b>" + lDateAffichee.j + "</b><br>" + lDateAffichee.h;
+    const largeurDate = pid('panDateHeure').offsetWidth;
+    console.log("Largeur date : " + largeurDate);
     let positionDateHeure, positionLientDateHeure;
     if (p < 50)
     {
@@ -682,10 +692,10 @@ async function AfficheProgression()
     else
     {
       positionLientDateHeure = positionPx - 20;
-      positionDateHeure = positionPx - 120;
+      positionDateHeure = positionPx - largeurDate - 10;
     }
-    pid('txtHeurePosition').style.left = positionDateHeure.toFixed(0) + 'px';
-    pid('txtHeurePosition').style.opacity = '1';
+    pid('panDateHeure').style.left = positionDateHeure.toFixed(0) + 'px';
+    pid('panDateHeure').style.opacity = '1';
     pid('spanLienDateHeure').style.left = positionLientDateHeure.toFixed(0) + 'px';
     pid('spanLienDateHeure').style.opacity = '1';
 
@@ -698,96 +708,18 @@ async function AfficheProgression()
     pid('txtDistanceRestante').innerHTML = "<b>" + lRestant + "</b><small>km</small>";
     pid('txtDistanceRestante').style.left = positionDistanceRestante + 'px';
     pid('txtDistanceRestante').style.opacity = '1';
-
-    //----- Affichage du pourcentage d'avancement dans la barre du haut -----
-    // lPourcentage à 100% si on est à la fin
-    if (pos.poi == 4) // Fin
-    {
-      pid('txtPourcentage').innerHTML = "100<small>%</small>";
-    }
-    // Pas la fin, on affiche le % normal
-    else
-    {
-      pid('txtPourcentage').innerHTML = p.toFixed(0) + "<small>%</small>";
-    }
-    pid('txtPourcentage').style.opacity = '1';
   }
 
   // Pas de position en mémoire
   else
   {
-    pid('txtPourcentage').style.opacity = '0';
     pid('imgCurseur').style.opacity = '0';
-    pid('txtHeurePosition').style.opacity = '0';
+    pid('panDateHeure').style.opacity = '0';
     pid('progressionParcourue').style.opacity = '0';
     pid('spanLienDateHeure').style.opacity = '0';
     pid('txtDistanceParcourue').style.opacity = '0';
     pid('txtDistanceRestante').style.opacity = '0';
   }
-
-
-
-/*
-  //----- Affichage des positions -----
-  if (gPositions.length > 0)
-  {
-    // On récupère la dernière position
-    const pos = gPositions[gPositions.length - 1];
-    const lDate = (pos.date).toString();
-
-    // Date et heure
-    const lDateAffichee = FormaterDateRelative(lDate);
-//¤    pid('txtHeurePosition').innerHTML = "<b>" + lDateAffichee.j + "</b><br>" + lDateAffichee.h;
-
-    // Image du curseur
-    if (pos.poi == 1) // Début
-      pid('imgCurseur').src = IconeDebut.options.iconUrl;
-    if (pos.poi == 2) // Position
-      pid('imgCurseur').src = IconePosition.options.iconUrl;
-    if (pos.poi == 3) // Bivouac
-      pid('imgCurseur').src = IconeBivouac.options.iconUrl;
-    if (pos.poi == 4) // Fin
-      pid('imgCurseur').src = IconeFin.options.iconUrl;
-
-//    const containerWidth = pid('progression-container').offsetWidth;
-//    const minPx = 42;
-//    const maxPx = containerWidth-42;
-
-    // Conversion du pourcentage p en pixels
-//    let targetPx = (p / 100) * containerWidth;
-
-    // On contraint la position (Clamp)
-//    if (targetPx < minPx) targetPx = minPx;
-//    if (targetPx > maxPx) targetPx = maxPx;
-
-    // On applique la position en pixels
-//¤    pid('txtHeurePosition').style.left = targetPx + 'px';
-    pid('txtHeurePosition').style.opacity = '1';
-
-    // lPourcentage à 100% si on est à la fin
-    if (pos.poi == 4) // Fin
-      pid('txtPourcentage').innerHTML = "100<small>%</small>";
-
-    // Pas la fin, on affiche le % normal
-    else
-      pid('txtPourcentage').innerHTML = p.toFixed(0) + "<small>%</small>";
-
-    pid('txtPourcentage').style.opacity = '1';
-
-    pid('txtDistanceParcourue').innerHTML = "Parcouru : <span class='classTexteLarge'><b>" + lParcourue.toFixed(1) + "</b></span> km";
-    pid('txtDistanceRestante').innerHTML = "Restant : <span class='classTexteLarge'><b>" + lRestant.toFixed(1) + "</b></span> km";
-  }
-
-  //----- S'il n'y a pas de position -----
-  else
-  {
-    pid('txtDistanceParcourue').innerHTML = "";
-    pid('txtDistanceRestante').innerHTML = "";
-    pid('txtPourcentage').style.opacity = '0';
-    pid('txtHeurePosition').style.opacity = '0';
-  }
-
-*/
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -936,9 +868,8 @@ async function ButMenuSeeRafraichirClick(pMode)
     pid('imgCurseur').style.left = '0%';
     pid('imgCurseur').style.opacity = '0';
 
-    pid('txtHeurePosition').style.opacity = '0';
+    pid('panDateHeure').style.opacity = '0';
     pid('progressionParcourue').style.width = '0%';
-    pid('txtPourcentage').style.opacity = 0;
     pid('txtDistanceParcourue').innerHTML = "";
     pid('txtDistanceRestante').innerHTML = "";
 

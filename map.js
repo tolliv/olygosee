@@ -408,7 +408,7 @@ function AffichePositions()
         let lTexteBulle = "";
         const lDate = FormaterDateRelative(pos.date.toString());
         lTexteBulle += "<span style='font-size: 1.1em; color: #008;'><b>" + lDate.j + " à " + lDate.h + "</b></span>";
-        lTexteBulle += "</span>&nbsp;<span style='color: #FFF; background: #008;'><b>&nbsp;" + lAvancement.toFixed(0) + "<small>%</small>&nbsp;</b></span><br>"
+        lTexteBulle += "</span>&nbsp;<span style='color: #FFF; background: #000;'><b>&nbsp;" + lAvancement.toFixed(0) + "<small>%</small>&nbsp;</b></span><br>"
         if (gItineraire.length > 0) lTexteBulle += "<b>Parcouru:</b> " + lParcourue.toFixed(1) + "km - <b>Restant:</b> " + lRestante.toFixed(1) + "km<br>";
         lTexteBulle += "<b>Position:</b> " + pos.lat + "," + pos.lon + "&nbsp;+/- " + pos.prec + "m<br>";
         lTexteBulle += "<b>Alt:</b> " + pos.alt + "m<br>";

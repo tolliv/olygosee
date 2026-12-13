@@ -43,10 +43,7 @@
         <button class='ClassBut' id='ButMenuSeePartager' onclick='ButMenuSeePartagerClick()' title="Partager le lien"></button>
         &nbsp;
         <!----- PARTIE Prénom et % sur barre du haut ------>
-        <div id='panTitreSuivi'>
-          <span  id='txtPrenom'>&nbsp;</span>
-          <span id='txtPourcentage'></span>
-        </div>
+        <span id='txtPrenom'>&nbsp;</span>
       </div>
 
       <!----- PARTIE SubButtons ------>
@@ -95,7 +92,10 @@
 
         <!----- PARTIE Progression ----->
         <div id='panProgression'>
-          <span id='txtHeurePosition'><b>Aujourd'hui</b><br>10h59</span><br>
+          <span id='panDateHeure'>
+            <span id='txtHeurePosition'></span>
+            <span id='txtPourcentage'></span>
+          </span>
           <img id='imgCurseur'>
           <div id='progressionRestante'></div>
           <div id='progressionParcourue'></div>
