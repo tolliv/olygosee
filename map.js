@@ -493,183 +493,13 @@ function SelectionnerFond(nomFond)
     // BoutonEtat('ButMenuSeeCartes', 'inactif');
 }
 
-//--------------------------------------------------------------------------------------------------
-// Gestion de l'affichage de la Géolocalisation
-//--------------------------------------------------------------------------------------------------
+
+//===== Gestion de l'affichage de la Géolocalisation ===============================================
+
+
 let positionMarker = null;
 let accuracyCircle = null;
 let lastCoord = null;
-
-/**
- * Calcule l'azimut (cap en degrés, 0..360) entre deux points [lat, lon].
- */
-function calculerCap(lat1, lon1, lat2, lon2) {
-  const toRad = (deg) => (deg * Math.PI) / 180;
-  const toDeg = (rad) => (rad * 180) / Math.PI;
-
-  const phi1 = toRad(lat1);
-  const phi2 = toRad(lat2);
-  const dLambda = toRad(lon2 - lon1);
-
-  const y = Math.sin(dLambda) * Math.cos(phi2);
-  const x =
-    Math.cos(phi1) * Math.sin(phi2) -
-    Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLambda);
-
-  return (toDeg(Math.atan2(y, x)) + 360) % 360;
-}
-
-/**
- * Crée une icône SVG directionnelle (pointe orientée vers le haut = 0° Nord).
- */
-function creerIconeDirectionnelle({
-  color = "#F00",
-  strokeColor = "#ffffff",
-  size = 36
-} = {}) {
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 36 36" class="gps-heading-svg">
-      <polygon
-        points="18,3 30,30 18,23 6,30"
-        fill="${color}"
-        stroke="${strokeColor}"
-        stroke-width="1"
-        stroke-linejoin="round"
-      />
-    </svg>
-  `.trim();
-
-  return L.divIcon({
-    html: svg,
-    className: "gps-heading-marker",
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-    popupAnchor: [0, -size / 2]
-  });
-}
-
-/**
- * Applique la rotation CSS sur l'élément SVG interne du marqueur.
- */
-function appliquerRotation(marker, heading) {
-  if (!marker || typeof heading !== "number" || Number.isNaN(heading)) {
-    return;
-  }
-  const el = marker.getElement();
-  if (!el) return;
-  const svg = el.querySelector(".gps-heading-svg");
-  if (svg) {
-    svg.style.transformOrigin = "center";
-    svg.style.transform = `rotate(${heading}deg)`;
-  }
-}
-
-/**
- * Affiche ou met à jour la position actuelle, son icône et son cap sur Leaflet.
- *
- * @param {L.Map} map - Carte Leaflet initialisée.
- * @param {number} lat - Latitude en degrés décimaux.
- * @param {number} lon - Longitude en degrés décimaux.
- * @param {Object} [options]
- * @param {number|null} [options.heading=null] - Cap en degrés (0-360). Si null et autoHeading=true, déduit du mouvement.
- * @param {boolean} [options.autoHeading=true] - Calcule le cap si la distance parcourue dépasse minMoveMeters.
- * @param {number} [options.minMoveMeters=2] - Seuil minimal de déplacement pour mettre à jour le cap auto.
- * @param {L.DivIcon|L.Icon|null} [options.icon=null] - Icône personnalisée (sinon flèche SVG par défaut).
- * @param {number|null} [options.accuracy=null] - Précision en mètres.
- * @param {number|null} [options.zoom=null] - Niveau de zoom optionnel.
- * @param {boolean} [options.panTo=true] - Centre la carte sur la position.
- * @param {string} [options.popupText="Position actuelle"] - Texte de la popup.
- */
-
-//--------------------------------------------------------------------------------------------------
-// Affichage d'une position avec un cap
-//--------------------------------------------------------------------------------------------------
-function afficherPositionAvecCap(map, lat, lon, options = {})
-{
-  const {
-    heading = null,
-    autoHeading = true,
-    minMoveMeters = 2,
-    icon = null,
-    accuracy = null,
-    zoom = null,
-    panTo = true,
-    popupText = "Position actuelle"
-  } = options;
-
-  const latLng = [lat, lon];
-  const activeIcon = icon || creerIconeDirectionnelle();
-
-  // Détermination du cap : valeur explicite ou calculée depuis la position précédente
-  let resolvedHeading =
-    typeof heading === "number" && !Number.isNaN(heading)
-      ? ((heading % 360) + 360) % 360
-      : null;
-
-  if (resolvedHeading === null && autoHeading && lastCoord) {
-    const distance = map.distance(lastCoord, latLng);
-    if (distance >= minMoveMeters) {
-      resolvedHeading = calculerCap(lastCoord[0], lastCoord[1], lat, lon);
-    }
-  }
-
-  if (!positionMarker)
-  {
-    positionMarker = L.marker(latLng, { icon: activeIcon }).addTo(map);
-    if (popupText) {
-      positionMarker.bindPopup(popupText);
-    }
-  }
-  else
-  {
-    positionMarker.setLatLng(latLng);
-    if (icon) {
-      positionMarker.setIcon(icon);
-    }
-    if (popupText) {
-      positionMarker.setPopupContent(popupText);
-    }
-  }
-
-  if (resolvedHeading !== null)
-  {
-    appliquerRotation(positionMarker, resolvedHeading);
-  }
-
-  lastCoord = latLng;
-
-  // Cercle de précision optionnel
-  if (typeof accuracy === "number" && accuracy > 0)
-  {
-    if (!accuracyCircle)
-    {
-      accuracyCircle = L.circle(latLng,
-      {
-        radius: accuracy,
-        color: "#F00",
-        fillColor: "#3b82f6",
-        fillOpacity: 0.15,
-        weight: 1
-      }).addTo(map);
-    }
-    else
-    {
-      accuracyCircle.setLatLng(latLng).setRadius(accuracy);
-    }
-  }
-  else if (accuracyCircle)
-  {
-    map.removeLayer(accuracyCircle);
-    accuracyCircle = null;
-  }
-
-  // Centrage / zoom
-  if (typeof zoom === "number") {
-    map.setView(latLng, zoom, { animate: true });
-  } else if (panTo) {
-    map.panTo(latLng, { animate: true });
-  }
-}
 
 //--------------------------------------------------------------------------------------------------
 // Activaiton de la géolocalisation
@@ -730,7 +560,7 @@ function RunGeoSee()
       gGeoStatus++;
       afficherPositionAvecCap(map, gGeoLatitude, gGeoLongitude,
       {
-        heading: 0,
+        heading: -1,
         accuracy: gGeoAccuracy,
         popupText: "Précision: " + gGeoAccuracy + "m"
       });
@@ -761,6 +591,251 @@ function RunGeoSee()
     },
     lGeoOptions
   );
+}
+
+//-------------------------------------------------------
+// Arrêt géolocalisation
+//-------------------------------------------------------
+function ArretGeoSee()
+{
+  if (gGeoWatchId != 0)
+  {
+    navigator.geolocation.clearWatch(gGeoWatchId);
+    gGeoWatchId = 0;
+    memoriserPositionActuelle();
+    lastCoord = null;
+  }
+}
+
+//--------------------------------------------------------------------------------------------------
+// Détection de la perte de focus / extinction de l'écran
+//--------------------------------------------------------------------------------------------------
+document.addEventListener("visibilitychange", () =>
+{
+  if (document.visibilityState === 'hidden')
+  {
+    // Si la géolocalisation est en cours, on mémorise l'emplacement
+    if (gGeoWatchId !== 0)
+    {
+      memoriserPositionActuelle();
+    }
+  }
+});
+
+//--------------------------------------------------------------------------------------------------
+// Affichage d'une position avec un cap
+//--------------------------------------------------------------------------------------------------
+/**
+ * Affiche ou met à jour la position actuelle, son icône et son cap sur Leaflet.
+ *
+ * @param {L.Map} map - Carte Leaflet initialisée.
+ * @param {number} lat - Latitude en degrés décimaux.
+ * @param {number} lon - Longitude en degrés décimaux.
+ * @param {Object} [options]
+ * @param {number|null} [options.heading=null] - Cap en degrés (0-360). Si null et autoHeading=true, déduit du mouvement.
+ * @param {boolean} [options.autoHeading=true] - Calcule le cap si la distance parcourue dépasse minMoveMeters.
+ * @param {number} [options.minMoveMeters=2] - Seuil minimal de déplacement pour mettre à jour le cap auto.
+ * @param {L.DivIcon|L.Icon|null} [options.icon=null] - Icône personnalisée (sinon flèche SVG par défaut).
+ * @param {number|null} [options.accuracy=null] - Précision en mètres.
+ * @param {number|null} [options.zoom=null] - Niveau de zoom optionnel.
+ * @param {boolean} [options.panTo=true] - Centre la carte sur la position.
+ * @param {string} [options.popupText="Position actuelle"] - Texte de la popup.
+ */
+function afficherPositionAvecCap(map, lat, lon, options = {}) {
+  const {
+    heading = null,
+    autoHeading = false,
+    minMoveMeters = 2,
+    icon = null,
+    accuracy = null,
+    zoom = null,
+    panTo = true,
+    popupText = "Position actuelle"
+  } = options;
+
+  const latLng = [lat, lon];
+
+  // 1. Détermination du cap
+  // On accepte -1 comme une valeur valide pour le traitement
+  let resolvedHeading =
+    typeof heading === "number" && !Number.isNaN(heading)
+      ? heading
+      : null;
+
+  // Calcul auto du cap seulement si on n'a pas forcé à -1 et que autoHeading est actif
+  if (resolvedHeading === null && autoHeading && lastCoord) {
+    const distance = map.distance(lastCoord, latLng);
+    if (distance >= minMoveMeters) {
+      resolvedHeading = calculerCap(lastCoord[0], lastCoord[1], lat, lon);
+    }
+  }
+
+  // 2. CHOIX DE L'ICÔNE : Si cap est null ou égal à -1 -> Rond, sinon -> Flèche
+  const activeIcon = (resolvedHeading === null || resolvedHeading === -1)
+    ? creerIconeStatique()
+    : (icon || creerIconeDirectionnelle());
+
+  // Mise à jour ou création du marqueur
+  if (!positionMarker) {
+    positionMarker = L.marker(latLng, { icon: activeIcon }).addTo(map);
+    if (popupText) positionMarker.bindPopup(popupText);
+  } else {
+    positionMarker.setLatLng(latLng);
+    positionMarker.setIcon(activeIcon); // Changement dynamique d'icône
+    if (popupText) positionMarker.setPopupContent(popupText);
+  }
+
+  // 3. Appliquer la rotation seulement si on a un cap réel (différent de -1 et null)
+  if (resolvedHeading !== null && resolvedHeading !== -1) {
+    // Normalisation pour l'affichage (0-360) si c'est un cap de mouvement
+    const displayHeading = ((resolvedHeading % 360) + 360) % 360;
+    appliquerRotation(positionMarker, displayHeading);
+  }
+
+  lastCoord = latLng;
+
+  // 4. Conservation du cercle de précision (inchangé)
+  if (typeof accuracy === "number" && accuracy > 0) {
+    if (!accuracyCircle) {
+      accuracyCircle = L.circle(latLng, {
+        radius: accuracy,
+        color: "#F00",
+        fillColor: "#3b82f6",
+        fillOpacity: 0.15,
+        weight: 1
+      }).addTo(map);
+    } else {
+      accuracyCircle.setLatLng(latLng).setRadius(accuracy);
+    }
+  } else if (accuracyCircle) {
+    map.removeLayer(accuracyCircle);
+    accuracyCircle = null;
+  }
+
+  if (typeof zoom === "number") {
+    map.setView(latLng, zoom, { animate: true });
+  } else if (panTo) {
+    map.panTo(latLng, { animate: true });
+  }
+}
+
+//--------------------------------------------------------------------------------------------------
+// Calcule l'azimut (cap en degrés, 0..360) entre deux points [lat, lon].
+//--------------------------------------------------------------------------------------------------
+function calculerCap(lat1, lon1, lat2, lon2)
+{
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const toDeg = (rad) => (rad * 180) / Math.PI;
+
+  const phi1 = toRad(lat1);
+  const phi2 = toRad(lat2);
+  const dLambda = toRad(lon2 - lon1);
+
+  const y = Math.sin(dLambda) * Math.cos(phi2);
+  const x =
+    Math.cos(phi1) * Math.sin(phi2) -
+    Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLambda);
+
+  return (toDeg(Math.atan2(y, x)) + 360) % 360;
+}
+
+//--------------------------------------------------------------------------------------------------
+// Crée une icône SVG directionnelle (pointe orientée vers le haut).
+//--------------------------------------------------------------------------------------------------
+function creerIconeDirectionnelle({
+  color = "#F00",
+  strokeColor = "#ffffff",
+  size = 36
+  } = {})
+{
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 36 36" class="gps-heading-svg">
+      <polygon
+        points="18,3 30,30 18,23 6,30"
+        fill="${color}"
+        stroke="${strokeColor}"
+        stroke-width="1"
+        stroke-linejoin="round"
+      />
+    </svg>
+  `.trim();
+
+  return L.divIcon({
+    html: svg,
+    className: "gps-heading-marker",
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -size / 2]
+  });
+}
+
+//--------------------------------------------------------------------------------------------------
+// Crée une icône SVG statique (rond rouge) quand le cap est nul ou inconnu.
+//--------------------------------------------------------------------------------------------------
+function creerIconeStatique({
+  color = "#F00",
+  strokeColor = "#ffffff",
+  size = 24
+} = {}) {
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="${color}" stroke="${strokeColor}" stroke-width="2" />
+    </svg>
+  `.trim();
+
+  return L.divIcon({
+    html: svg,
+    className: "gps-static-marker",
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -size / 2]
+  });
+}
+
+//--------------------------------------------------------------------------------------------------
+// Crée une icône SVG en forme de croix rouge (+) pour mémoriser un point fixe.
+//--------------------------------------------------------------------------------------------------
+function creerIconeCroix({
+  color = "#F00",
+  strokeColor = "#ffffff",
+  size = 30
+} = {}) {
+  // Dessin d'une croix "+" (M=Move, L=Line, Z=Close)
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24">
+      <path
+        d="M11,4 L13,4 L13,11 L20,11 L20,13 L13,13 L13,20 L11,20 L11,13 L4,13 L4,11 L11,11 Z"
+        fill="${color}"
+        stroke="${strokeColor}"
+        stroke-width="1"
+      />
+    </svg>
+  `.trim();
+
+  return L.divIcon({
+    html: svg,
+    className: "gps-fixed-marker",
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -size / 2]
+  });
+}
+
+//--------------------------------------------------------------------------------------------------
+// Applique la rotation CSS sur l'élément SVG interne du marqueur.
+//--------------------------------------------------------------------------------------------------
+function appliquerRotation(marker, heading)
+{
+  if (!marker || typeof heading !== "number" || Number.isNaN(heading)) {
+    return;
+  }
+  const el = marker.getElement();
+  if (!el) return;
+  const svg = el.querySelector(".gps-heading-svg");
+  if (svg) {
+    svg.style.transformOrigin = "center";
+    svg.style.transform = `rotate(${heading}deg)`;
+  }
 }
 
 //-------------------------------------------------------
@@ -795,15 +870,30 @@ function supprimerPositionActuelle(map, options = {})
   }
 }
 
-//-------------------------------------------------------
-// Arrêt géolocalisation
-//-------------------------------------------------------
-function ArretGeoSee()
-{
-  if (gGeoWatchId != 0)
-  {
-    navigator.geolocation.clearWatch(gGeoWatchId);
-    gGeoWatchId = 0;
-    supprimerPositionActuelle();
+//--------------------------------------------------------------------------------------------------
+// Transforme le curseur actuel en croix rouge pour mémoriser la position
+//--------------------------------------------------------------------------------------------------
+function memoriserPositionActuelle() {
+  if (positionMarker) {
+    // 1. On change l'icône pour la croix
+    positionMarker.setIcon(creerIconeCroix());
+
+    // 2. On supprime la rotation au cas où c'était une flèche
+    const el = positionMarker.getElement();
+    if (el) {
+      const svg = el.querySelector(".gps-heading-svg");
+      if (svg) svg.style.transform = "none";
+    }
+
+    // 3. On met à jour le popup pour indiquer que c'est un point mémorisé
+    positionMarker.setPopupContent("Position mémorisée");
+
+    // 4. On détache la référence pour que ArretGeoSee ne le supprime pas de la carte
+    // mais on garde le cercle de précision si vous le souhaitez (ou on le supprime)
+    const savedMarker = positionMarker;
+    positionMarker = null;
+
+    // Note: savedMarker reste sur la carte car positionMarker est maintenant null
+    return savedMarker;
   }
 }
