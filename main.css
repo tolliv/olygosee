@@ -563,7 +563,7 @@ HTML, body
 #spanLienDateHeure
 {
   position: absolute;
-  top: 105px;
+  top: 107px;
   width: 20px;
   border-bottom: 1px dotted #888;
   z-index: 0; /* Lien Date Heure */
@@ -660,9 +660,25 @@ HTML, body
   font-weight: bold;
 }
 
+/*----- Altigraphe -------------------------------------------------------------------------------*/
 
+#panAltigraphe
+{
+  position: relative;
+  display: block;
+  left: var(--LEFT);
+  width: 100%;
+  border: 0px solid #F00;
+  height: 100px;
+  border-radius: 2px;
+  background-color: #FFF;
+  box-sizing: border-box;
+  margin: 0px;
+  margin-bottom: 5px;
+  overflow: hidden;
+}
 
-/*----- Partager ------------------------------------------------------------------------------------*/
+/*----- Partager ---------------------------------------------------------------------------------*/
 
 
 /*================================================================================================*/

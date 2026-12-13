@@ -281,6 +281,72 @@ function AfficheItineraire()
     const bounds = L.polyline(latLngs).getBounds();
     map.fitBounds(bounds);
   }
+
+  AfficheAltigraphe(gItineraire);
+}
+
+//--------------------------------------------------------------------------------------------------
+// Affiche le profil altimétrique dans le conteneur panAltigraphe
+//--------------------------------------------------------------------------------------------------
+function AfficheAltigraphe(pointsItineraire)
+{
+  const container = pid('panAltigraphe');
+  const refElement = pid('progressionRestante');
+
+  if (!container || !refElement || !pointsItineraire || pointsItineraire.length === 0) return;
+
+  // Extraction des altitudes numériques
+  const altitudes = pointsItineraire.map(p => p.alt);
+
+  // Récupérer la largeur de l'élément de référence pour l'alignement
+  const width = refElement.offsetWidth;
+  const height = container.offsetHeight || 60;
+
+  // Nettoyage et création du canvas
+  container.innerHTML = '';
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  container.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+
+  // Calcul des min/max pour la mise à l'échelle
+  const minAlt = Math.min(...altitudes);
+  const maxAlt = Math.max(...altitudes);
+  const range = maxAlt - minAlt;
+  const paddingY = 5; // Marge pour ne pas coller aux bords haut/bas
+
+  // Configuration du style
+  ctx.beginPath();
+  ctx.strokeStyle = '#007AFF'; // Bleu
+  ctx.fillStyle = 'rgba(0, 122, 255, 0.2)'; // Bleu transparent pour le remplissage
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+
+  const stepX = width / (altitudes.length - 1);
+
+  // Tracé de la ligne
+  altitudes.forEach((alt, index) => {
+    const x = index * stepX;
+    // Normalisation de Y : (valeur - min) / range, inversé pour le canvas (0 en haut)
+    const y = height - paddingY - ((alt - minAlt) / (range || 1)) * (height - 2 * paddingY);
+
+    if (index === 0) {
+      ctx.moveTo(x, y);
+    } else {
+      ctx.lineTo(x, y);
+    }
+  });
+
+  // Dessin de la ligne de contour
+  ctx.stroke();
+
+  // Fermeture de la forme pour le remplissage (bas droite -> bas gauche)
+  ctx.lineTo(width, height);
+  ctx.lineTo(0, height);
+  ctx.closePath();
+  ctx.fill();
 }
 
 //--------------------------------------------------------------------------------------------------

@@ -95,7 +95,7 @@ async function verifierGlobalDateRef()
       }
 
       // Nouvelle référence détectée sur le serveur
-      const refLocale = "2612.13k";
+      const refLocale = "2612.13l";
       Log("Version locale : " + refLocale + " / " + " Version serveur : " + texteServeur);
       if (refLocale !== texteServeur)
       {
@@ -126,7 +126,7 @@ async function Run()
 {
   // Affichage du panneau de démarrage
   pid('PanStatusSeeText').innerHTML = "";
-  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.13k</small>");
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.13l</small>");
   AjouteTexteChargement("<br><br>");
 
   // Lit les paramètres depuis le local storage
@@ -562,9 +562,8 @@ async function VerifieMAJitineraire()
        + "&limit=1";
   lRet = await SupabaseRead(lCmd);
 
-
   // Si au moins un point, on compare la date avec cette du local storage
-  if (lRet.data.length > 0)
+  if (lRet.status == 'OK' && lRet.data && lRet.data.length > 0)
   {
     const lDate = lRet.data[0].date;
     const lDateMemorisee = localStorage.getItem('OlySee_date_itineraire') ?? "0";
@@ -1494,6 +1493,7 @@ async function LoadGPXSuite(pFileName, gpxContent)
 
 //--------------------------------------------------------------------------------------------------
 // Analyse le contenu XML d'un fichier GPX pour en extraire les points
+
 //--------------------------------------------------------------------------------------------------
 function parseGpxToCoords(xmlContent)
 {
@@ -1508,11 +1508,15 @@ function parseGpxToCoords(xmlContent)
   {
     const lat = parseFloat(pt.getAttribute("lat"));
     const lon = parseFloat(pt.getAttribute("lon"));
-    let alt = parseFloat(pt.getAttribute("alt"));
 
-    // Remaplacement si altitude inexistante
-    if (isNaN(alt))
-      alt = 0;
+    // Balise <ele>158.2</ele> pour l'altitude
+    const eleTag = pt.querySelector("ele");
+    let alt = 0;
+    if (eleTag && eleTag.textContent)
+      alt = parseFloat(eleTag.textContent);
+
+    // Arrondi
+    alt = Math.round(alt);
 
     // Si les coordonnées existent
     if (!isNaN(lat) && !isNaN(lon))

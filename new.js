@@ -1,53 +1,32 @@
-// En variables globales (ou dans ton objet d'état)
-let gBoussoleIdAbsolute = null;
-let gBoussoleIdRelative = null;
-
-function StartBoussole() {
-  if (gBoussoleActive) return; // Évite de doubler les écouteurs
-
-  let hasAbsoluteEvent = false;
-
-  const handleOrientation = (event, isAbsoluteChannel) => {
-    if (event.webkitCompassHeading !== undefined && event.webkitCompassHeading !== null) {
-      gBoussoleCap = event.webkitCompassHeading;
-      gNewCap = true;
-      return;
+trackPoints.forEach(pt => {
+    const lat = parseFloat(pt.getAttribute("lat"));
+    const lon = parseFloat(pt.getAttribute("lon"));
+    
+    // 1. Chercher la balise enfant <ele>
+    const eleTag = pt.querySelector("ele");
+    
+    // 2. Extraire la valeur seulement si la balise existe
+    // Sinon, on met 0 par défaut
+    let alt = 0;
+    if (eleTag && eleTag.textContent) {
+        alt = parseFloat(eleTag.textContent);
     }
 
-    if (event.alpha === null || event.alpha === undefined) {
-      return;
+    // Sécurité supplémentaire si la valeur dans <ele> n'est pas un nombre
+    if (isNaN(alt)) alt = 0;
+
+    if (!isNaN(lat) && !isNaN(lon)) {
+        coords.push({ 
+            user: USER,
+            date: lDate,
+            type: 0,
+            lat: lat,
+            lon: lon,
+            alt: alt, // Sera 0 si <ele> est absent
+            prec: 0,
+            poi: 0,
+            msg: ""
+        });
+        lNb++;
     }
-
-    if (isAbsoluteChannel || event.absolute === true) {
-      hasAbsoluteEvent = true;
-      gBoussoleCap = (360 - event.alpha) % 360;
-      gNewCap = true;
-    } else if (!hasAbsoluteEvent) {
-      gBoussoleCap = (360 - event.alpha) % 360;
-      gNewCap = true;
-    }
-  };
-
-  gBoussoleIdAbsolute = (e) => handleOrientation(e, true);
-  gBoussoleIdRelative = (e) => handleOrientation(e, false);
-
-  window.addEventListener('deviceorientationabsolute', gBoussoleIdAbsolute, true);
-  window.addEventListener('deviceorientation', gBoussoleIdRelative, true);
-
-  gBoussoleActive = true;
-}
-
-function StopBoussole() {
-  if (gBoussoleIdAbsolute) {
-    window.removeEventListener('deviceorientationabsolute', gBoussoleIdAbsolute, true);
-    gBoussoleIdAbsolute = null;
-  }
-
-  if (gBoussoleIdRelative) {
-    window.removeEventListener('deviceorientation', gBoussoleIdRelative, true);
-    gBoussoleIdRelative = null;
-  }
-
-  gBoussoleActive = false;
-  gNewCap = false;
-}
+});
