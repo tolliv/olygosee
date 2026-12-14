@@ -95,7 +95,7 @@ async function verifierGlobalDateRef()
       }
 
       // Nouvelle référence détectée sur le serveur
-      const refLocale = "2612.14a";
+      const refLocale = "2612.14b";
       Log("Version locale : " + refLocale + " / " + " Version serveur : " + texteServeur);
       if (refLocale !== texteServeur)
       {
@@ -126,7 +126,7 @@ async function Run()
 {
   // Affichage du panneau de démarrage
   pid('PanStatusSeeText').innerHTML = "";
-  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.14a</small>");
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.14b</small>");
   AjouteTexteChargement("<br><br>");
 
   // Lit les paramètres depuis le local storage
@@ -191,8 +191,10 @@ function RemplaceTexteChargement(texte)
 //--------------------------------------------------------------------------------------------------
 async function AfficheMain()
 {
-  // Par défaut
-  pid('spanLegendes').style.opacity = '0';
+  // Affichage des légendes suivant la mémorisation
+  const lAffichageLegendes = localStorage.getItem('OlySee_affichageLegendes') ?? '1';
+  if (lAffichageLegendes == '1')
+    ButMenuSeeLegendesClick();
 
   // Si on a un ID valide
   if (API_URL !="")
@@ -228,7 +230,6 @@ async function AfficheMain()
 
   AjouteTexteChargement(C_OR + " Affichage de la carte ..");
   AfficheCarte();
-  pid('spanLegendes').style.opacity = '1';
 
   if (gItineraire.length > 0)
   {
@@ -243,11 +244,6 @@ async function AfficheMain()
     CalculeDistanceTotaleEtParcourue();
     AfficheProgression();
   }
-
-  // Affichage des légendes suivant la mémorisation
-  const lAffichageLegendes = localStorage.getItem('OlySee_affichageLegendes') ?? '1';
-  if (lAffichageLegendes == '1')
-    ButMenuSeeLegendesClick();
 
   RemplaceTexteChargement(C_OK + " Affichage de la carte" + C_DIV);
   await sleep(500);
@@ -708,7 +704,7 @@ async function AfficheProgression()
     pid('txtDistanceRestante').style.opacity = '1';
 
     //----- Dessin sur l'Altigraphe ------
-    const positionAltigraphe = positionPx - 22;
+    const positionAltigraphe = positionPx - 23;
     DessinePositionAltigraphe(positionAltigraphe);
   }
 
@@ -854,9 +850,6 @@ async function ButMenuSeeRafraichirClick(pMode)
   {
     gRafraichirEnCours = true;
 
-    // Par défaut
-    pid('spanLegendes').style.opacity = '0';
-
     // Mémorise vue actuelle avant de rafraichir
     gCurrentZoom = map.getZoom();
     gCurrentCenter = map.getCenter();
@@ -910,7 +903,6 @@ async function ButMenuSeeRafraichirClick(pMode)
     if (API_URL != "")
     {
       await LecturePrenom();
-      pid('spanLegendes').style.opacity = '1';
       CreationMarqueurs();
     }
     AffichePrenom();

@@ -1,32 +1,17 @@
-trackPoints.forEach(pt => {
-    const lat = parseFloat(pt.getAttribute("lat"));
-    const lon = parseFloat(pt.getAttribute("lon"));
-    
-    // 1. Chercher la balise enfant <ele>
-    const eleTag = pt.querySelector("ele");
-    
-    // 2. Extraire la valeur seulement si la balise existe
-    // Sinon, on met 0 par défaut
-    let alt = 0;
-    if (eleTag && eleTag.textContent) {
-        alt = parseFloat(eleTag.textContent);
-    }
+  // 1. Création du dégradé vertical
+  const gradient = ctx.createLinearGradient(0, height, 0, 0);
+  
+  // On définit des paliers pour favoriser le marron
+  gradient.addColorStop(0, '#3A3');   // Vert en bas (0%)
+  gradient.addColorStop(0.4, '#5A3'); // Encore vert/jaune à 40% de la hauteur
+  gradient.addColorStop(0.7, '#620'); // Le marron commence déjà à 70% de la hauteur
+  gradient.addColorStop(1, '#410');   // Marron plus foncé au sommet (100%)
 
-    // Sécurité supplémentaire si la valeur dans <ele> n'est pas un nombre
-    if (isNaN(alt)) alt = 0;
+  // ... 
 
-    if (!isNaN(lat) && !isNaN(lon)) {
-        coords.push({ 
-            user: USER,
-            date: lDate,
-            type: 0,
-            lat: lat,
-            lon: lon,
-            alt: alt, // Sera 0 si <ele> est absent
-            prec: 0,
-            poi: 0,
-            msg: ""
-        });
-        lNb++;
-    }
-});
+  // Configuration du style
+  ctx.beginPath();
+  ctx.strokeStyle = '#320'; // Ligne de crête marron foncé
+  ctx.fillStyle = gradient; // Application du nouveau dégradé
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';

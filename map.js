@@ -243,7 +243,6 @@ function ButMenuSeeLegendesClick()
   if (pid('ButMenuSeeLegendes').state != 'actif')
   {
     BoutonEtat('ButMenuSeeLegendes', 'actif');
-    pid('spanLegendes').style.opacity = '1';
     pid('panBottomContainer').style.display = 'block';
     const lAffichageLegendes = '1';
     localStorage.setItem('OlySee_affichageLegendes', lAffichageLegendes);
@@ -251,7 +250,6 @@ function ButMenuSeeLegendesClick()
   else
   {
     BoutonEtat('ButMenuSeeLegendes', 'inactif');
-    pid('spanLegendes').style.opacity = '0';
     pid('panBottomContainer').style.display = 'none';
     const lAffichageLegendes = '0';
     localStorage.setItem('OlySee_affichageLegendes', lAffichageLegendes);
@@ -316,15 +314,15 @@ function AfficheItineraire()
   pid('PanStatusSee').style.display = 'none'; // Masque le panneau du status avant l'affichage
 
   // Gestion de l'affichage des altitudes
-  const lAffichageAltitudes = localStorage.getItem('OlySee_affichageAltitudes') ?? '1';
-  pid('panAltigraphe').style.display = 'block'; // Affichage pour son calcul
   AfficheAltigraphe(gItineraire);
+  const lAffichageAltitudes = localStorage.getItem('OlySee_affichageAltitudes') ?? '1';
   if (lAffichageAltitudes == '0')
   {
     pid('panAltigraphe').style.display = 'none';
   }
   else
   {
+    pid('panAltigraphe').style.display = 'block';
     BoutonEtat('ButMenuSeeAltitudes', 'actif');
   }
 }
@@ -343,8 +341,8 @@ function AfficheAltigraphe(pointsItineraire)
   const altitudes = pointsItineraire.map(p => p.alt);
 
   // Récupérer la largeur de l'élément de référence pour l'alignement
-  const width = refElement.offsetWidth;
-  const height = container.offsetHeight || 60;
+  const width = refElement.offsetWidth + 1;
+  const height = 100;
 
   // Nettoyage et création du canvas
   container.innerHTML = '';
@@ -355,23 +353,30 @@ function AfficheAltigraphe(pointsItineraire)
 
   const ctx = canvas.getContext('2d');
 
+  // Création du dégradé vertical
+  const gradient = ctx.createLinearGradient(0, height, 0, 0);
+  gradient.addColorStop(1.0, '#410');   // Haut
+  gradient.addColorStop(0.3, '#583');
+  gradient.addColorStop(0.0, '#3A3');   // Bas
+
   // Calcul des min/max pour la mise à l'échelle
   const minAlt = Math.min(...altitudes);
   const maxAlt = Math.max(...altitudes);
   const range = maxAlt - minAlt;
-  const paddingY = 5; // Marge pour ne pas coller aux bords haut/bas
+  const paddingY = 5;
 
   // Configuration du style
   ctx.beginPath();
-  ctx.strokeStyle = '#007AFF'; // Bleu
-  ctx.fillStyle = '#D2E6FF';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#320'; // Ligne de crête
+  ctx.fillStyle = gradient;
+  ctx.lineWidth = 2;
   ctx.lineJoin = 'round';
 
   const stepX = width / (altitudes.length - 1);
 
   // Tracé de la ligne
-  altitudes.forEach((alt, index) => {
+  altitudes.forEach((alt, index) =>
+  {
     const x = index * stepX;
     // Normalisation de Y : (valeur - min) / range, inversé pour le canvas (0 en haut)
     const y = height - paddingY - ((alt - minAlt) / (range || 1)) * (height - 2 * paddingY);
@@ -409,13 +414,14 @@ function DessinePositionAltigraphe(xPosition)
 
   const ctx = canvas.getContext('2d');
   const height = canvas.height;
+  const xCorrected = Math.floor(xPosition) + 0.5;
   ctx.save();
   ctx.globalCompositeOperation = 'destination-over';
   ctx.beginPath();
   ctx.strokeStyle = '#888';
   ctx.lineWidth = 1;
-  ctx.moveTo(xPosition, 0);
-  ctx.lineTo(xPosition, height);
+  ctx.moveTo(xCorrected, 0);
+  ctx.lineTo(xCorrected, height);
   ctx.stroke();
   ctx.restore();
 }
@@ -885,10 +891,9 @@ function ButDebugClick() // TODO Debug, à supprimer
   gNewGeo = true;
 */
 
-  if (pid('panAltigraphe').style.display != 'block')
-    pid('panAltigraphe').style.display = 'block';
-  else
-    pid('panAltigraphe').style.display = 'none';
+  const element = pid('spanLegendes');
+  const displayValue = window.getComputedStyle(element).display;
+  Log("pan " + displayValue);
 }
 
 //-------------------------------------------------------
