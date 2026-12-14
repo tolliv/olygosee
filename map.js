@@ -215,44 +215,45 @@ function ButMenuSeePositionsClick()
 }
 
 //--------------------------------------------------------------------------------------------------
-// Affichage du panneau du profil des altitudes
+// Affichage du panneau du Résumé et des Légendes
 //--------------------------------------------------------------------------------------------------
-function ButMenuSeeAltitudesClick()
+function ButMenuSeeResumeClick()
 {
-  if (pid('ButMenuSeeAltitudes').state != 'actif')
+  if (pid('ButMenuSeeResume').state != 'actif')
   {
-    BoutonEtat('ButMenuSeeAltitudes', 'actif');
+    BoutonEtat('ButMenuSeeResume', 'actif');
+    pid('panAllProgression').style.display = 'block';
     pid('panAltigraphe').style.display = 'block';
-    const lAffichageAltitudes = '1';
-    localStorage.setItem('OlySee_affichageAltitudes', lAffichageAltitudes);
+    pid('panBottomContainer').style.height = '28px';
+    const lAffichageResume = '1';
+    localStorage.setItem('OlySee_affichageResume', lAffichageResume);
+    // Repositionne la map (cas où viewport a changé)
+    window.scrollTo(0, 0); // Revient en haut de l'écran
+    setTimeout(() =>
+    {
+      if (map)
+      {
+        map.invalidateSize({ animate: true });
+      }
+    }, 200);
   }
   else
   {
-    BoutonEtat('ButMenuSeeAltitudes', 'inactif');
+    BoutonEtat('ButMenuSeeResume', 'inactif');
+    pid('panAllProgression').style.display = 'none';
     pid('panAltigraphe').style.display = 'none';
-    const lAffichageAltitudes = '0';
-    localStorage.setItem('OlySee_affichageAltitudes', lAffichageAltitudes);
-  }
-}
-
-//--------------------------------------------------------------------------------------------------
-// Affichage du panneau des légendes
-//--------------------------------------------------------------------------------------------------
-function ButMenuSeeLegendesClick()
-{
-  if (pid('ButMenuSeeLegendes').state != 'actif')
-  {
-    BoutonEtat('ButMenuSeeLegendes', 'actif');
-    pid('panBottomContainer').style.display = 'block';
-    const lAffichageLegendes = '1';
-    localStorage.setItem('OlySee_affichageLegendes', lAffichageLegendes);
-  }
-  else
-  {
-    BoutonEtat('ButMenuSeeLegendes', 'inactif');
-    pid('panBottomContainer').style.display = 'none';
-    const lAffichageLegendes = '0';
-    localStorage.setItem('OlySee_affichageLegendes', lAffichageLegendes);
+    pid('panBottomContainer').style.height = '1px';
+    const lAffichageResume = '0';
+    localStorage.setItem('OlySee_affichageResume', lAffichageResume);
+    // Repositionne la map (cas où viewport a changé)
+    window.scrollTo(0, 0); // Revient en haut de l'écran
+    setTimeout(() =>
+    {
+      if (map)
+      {
+        map.invalidateSize({ animate: true });
+      }
+    }, 200);
   }
 }
 
@@ -313,17 +314,18 @@ function AfficheItineraire()
 
   pid('PanStatusSee').style.display = 'none'; // Masque le panneau du status avant l'affichage
 
-  // Gestion de l'affichage des altitudes
+  // Gestion de l'affichage du résumé : toujours affiché
+  pid('panAllProgression').style.display = 'block';
+  pid('panAltigraphe').style.display = 'block';
   AfficheAltigraphe(gItineraire);
-  const lAffichageAltitudes = localStorage.getItem('OlySee_affichageAltitudes') ?? '1';
-  if (lAffichageAltitudes == '0')
+  BoutonEtat('ButMenuSeeResume', 'actif');
+
+  const lAffichageResume= localStorage.getItem('OlySee_affichageResume') ?? '1'; // TODO
+  if (lAffichageResume == '0')
   {
-    pid('panAltigraphe').style.display = 'none';
   }
   else
   {
-    pid('panAltigraphe').style.display = 'block';
-    BoutonEtat('ButMenuSeeAltitudes', 'actif');
   }
 }
 
@@ -356,8 +358,8 @@ function AfficheAltigraphe(pointsItineraire)
   // Création du dégradé vertical
   const gradient = ctx.createLinearGradient(0, height, 0, 0);
   gradient.addColorStop(1.0, '#410');   // Haut
-  gradient.addColorStop(0.3, '#583');
-  gradient.addColorStop(0.0, '#3A3');   // Bas
+  gradient.addColorStop(0.3, '#480'); // 5A3
+  gradient.addColorStop(0.0, '#3C3');   // Bas
 
   // Calcul des min/max pour la mise à l'échelle
   const minAlt = Math.min(...altitudes);
@@ -399,31 +401,6 @@ function AfficheAltigraphe(pointsItineraire)
   ctx.lineTo(0, height);
   ctx.closePath();
   ctx.fill();
-}
-
-//--------------------------------------------------------------------------------------------------
-// Dessine un trait vertical de position sur le profil altimétrique
-//--------------------------------------------------------------------------------------------------
-function DessinePositionAltigraphe(xPosition)
-{
-  const container = pid('panAltigraphe');
-  const canvas = container.querySelector('canvas');
-
-  if (!canvas)
-    return;
-
-  const ctx = canvas.getContext('2d');
-  const height = canvas.height;
-  const xCorrected = Math.floor(xPosition) + 0.5;
-  ctx.save();
-  ctx.globalCompositeOperation = 'destination-over';
-  ctx.beginPath();
-  ctx.strokeStyle = '#888';
-  ctx.lineWidth = 1;
-  ctx.moveTo(xCorrected, 0);
-  ctx.lineTo(xCorrected, height);
-  ctx.stroke();
-  ctx.restore();
 }
 
 //--------------------------------------------------------------------------------------------------

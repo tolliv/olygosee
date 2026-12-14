@@ -95,7 +95,7 @@ async function verifierGlobalDateRef()
       }
 
       // Nouvelle référence détectée sur le serveur
-      const refLocale = "2612.14b";
+      const refLocale = "2612.15a";
       Log("Version locale : " + refLocale + " / " + " Version serveur : " + texteServeur);
       if (refLocale !== texteServeur)
       {
@@ -126,7 +126,7 @@ async function Run()
 {
   // Affichage du panneau de démarrage
   pid('PanStatusSeeText').innerHTML = "";
-  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.14b</small>");
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.15a</small>");
   AjouteTexteChargement("<br><br>");
 
   // Lit les paramètres depuis le local storage
@@ -191,11 +191,6 @@ function RemplaceTexteChargement(texte)
 //--------------------------------------------------------------------------------------------------
 async function AfficheMain()
 {
-  // Affichage des légendes suivant la mémorisation
-  const lAffichageLegendes = localStorage.getItem('OlySee_affichageLegendes') ?? '1';
-  if (lAffichageLegendes == '1')
-    ButMenuSeeLegendesClick();
-
   // Si on a un ID valide
   if (API_URL !="")
   {
@@ -598,22 +593,32 @@ function BoutonEtat(bouton, etat)
 //--------------------------------------------------------------------------------------------------
 async function AfficheProgression()
 {
+  // Debug
+//   gDistanceTotaleItineraire = 20000;
+//   gDistanceParcourue = 1000;
+  // Debug
 
-  // Distances avec limitation du nombre de chiffres à partir de 1000km
   let lTotale = Math.round(gDistanceTotaleItineraire * 10) / 10;
+  let lTotaleStr;
   if (lTotale >= 1000)
+  {
     lTotale = Math.round(lTotale);
+    lTotaleStr = lTotale.toFixed(0);
+  }
+  else
+  {
+    lTotaleStr = lTotale.toFixed(1);
+  }
   let lParcourue = Math.round(gDistanceParcourue * 10) / 10;
-  if (lParcourue >= 1000)
-    lParcourue = math.round(lParcourue);
   const lRestant = lTotale - lParcourue;
   const lPourcentage = Math.round(lParcourue * 100 / lTotale);
+
+  // Echelle des distances
   pid('spanDistanceMin').innerHTML = "<b>" + 0 + "</b><small>km</small>";
-  pid('spanDistanceMax').innerHTML = "<b>" + lTotale.toFixed(1) + "</b><small>km</small>";
+  pid('spanDistanceMax').innerHTML = "<b>" + lTotaleStr + "</b><small>km</small>";
 
   // Calcul général de la progression
   let p = Math.max(0, Math.min(100, lPourcentage));
-//  p = 52;
 
   // Calcul de la position graphique de l'avancement (en retranchant 13 pixels pour centrer le curseur)
   const largeurProgression = pid('progressionRestante').offsetWidth;
@@ -636,9 +641,10 @@ async function AfficheProgression()
     if (pos.poi == 4) // Fin
       pid('imgCurseur').src = IconeFin.options.iconUrl;
     pid('imgCurseur').style.opacity = '1';
+
+    // positionPx = trait vertical de référence
     const positionPx = (pid('progressionRestante').offsetLeft + largeurProgression * p / 100 - 12);
-    const positionCurseur = positionPx;
-    pid('imgCurseur').style.left = positionCurseur.toFixed(0)+ 'px';
+    pid('imgCurseur').style.left = positionPx.toFixed(0)+ 'px';
 
     //----- Tracé parcouru et Tracé restant -----
     // Barre de progression
@@ -675,6 +681,7 @@ async function AfficheProgression()
       pid('txtPourcentage').innerHTML = p.toFixed(0) + "<small>%</small>";
 
     //----- Affichage de la date de la dernière position -----
+    pid('txtHeurePosition').style.display = 'block';
     pid('txtHeurePosition').innerHTML = "<b>" + lDateAffichee.j + "</b><br>" + lDateAffichee.h;
     const largeurDate = pid('panDateHeure').offsetWidth;
     let positionDateHeure, positionLientDateHeure;
@@ -693,19 +700,12 @@ async function AfficheProgression()
     pid('spanLienDateHeure').style.left = positionLientDateHeure.toFixed(0) + 'px';
     pid('spanLienDateHeure').style.opacity = '1';
 
-    //----- Affichage distance parcourue et restante -----
-    const positionDistanceParcourue = positionPx - 43;
-    pid('txtDistanceParcourue').innerHTML = "<b>" + lParcourue.toFixed(1) + "</b><small>km</small>";
-    pid('txtDistanceParcourue').style.left = positionDistanceParcourue.toFixed(0) + 'px';
-    pid('txtDistanceParcourue').style.opacity = '1';
-    const positionDistanceRestante = positionPx + 16;
-    pid('txtDistanceRestante').innerHTML = "<b>" + lRestant.toFixed(1) + "</b><small>km</small>";
-    pid('txtDistanceRestante').style.left = positionDistanceRestante.toFixed(0) + 'px';
-    pid('txtDistanceRestante').style.opacity = '1';
-
-    //----- Dessin sur l'Altigraphe ------
-    const positionAltigraphe = positionPx - 23;
-    DessinePositionAltigraphe(positionAltigraphe);
+    //----- Affichage distances Parcourue et Restante -----
+    pid('txtDistanceParcourue').style.display = 'block';
+    pid('txtDistanceParcourue').innerHTML = "<b>" + lParcourue.toFixed(1) + "</b><small>km</small>"
+                                       + " | <b>" + lRestant.toFixed(1) + "</b><small>km</small>";
+    const xP = pid('panDateHeure').offsetLeft;
+    pid('txtDistanceParcourue').style.left = xP.toFixed(0) + 'px';
   }
 
   // Pas de position en mémoire
@@ -715,8 +715,8 @@ async function AfficheProgression()
     pid('panDateHeure').style.opacity = '0';
     pid('progressionParcourue').style.opacity = '0';
     pid('spanLienDateHeure').style.opacity = '0';
-    pid('txtDistanceParcourue').style.opacity = '0';
-    pid('txtDistanceRestante').style.opacity = '0';
+    pid('txtDistanceParcourue').style.display = 'none';
+    pid('txtDistanceRestante').style.display = 'none';
   }
 }
 
@@ -1040,6 +1040,7 @@ async function ButMenuSeePartagerClick()
   else
   {
     BoutonEtat('ButMenuSeePartager', 'inactif');
+    pid('ButMenuSeePartager').style.border = '1px solid #444';
     pid('panPartageLien').style.display = 'none';
   }
 }

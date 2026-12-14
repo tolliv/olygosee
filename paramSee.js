@@ -34,13 +34,13 @@ async function AfficherEcranParamSee()
   });
 
   // Version
-  pid('txtVersion').innerHTML = "Version : <b>2612.14b</b>";
+  pid('txtVersion').innerHTML = "Version : <b>2612.15a</b>";
 
   // Flag pour savoir si on doit rafraichir quand on désactive le menu Admin
   gDoitEtreRafraichi = false;
 
   // Affichage
-  pid('panBottomContainer').style.display = 'none';
+  pid('panBottomContainer').style.height = '1px';
   pid('panAffichagePrincipal').style.display = 'none';
   pid('scrParamSee').style.display = 'block';
 }
@@ -52,8 +52,8 @@ async function ButParamSeeAnnulerClick()
 {
   // On remet les valeurs du local storage puis on ferme
   await LitParametresSee();
-  if (pid('ButMenuSeeLegendes').state == 'actif')
-    pid('panBottomContainer').style.display = 'block';
+  if (pid('ButMenuSeeResume').state == 'actif')
+    pid('panBottomContainer').style.height = '28px';
   pid('scrParamSee').style.display = 'none';
   pid('panAffichagePrincipal').style.display = 'flex';
 
@@ -102,8 +102,8 @@ async function ButParamSeeValiderClick()
   FermeTousLesPanels();
 
   // Ferme la fenêtre
-  if (pid('ButMenuSeeLegendes').state == 'actif')
-    pid('panBottomContainer').style.display = 'block';
+  if (pid('ButMenuSeeResume').state == 'actif')
+    pid('panBottomContainer').style.height = '28px';
   pid('scrParamSee').style.display = 'none';
   pid('panAffichagePrincipal').style.display = 'flex';
 

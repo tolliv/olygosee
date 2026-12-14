@@ -8,7 +8,7 @@
 
 /* Variables communes */
 :root {
-  --LEFT: 35px;
+  --LEFT: 10px;
 }
 
 /* Taille générale du texte */
@@ -479,6 +479,7 @@ HTML, body
 
 #panAllProgression
 {
+  display: block;
   border: 0px solid #FFF;
   border-radius: 2px;
   background-color: #FFF;
@@ -581,8 +582,8 @@ HTML, body
 /* Elle est dessinée en premier */
 #progressionRestante
 {
-  top: 148px; /*¤ 148 + 106 = 254 */
-  right: 68px;
+  top: 256px;
+  right: 12px;
   border-bottom: 4px dotted #00F;
   radius: 4px;
   z-index: 1; /* Ligne Restante */
@@ -591,8 +592,8 @@ HTML, body
 /* La ligne horizontale de la distante "Parcourue" en trait continu */
 #progressionParcourue
 {
-  top: 118px; /*¤ 118 */
-  height: 30px; /* 30 + 106 = 136 */
+  top: 120px;
+  height: 136px;
   width: 0%;
   border-bottom: 4px solid #00F;
   border-right: 1px solid #888;
@@ -606,7 +607,7 @@ HTML, body
 #spanDistanceMin
 {
   position: absolute;
-  top: 141px; /*¤ 141 + 106 = 247 */
+  top: 260px;
   left: 0px;
   text-align: right;
 }
@@ -615,10 +616,25 @@ HTML, body
 #spanDistanceMax
 {
   position: absolute;
-  top: 141px; /*¤ 141 + 106 = 247 */
+  top: 260px;
   width: 60px;
   right: 0px;
   text-align: left;
+}
+
+/* Commun */
+#txtDistanceParcourue, #txtDistanceRestante
+{
+  position: absolute;
+  display: none;
+  padding: 0px;
+  margin: 0px;
+  top: 130px;
+  width: auto;
+  height: auto;
+  color: #008;
+  font-size: 0.85em;
+  border: 1px solid #FFF;
 }
 
 /* Distance parcourue depuis le début */
@@ -633,26 +649,11 @@ HTML, body
   text-align: left;
 }
 
-/* Commun */
-#txtDistanceParcourue, #txtDistanceRestante
-{
-  position: absolute;
-  padding: 0px;
-  margin: 0px;
-  top: 130px;
-  width: 50px;
-  border: 0px solid #000;
-  height: 16px;
-  color: #008;
-  font-size: 0.85em;
-  opacity: 0;
-}
-
 /* Nom de l'itinéraire */
 #txtNomItineraire
 {
   display: none;
-  margin: 5px;
+  margin: 5px 0px 5px 0px;
   padding: 0px;
   width: 100%;
   text-align: center;
@@ -663,7 +664,7 @@ HTML, body
 
 #panAltigraphe
 {
-  display: none;
+  display: block;
   position: relative;
   left: var(--LEFT);
   border: 0px solid #FFF;
@@ -675,7 +676,7 @@ HTML, body
   padding: 0px;
   margin: 0px;
   margin-right: var(--LEFT);
-  margin-bottom: 2px;
+  margin-bottom: 5px;
   overflow: hidden;
 }
 
