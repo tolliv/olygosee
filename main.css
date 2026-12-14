@@ -491,7 +491,7 @@ HTML, body
 #panProgression
 {
   margin: 0px;
-  height: 75px;
+  height: 65px;
   display: block;
   border: 1px solid #FFF;
   box-sizing: border-box;
@@ -581,7 +581,7 @@ HTML, body
 /* Elle est dessinée en premier */
 #progressionRestante
 {
-  top: 148px;
+  top: 148px; /*¤ 148 + 106 = 254 */
   right: 68px;
   border-bottom: 4px dotted #00F;
   radius: 4px;
@@ -591,8 +591,8 @@ HTML, body
 /* La ligne horizontale de la distante "Parcourue" en trait continu */
 #progressionParcourue
 {
-  top: 118px;
-  height: 30px;
+  top: 118px; /*¤ 118 */
+  height: 30px; /* 30 + 106 = 136 */
   width: 0%;
   border-bottom: 4px solid #00F;
   border-right: 1px solid #888;
@@ -606,7 +606,7 @@ HTML, body
 #spanDistanceMin
 {
   position: absolute;
-  top: 141px;
+  top: 141px; /*¤ 141 + 106 = 247 */
   left: 0px;
   text-align: right;
 }
@@ -615,7 +615,7 @@ HTML, body
 #spanDistanceMax
 {
   position: absolute;
-  top: 141px;
+  top: 141px; /*¤ 141 + 106 = 247 */
   width: 60px;
   right: 0px;
   text-align: left;
@@ -652,12 +652,11 @@ HTML, body
 #txtNomItineraire
 {
   display: none;
-  margin: 0px;
+  margin: 5px;
   padding: 0px;
   width: 100%;
   text-align: center;
   color: #008;
-  font-weight: bold;
 }
 
 /*----- Altigraphe -------------------------------------------------------------------------------*/
@@ -677,6 +676,7 @@ HTML, body
   margin-bottom: 2px;
   overflow: hidden;
 }
+
 
 /*----- Partager ---------------------------------------------------------------------------------*/
 

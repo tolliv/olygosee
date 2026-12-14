@@ -48,9 +48,10 @@
 
       <!----- PARTIE SubButtons ------>
       <div id='BarreMainSubBoutons' >
-        <button class='ClassSubButton' id='ButMenuSeeZoom' onclick='ButMenuSeeZoomClick()'>Zoom</button>
+        <button class='ClassSubButton' id='ButMenuSeeZoom' onclick='ButMenuSeeZoomClick()' style='display: none;'>Zoom</button>
         <button class='ClassSubButton' id='ButMenuSeeCartes' onclick='ButMenuSeeCartesClick()'>Cartes</button>
         <button class='ClassSubButton' id='ButMenuSeePositions' onclick='ButMenuSeePositionsClick()'>Positions</button>
+        <button class='ClassSubButton' id='ButMenuSeeAltitudes' onclick='ButMenuSeeAltitudesClick()'>Altitudes</button>
         <button class='ClassSubButton' id='ButMenuSeeLegendes' onclick='ButMenuSeeLegendesClick()'>Légendes</button>
         <button class='ClassSubButton' id='ButMenuSeeGeoloc' onclick='ButMenuSeeGeolocClick()'>Geoloc</button>
         &nbsp;
@@ -109,7 +110,8 @@
       </div>
 
       <!----- PARTIE Altigraphe ----->
-      <div id='panAltigraphe'></div>
+      <div id='panAltigraphe'>
+      </div>
 
       <!----- PARTIE Nom de l'itinéraire ----->
       <div id='txtNomItineraire'></div>

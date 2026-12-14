@@ -1,7 +1,8 @@
 //==================================================================================================
 // Gestion de la carte
 //==================================================================================================
-const MAX_ZOOM = 16;
+const MAX_ZOOM = 17;
+const NATIVE_ZOOM = 16;
 
 var map;
 var IconeDebut;
@@ -114,7 +115,8 @@ function AfficheCarte()
   map = L.map('map',
   {
       maxZoom: MAX_ZOOM,
-      zoomControl: false
+      bounceAtZoomLimits: false,
+      zoomControl: false,
   }).setView(gCurrentCenter, gCurrentZoom);
   SelectionnerFond('osm');
 }
@@ -174,6 +176,9 @@ function ButMenuSeeCartesClick()
   // Affichage du menu
   if (pid('ButMenuSeeCartes').state != 'actif')
   {
+    // Positionne le panneau juste sous le bouton
+    const left = pid('ButMenuSeeCartes').offsetLeft;
+    pid('panChoixCarte').style.left = left + 'px';
     pid('panChoixCarte').style.display = 'block';
     BoutonEtat('ButMenuSeeCartes', 'actif');
   }
@@ -194,6 +199,9 @@ function ButMenuSeePositionsClick()
   // Affichage du menu
   if (pid('ButMenuSeePositions').state != 'actif')
   {
+    // Positionne le panneau juste sous le bouton
+    const left = pid('ButMenuSeePositions').offsetLeft;
+    pid('panChoixPositions').style.left = left + 'px';
     pid('panChoixPositions').style.display = 'block';
     BoutonEtat('ButMenuSeePositions', 'actif');
   }
@@ -207,6 +215,27 @@ function ButMenuSeePositionsClick()
 }
 
 //--------------------------------------------------------------------------------------------------
+// Affichage du panneau du profil des altitudes
+//--------------------------------------------------------------------------------------------------
+function ButMenuSeeAltitudesClick()
+{
+  if (pid('ButMenuSeeAltitudes').state != 'actif')
+  {
+    BoutonEtat('ButMenuSeeAltitudes', 'actif');
+    pid('panAltigraphe').style.display = 'block';
+    const lAffichageAltitudes = '1';
+    localStorage.setItem('OlySee_affichageAltitudes', lAffichageAltitudes);
+  }
+  else
+  {
+    BoutonEtat('ButMenuSeeAltitudes', 'inactif');
+    pid('panAltigraphe').style.display = 'none';
+    const lAffichageAltitudes = '0';
+    localStorage.setItem('OlySee_affichageAltitudes', lAffichageAltitudes);
+  }
+}
+
+//--------------------------------------------------------------------------------------------------
 // Affichage du panneau des légendes
 //--------------------------------------------------------------------------------------------------
 function ButMenuSeeLegendesClick()
@@ -214,6 +243,7 @@ function ButMenuSeeLegendesClick()
   if (pid('ButMenuSeeLegendes').state != 'actif')
   {
     BoutonEtat('ButMenuSeeLegendes', 'actif');
+    pid('spanLegendes').style.opacity = '1';
     pid('panBottomContainer').style.display = 'block';
     const lAffichageLegendes = '1';
     localStorage.setItem('OlySee_affichageLegendes', lAffichageLegendes);
@@ -221,6 +251,7 @@ function ButMenuSeeLegendesClick()
   else
   {
     BoutonEtat('ButMenuSeeLegendes', 'inactif');
+    pid('spanLegendes').style.opacity = '0';
     pid('panBottomContainer').style.display = 'none';
     const lAffichageLegendes = '0';
     localStorage.setItem('OlySee_affichageLegendes', lAffichageLegendes);
@@ -282,8 +313,20 @@ function AfficheItineraire()
     map.fitBounds(bounds);
   }
 
-//  pid('panAltigraphe').style.display = 'block';
+  pid('PanStatusSee').style.display = 'none'; // Masque le panneau du status avant l'affichage
+
+  // Gestion de l'affichage des altitudes
+  const lAffichageAltitudes = localStorage.getItem('OlySee_affichageAltitudes') ?? '1';
+  pid('panAltigraphe').style.display = 'block'; // Affichage pour son calcul
   AfficheAltigraphe(gItineraire);
+  if (lAffichageAltitudes == '0')
+  {
+    pid('panAltigraphe').style.display = 'none';
+  }
+  else
+  {
+    BoutonEtat('ButMenuSeeAltitudes', 'actif');
+  }
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -321,8 +364,8 @@ function AfficheAltigraphe(pointsItineraire)
   // Configuration du style
   ctx.beginPath();
   ctx.strokeStyle = '#007AFF'; // Bleu
-  ctx.fillStyle = 'rgba(0, 122, 255, 0.2)'; // Bleu transparent pour le remplissage
-  ctx.lineWidth = 2;
+  ctx.fillStyle = '#D2E6FF';
+  ctx.lineWidth = 3;
   ctx.lineJoin = 'round';
 
   const stepX = width / (altitudes.length - 1);
@@ -333,9 +376,12 @@ function AfficheAltigraphe(pointsItineraire)
     // Normalisation de Y : (valeur - min) / range, inversé pour le canvas (0 en haut)
     const y = height - paddingY - ((alt - minAlt) / (range || 1)) * (height - 2 * paddingY);
 
-    if (index === 0) {
+    if (index === 0)
+    {
       ctx.moveTo(x, y);
-    } else {
+    }
+    else
+    {
       ctx.lineTo(x, y);
     }
   });
@@ -348,6 +394,30 @@ function AfficheAltigraphe(pointsItineraire)
   ctx.lineTo(0, height);
   ctx.closePath();
   ctx.fill();
+}
+
+//--------------------------------------------------------------------------------------------------
+// Dessine un trait vertical de position sur le profil altimétrique
+//--------------------------------------------------------------------------------------------------
+function DessinePositionAltigraphe(xPosition)
+{
+  const container = pid('panAltigraphe');
+  const canvas = container.querySelector('canvas');
+
+  if (!canvas)
+    return;
+
+  const ctx = canvas.getContext('2d');
+  const height = canvas.height;
+  ctx.save();
+  ctx.globalCompositeOperation = 'destination-over';
+  ctx.beginPath();
+  ctx.strokeStyle = '#888';
+  ctx.lineWidth = 1;
+  ctx.moveTo(xPosition, 0);
+  ctx.lineTo(xPosition, height);
+  ctx.stroke();
+  ctx.restore();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -512,24 +582,28 @@ const fondsDeCarte =
     'osm': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     {
         attribution: '©OpenStreetMap contributors',
+        maxNativeZoom: NATIVE_ZOOM,
         maxZoom: MAX_ZOOM
     }),
 
     'topo': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
     {
-        attribution: '© OpenTopMap contributors',
+        attribution: '©OpenTopMap contributors',
+        maxNativeZoom: NATIVE_ZOOM,
         maxZoom: MAX_ZOOM
     }),
 
     'ignPlan': L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',
     {
-        attribution: '© IGN contributors',
+        attribution: '©IGN contributors',
+        maxNativeZoom: NATIVE_ZOOM,
         maxZoom: MAX_ZOOM
     }),
 
     'satellite': L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',
     {
-        attribution: '© IGN contributors',
+        attribution: '©IGN contributors',
+        maxNativeZoom: NATIVE_ZOOM,
         maxZoom: MAX_ZOOM
     })
 };
@@ -802,12 +876,19 @@ async function RunGeoEtBoussole()
 
 function ButDebugClick() // TODO Debug, à supprimer
 {
+/*
   gBoussoleActive = true;
   gBoussoleCap = 45;
   gGeoLatitude = 43.5361;
   gGeoLongitude = 1.4142;
   gGeoAccuracy = 6;
   gNewGeo = true;
+*/
+
+  if (pid('panAltigraphe').style.display != 'block')
+    pid('panAltigraphe').style.display = 'block';
+  else
+    pid('panAltigraphe').style.display = 'none';
 }
 
 //-------------------------------------------------------
