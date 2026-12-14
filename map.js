@@ -233,9 +233,9 @@ function ButMenuSeeResumeClick()
     {
       if (map)
       {
-        map.invalidateSize({ animate: true });
+        map.invalidateSize({ animate: false });
       }
-    }, 200);
+    }, 0);
   }
   else
   {
@@ -251,9 +251,9 @@ function ButMenuSeeResumeClick()
     {
       if (map)
       {
-        map.invalidateSize({ animate: true });
+        map.invalidateSize({ animate: false });
       }
-    }, 200);
+    }, 0);
   }
 }
 

@@ -34,7 +34,7 @@ async function AfficherEcranParamSee()
   });
 
   // Version
-  pid('txtVersion').innerHTML = "Version : <b>2612.15a</b>";
+  pid('txtVersion').innerHTML = "Version : <b>2612.15b</b>";
 
   // Flag pour savoir si on doit rafraichir quand on désactive le menu Admin
   gDoitEtreRafraichi = false;
@@ -63,9 +63,9 @@ async function ButParamSeeAnnulerClick()
   {
     if (map)
     {
-      map.invalidateSize({ animate: true });
+      map.invalidateSize({ animate: false });
     }
-  }, 200);
+  }, 0);
 }
 
 //-------------------------------------------------------
@@ -113,9 +113,9 @@ async function ButParamSeeValiderClick()
   {
     if (map)
     {
-      map.invalidateSize({ animate: true });
+      map.invalidateSize({ animate: false });
     }
-  }, 200);
+  }, 0);
 
   // Si on doit rafraichir, en quittant le menu
   if (gDoitEtreRafraichi)
