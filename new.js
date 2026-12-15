@@ -1,17 +1,35 @@
-  // 1. Création du dégradé vertical
-  const gradient = ctx.createLinearGradient(0, height, 0, 0);
-  
-  // On définit des paliers pour favoriser le marron
-  gradient.addColorStop(0, '#3A3');   // Vert en bas (0%)
-  gradient.addColorStop(0.4, '#5A3'); // Encore vert/jaune à 40% de la hauteur
-  gradient.addColorStop(0.7, '#620'); // Le marron commence déjà à 70% de la hauteur
-  gradient.addColorStop(1, '#410');   // Marron plus foncé au sommet (100%)
+//--------------------------------------------------------------------------------------------------
+// Compte le nombre de tuiles (Version non bloquante via Promesses)
+//--------------------------------------------------------------------------------------------------
+function CountTiles() {
+  // Vérification de la compatibilité
+  if (!('caches' in window)) {
+    const element = pid('TxtCacheTuiles');
+    if (element) element.innerHTML = "Tuiles : <b>Non supporté</b>";
+    return;
+  }
 
-  // ... 
-
-  // Configuration du style
-  ctx.beginPath();
-  ctx.strokeStyle = '#320'; // Ligne de crête marron foncé
-  ctx.fillStyle = gradient; // Application du nouveau dégradé
-  ctx.lineWidth = 2;
-  ctx.lineJoin = 'round';
+  // On lance l'opération en arrière-plan
+  caches.open("OlyGoTiles")
+    .then(cache => {
+      // Une fois le cache ouvert, on demande les clés
+      return cache.keys();
+    })
+    .then(keys => {
+      // Une fois les clés récupérées, on met à jour l'interface
+      const element = pid('TxtCacheTuiles');
+      if (element) {
+        element.innerHTML = "Tuiles : <b>" + keys.length + "</b>";
+      }
+    })
+    .catch(error => {
+      // En cas d'erreur (ex: quota dépassé, mode privé strict)
+      console.error("Erreur d'accès au cache :", error);
+      const element = pid('TxtCacheTuiles');
+      if (element) {
+        element.innerHTML = "Tuiles : <b>Erreur d'accès</b>";
+      }
+    });
+    
+  // La fonction s'arrête ici et rend la main au thread principal immédiatement
+}

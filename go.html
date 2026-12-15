@@ -81,11 +81,11 @@
   <label for='TxtID'>ID</label>
   <input id='TxtID' name='olygo_id' type='text  ' autocomplete='on' placeholder="">
   <div style='height: 5px;'></div>
-  <button id='ButTesterID' onclick='ButTesterIDClick()'>Tester</button> <span id='txtResultatTestID'></span>
+  <button id='ButTesterID' class='classBoutonParamGo' onclick='ButTesterIDClick()'>Tester</button> <span id='txtResultatTestID'></span>
   <div style='height: 5px;'></div>
-  <button id='ButCopierID' onclick='ButCopierIDClick()' style='display: in-line;'>Copier ID</button> <span id='txtResultatCopierID'></span><br>
+  <button id='ButCopierID' class='classBoutonParamGo' onclick='ButCopierIDClick()' style='display: in-line;'>Copier ID</button> <span id='txtResultatCopierID'></span><br>
   <div style='height: 5px;'></div>
-  <button id='ButCopierLien' onclick='ButCopierLienClick()' style='display: in-line;'>Copier Lien</button> <span id='txtResultatCopierLien'></span><br>
+  <button id='ButCopierLien' class='classBoutonParamGo' onclick='ButCopierLienClick()' style='display: in-line;'>Copier Lien</button> <span id='txtResultatCopierLien'></span><br>
   <div style='height: 10px;'></div>
 
   Synchronisation automatique <input type='checkbox' id='ChkSynchronisation' checked><br>
@@ -102,7 +102,7 @@
   Simulation géolocalisation <input type='checkbox' id='ChkSimulation'><br>
   lat,lon = <input class='ZoneParamSaisie' type='text' id='TxtCoordonnees' value="48.85826187,2.29449563"><br>
   <div style='height: 5px;'></div>
-  <button id="ButTesterGeoloc" onclick="ButTesterGeolocClick()">Tester</button> <span id='txtResultatTestGeoloc'></span>
+  <button id="ButTesterGeoloc" class='classBoutonParamGo' onclick="ButTesterGeolocClick()">Tester</button> <span id='txtResultatTestGeoloc'></span>
   <div style='height: 5px;'></div>
 
   <!----------------- Séparateur ------------------------------------------------->
@@ -143,8 +143,19 @@
   <div id='TxtVersion'>Version actuelle de l'application</div>
   <div id='TxtMAJ'>Mise à jour : <b>aucune</b></div>
   <div style='height: 2px;'></div>
-  <button id='ButInstallerMAJ' onclick='ButInstallerMAJClick()' style='display: none;'>Installer</button>
-  <div style='height: 5px;'></div>
+  <button id='ButInstallerMAJ' class='classBoutonParamGo' onclick='ButInstallerMAJClick()' style='display: none;'>Installer</button>
+  <br>
+  Dans les cas où l'installation semble erronnée, vous pouvez l'installer à nouveau en supprimant le cache.<br>
+  <button id='ButReinstaller' class='classBoutonParamGo' onclick='ButReinstallerClick()'>Réinstaller</button> <span id='TxtResultatReinstaller'></span>
+
+  <!----------------- Séparateur ------------------------------------------------->
+  <div style='height: 14px; border-bottom: 1px solid #CCC;margin-bottom: 15px;'></div>
+
+  <div style='font-size: 1.2em;'><b>Cartographie</b></div>
+  <div id='TxtCacheTuiles'>Tuiles</div>
+  <button id='ButEffacerCache' class='classBoutonParamGo' onclick='ButEffacerCacheClick()'>Effacer</button> <span id='TxtResultatEffacerCache'></span>
+
+
 </div>
 
 <!----- ECRAN TRAITEMENTS ----->

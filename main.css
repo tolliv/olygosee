@@ -181,9 +181,9 @@ HTML, body
   display: flex;
   margin-left: -5px;
   margin-right: -5px;
-  padding: 0px;
+  padding: 1px;
   background: #CCC;
-  height: 36px;
+  height: 35px;
   user-select: none;
   overflow-x: auto;
   scrollbar-width: none;

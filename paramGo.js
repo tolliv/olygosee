@@ -20,8 +20,12 @@ async function AfficherEcranPARAM()
   pid('txtResultatTestID').innerHTML = "";
   pid('txtResultatCopierLien').innerHTML = "";
   pid('TxtPersistance').innerHTML = "Mémoire persistante : <b>" + lPersistanceTexte + "</b>";
-  pid('TxtMemoryUsed').innerHTML = "Mémoire utilisée : <b>" + ReadStorage() + "</b> "
+  pid('TxtMemoryUsed').innerHTML = "Mémoire utilisée : " + await ReadStorage();
+  pid('TxtCacheTuiles').innerHTML = "Tuiles : <b>énumération en cours ..</b>";
   pid('scrParamGo').style.display = 'block';
+
+  // Comptage du nombre de tuiles
+  CountTiles();
 }
 
 //-------------------------------------------------------
@@ -393,19 +397,17 @@ async function ButTesterGeolocClick()
 //--------------------------------------------------------------------------------------------------
 // Lit la place restante
 //--------------------------------------------------------------------------------------------------
-function ReadStorage()
+async function ReadStorage()
 {
-  let used = 0;
-  let quota = 0;
+  let chaine = "(non accessible)";
   if (navigator.storage && navigator.storage.estimate)
   {
-    navigator.storage.estimate().then(estimate =>
-    {
-      used = (estimate.usage / (1024 * 1024)).toFixed(2);
-      quota = (estimate.quota / (1024 * 1024)).toFixed(2);
-    });
+    chaine = "";
+    const val = await navigator.storage.estimate();S
+    chaine += "<b>"+ (val.usage / (1024 * 1024)).toFixed(0) + "Mo</b>";
+    chaine += " sur <b>" + (val.quota / (1024 * 1024)).toFixed(0) + "Mo</b>";
   }
-  return (used + " / " + quota + " Mo");
+  return (chaine);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -426,9 +428,131 @@ async function CheckAndRequestPersistance()
 }
 
 //--------------------------------------------------------------------------------------------------
+// Compte le nombre de tuiles
+//--------------------------------------------------------------------------------------------------
+function CountTiles()
+{
+  // Vérification de la compatibilité
+  if (!('caches' in window))
+  {
+    pid('TxtCacheTuiles').innerHTML = "Tuiles : <b>Non supporté</b>";
+    return;
+  }
+
+  // On lance l'opération en arrière-plan
+  caches.open("OlyGoTiles")
+    .then(cache =>
+    {
+      // Une fois le cache ouvert, on demande les clés
+      return cache.keys();
+    })
+    .then(keys =>
+    {
+      // Une fois les clés récupérées, on met à jour l'interface
+      pid('TxtCacheTuiles').innerHTML = "Tuiles : <b>" + keys.length + "</b> tuiles en mémoire";
+    })
+    .catch(error =>
+    {
+      // En cas d'erreur (ex: quota dépassé, mode privé strict)
+      pid('TxtCacheTuiles').innerHTML = "Tuiles : <b>Erreur d'accès</b>";
+    });
+}
+
+//--------------------------------------------------------------------------------------------------
+// Effacer le cache
+//--------------------------------------------------------------------------------------------------
+async function ButEffacerCacheClick()
+{
+  BoutonEtat('ButEffacerCache', 'actif');
+  let e = pid('TxtResultatEffacerCache')
+  e.innerHTML = "En cours...";
+  await sleep(300);
+
+  try
+  {
+    do
+    {
+      if (!('caches' in window))
+      {
+        e.innerHTML = "Erreur : non supporté";
+        break;
+      }
+
+      // Suppression effective du cache (opération asynchrone)
+      const success = await caches.delete("OlyGoTiles");
+      if (success)
+      {
+        e.innerHTML = "Cache effacé";
+        break;
+      }
+
+      el.innerHTML = "Aucun cache à supprimer";
+    } while(0);
+  }
+  catch (error)
+  {
+    e.innerHTML = "Erreur technique";
+  }
+
+  BoutonEtat('ButEffacerCache', 'inactif');
+}
+
+//--------------------------------------------------------------------------------------------------
 // Installer la mise à jour de l'application
 //--------------------------------------------------------------------------------------------------
 async function ButInstallerMAJClick()
 {
   await InstallationMAJ();
+}
+
+//--------------------------------------------------------------------------------------------------
+// Installer la mise à jour de l'application
+//--------------------------------------------------------------------------------------------------
+async function ButReinstallerClick()
+{
+  BoutonEtat('ButReinstaller', 'actif');
+  let e = pid('TxtResultatReinstaller');
+  e.innerHTML = "En cours...";
+  await sleep(300);
+
+  try {
+    if (!('caches' in window))
+    {
+      e.innerHTML = "Erreur : non supporté";
+    } else {
+      // Récupère tous les noms de caches
+      const cacheNames = await caches.keys();
+
+      // Filtre ceux qui commencent par OlyGoApp*
+      const targets = cacheNames.filter(name => name.startsWith("OlyGoApp"));
+
+      if (targets.length > 0)
+      {
+        // Supprime tous les caches cibles en parallèle
+        await Promise.all(targets.map(name => caches.delete(name)));
+
+        const n = targets.length;
+        if (n == 1)
+          e.innerHTML = "<b>1</b> Cache supprimé";
+        else
+          e.innerHTML = "<b>" + n + "</b> Caches supprimés";
+
+        // Redémarrage
+        await sleep(300);
+        window.location.reload();
+      }
+      else
+      {
+        e.innerHTML = "Aucun cache à supprimer";
+      }
+    }
+  }
+  catch (error)
+  {
+    console.error(error);
+    e.innerHTML = "Erreur technique";
+  }
+
+  // Correction : on remet le bouton Réinstaller en inactif (votre code avait 'ButEffacerCache')
+  BoutonEtat('ButReinstaller', 'inactif');
 }

@@ -1,7 +1,7 @@
 //==================================================================================================
 // Gestion de la carte
 //==================================================================================================
-const MAX_ZOOM = 17;
+const MAX_ZOOM = 16;
 const NATIVE_ZOOM = 16;
 
 var map;
@@ -115,7 +115,7 @@ function AfficheCarte()
   map = L.map('map',
   {
       maxZoom: MAX_ZOOM,
-      bounceAtZoomLimits: false,
+      bounceAtZoomLimits: true,
       zoomControl: false,
   }).setView(gCurrentCenter, gCurrentZoom);
   SelectionnerFond('osm');
@@ -565,37 +565,43 @@ const fondsDeCarte =
     'osm': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     {
         attribution: '©OpenStreetMap contributors',
+        crossOrigin: true,
         maxNativeZoom: NATIVE_ZOOM,
-        maxZoom: MAX_ZOOM
+        maxZoom: MAX_ZOOM,
+        updateWhenZooming: false
     }),
 
     'topo': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
     {
         attribution: '©OpenTopMap contributors',
+        crossOrigin: true,
         maxNativeZoom: NATIVE_ZOOM,
-        maxZoom: MAX_ZOOM
+        maxZoom: MAX_ZOOM,
+        updateWhenZooming: false
     }),
 
     'ignPlan': L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',
     {
         attribution: '©IGN contributors',
+        crossOrigin: true,
         maxNativeZoom: NATIVE_ZOOM,
-        maxZoom: MAX_ZOOM
+        maxZoom: MAX_ZOOM,
+        updateWhenZooming: false
     }),
 
     'satellite': L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',
     {
         attribution: '©IGN contributors',
+        crossOrigin: true,
         maxNativeZoom: NATIVE_ZOOM,
-        maxZoom: MAX_ZOOM
+        maxZoom: MAX_ZOOM,
+        updateWhenZooming: false
     })
 };
 var coucheActuelle = fondsDeCarte['osm'];
 
 //--------------------------------------------------------------------------------------------------
 // Affichage du fond de carte
-// const map = L.map('map').setView([46.603354, 1.888334], 6);
-// coucheActuelle.addTo(map);
 //--------------------------------------------------------------------------------------------------
 function SelectionnerFond(nomFond)
 {
