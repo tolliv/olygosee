@@ -18,22 +18,18 @@ document.addEventListener('DOMContentLoaded', async function()
   // Lit les paramètres dans le local storage
   await LitParametres();
 
+  // Création nom de domaine
+  getServerSee();
+
   // Fin de l'initialisation et affichage version
   sPlateforme = getPlatform();
 
   // Dans écran PARAM
-  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.15d</b>";
+  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.16a</b>";
   pid('TxtPlateforme').innerHTML= "Plateforme  : <b>" + sPlateforme + "</b>";
 
   // Dans écran HOME
-  pid('TxtVersionActuelle').innerHTML = "Version 2612.15d";
-
-  if (gServerSee.includes("github"))
-    console.log("Serveur OlySee github");
-  else if (gServerSee.includes("netlify"))
-    console.log("Serveur OlySee netlify");
-  else
-    console.log("Serveur OlySee ???");
+  pid('TxtVersionActuelle').innerHTML = "Version 2612.16a";
 
   // Affichage de l'écran HOME
   AfficherEcranHOME();

@@ -71,7 +71,7 @@ async function Localisation(pChoix, choixBouton)
     if (lStatus > 1)
     {
       const lRestant = Math.round(lTimeout/10);
-      pid('TxtStep1').innerHTML  = S("<b>Localisation</b> (", lRestant, "s restante") + ")<br>";
+      pid('TxtStep1').innerHTML  = STexte("<b>Localisation</b> (", lRestant, "s restante") + ")<br>";
       pid('TxtStep1').innerHTML += "précision = <b>" + gGeoAccuracy + "m</b> (seuil = " + iSeuilPrecision + "m)<br>";
       pid("Step1").style.backgroundColor = ColEnCours;
     }
@@ -101,7 +101,7 @@ async function Localisation(pChoix, choixBouton)
     {
       const lRestant = Math.round(lTimeout/10);
       pid("Step1").style.backgroundColor = ColOK;
-      pid('TxtStep1').innerHTML = S("<b>Localisation</b> (", lRestant, "s restante") + ")<br>";
+      pid('TxtStep1').innerHTML = STexte("<b>Localisation</b> (", lRestant, "s restante") + ")<br>";
       pid('TxtStep1').innerHTML+= "précision = <b>"+ gGeoAccuracy + "m</b> (seuil = "+iSeuilPrecision+"m)<br>";
       pid('TxtStep1').innerHTML+= "Lat,Lon = " + gGeoLatitude + " , " + gGeoLongitude + "<br>";
       pid('TxtStep1').innerHTML+= "Altitude = " + gGeoAltitude + "m";

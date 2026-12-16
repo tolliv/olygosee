@@ -48,18 +48,33 @@ async function MiseAjourConsultations()
   const lCmdRead = "user=eq." + USER
                  + "&type=eq.200"
                  + "&order=date.desc"
-                 + "&limit=100"
+                 + "&limit=200"
   const lRet = await SupabaseRead(lCmdRead);
   if (lRet.status == "OK")
   {
-    let lListe = "";
-    for (let n = 0; n < lRet.length; n++)
+    let lNb = lRet.length;
+    console.log("Nombre de consultations : " + lNb);
+    if (lNb == 0)
     {
-      const lDateAbsolue = lRet.data[n].date;
-      const lDateRelative = FormaterDateRelative(Number(lDateAbsolue), 'partial');
-      lListe += lDateRelative.j + " à " + lDateRelative.h +"<br>";
+      pid('lstConsultations').innerHTML = "Aucune consultation";
     }
-    pid('lstConsultations').innerHTML = lListe;
+    else
+    {
+      let lListe = "";
+      for (let n = 0; n < lNb; n++)
+      {
+        const lDateAbsolue = lRet.data[n].date;
+        const lDateRelative = FormaterDateRelative(Number(lDateAbsolue), 'partial');
+
+        // Ajoute de la ligne au début
+        lListe = lDateRelative.j + " à " + lDateRelative.h +"<br>" + lListe;
+      }
+      pid('lstConsultations').innerHTML = lListe;
+      pid('lstConsultations').scrollTop = pid('lstConsultations').scrollHeight;
+
+      let chaine = "<b>" + S(lNb, "</b> consultation") + S(lNb, " faite", false) + " par la famille";
+      pid('TxtCountConsultations').innerHTML = chaine;
+    }
   }
 }
 
@@ -126,7 +141,7 @@ async function ButEnvoiRequetesClicked()
       else
       {
         const lErreurs = lNbReq - lRequetesEnvoyees;
-        pid('TxtEnvoiRequetesStatut').innerHTML += S("<b>", lErreurs, "</b> Erreur") + "<br>";
+        pid('TxtEnvoiRequetesStatut').innerHTML += STexte("<b>", lErreurs, "</b> Erreur") + "<br>";
         // TODO afficher les erreurs rencontrées
       }
     }
@@ -167,7 +182,7 @@ async function EnvoiRequetesFIFO()
         {
             pid("Step3").style.backgroundColor = ColEnCours;
             pid('TxtStep3').innerHTML  = "<b>Envoi</b><br>";
-            pid('TxtStep3').innerHTML += S("Envoi de <b>", lNbReq, "</b> requête") + "..";
+            pid('TxtStep3').innerHTML += STexte("Envoi de <b>", lNbReq, "</b> requête") + "..";
 
             //----- Boucle sur toutes les requêtes mémorisées -----
             let lRequetesEnvoyees = 0;
@@ -189,7 +204,7 @@ async function EnvoiRequetesFIFO()
             {
                 pid("Step3").style.backgroundColor = ColOK;
                 pid('TxtStep3').innerHTML = "<b>Envoi</b><br>"
-                pid('TxtStep3').innerHTML += S("<b>", lNbReq, "</b> requête") + (lNbReq>1?" envoyées":" envoyée") + "<br>";
+                pid('TxtStep3').innerHTML += STexte("<b>", lNbReq, "</b> requête") + (lNbReq>1?" envoyées":" envoyée") + "<br>";
 
                 // Chargement du bulletin météo
                 pid("Step4").style.backgroundColor = ColEnCours;;
@@ -217,7 +232,7 @@ async function EnvoiRequetesFIFO()
                 const lErreurs = lNbReq - lRequetesEnvoyees;
                 pid("Step3").style.backgroundColor = ColErreur;
                 pid('TxtStep3').innerHTML = "<b>Envoi</b><br>";
-                pid('TxtStep3').innerHTML += S("<b>", lErreurs, "</b> Erreur") + "<br>";
+                pid('TxtStep3').innerHTML += STexte("<b>", lErreurs, "</b> Erreur") + "<br>";
                 // TODO afficher les erreurs rencontrées
             }
         }
@@ -233,11 +248,25 @@ async function EnvoiRequetesFIFO()
 }
 
 //--------------------------------------------------------------------------------------------------
+// Renvoie : [Nombre] + Texte + 's' conditionné par Nombre
+//--------------------------------------------------------------------------------------------------
+function S(nombre, texte, flagNombre = true)
+{
+  let textefinal = "";
+  if (flagNombre)
+    textefinal += nombre + " ";
+  textefinal += texte;
+  if (nombre > 1)
+    textefinal += "s";
+  return (textefinal);
+}
+
+//--------------------------------------------------------------------------------------------------
 // Ajoute un 's' ou non à un texte
 // avantTexte peut servir à ajouter un formatage
-// Exemple S("<b>", second, "</b> secondes")
+// Exemple STexte("<b>", second, "</b> secondes")
 //--------------------------------------------------------------------------------------------------
-function S(avantTexte, nombre, apresTexte)
+function STexte(avantTexte, nombre, apresTexte)
 {
   let textefinal = avantTexte + nombre + apresTexte;
   if (nombre > 1)

@@ -1,4 +1,12 @@
-/* Body */
+/* Polices :
+• -apple-system et BlinkMacSystemFont : ce sont les polices "modernes" propres à iOS et macOS.
+• Segoe UI : c'est la police de Windows depuis Win7.
+• Roboto : c'est la police native d'Android.
+• Helvetica : c'est la police standard "historique" sur tous les appareils Apple (iPhone, Mac).
+  Si pour une raison quelconque la police système moderne n'est pas appelée, Helvetica garantit un rendu propre et professionnel sur iOS.
+• Arial : C'est la police la plus universelle au monde, présente sur virtuellement 100% des PC Windows.
+  C'est la solution de secours si Segoe UI est absente (vieilles versions de Windows).
+*/
 html, body
 {
   overscroll-behavior-y: contain;
@@ -8,7 +16,7 @@ body
 {
   overscroll-behavior-y: contain;
   background-color: white;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-weight: normal;
   font-stretch: normal;
   font-size: 14px;
@@ -93,7 +101,7 @@ body
   margin-bottom: 2px;
   border-radius: 10px;
   background-color: #444;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color: #FFF;
   border: 2px solid #444;
   box-shadow: none;
@@ -103,7 +111,7 @@ body
 {
   width: 100%;
   box-sizing: border-box;
-  font-family: sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   resize: none;
 }
 
@@ -116,7 +124,7 @@ body
   border-radius: 20px;
   display: inline-block;
   background-color: #0F0;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color: black;
   font-size: 14px;
   border: 1px solid #222;
@@ -132,7 +140,7 @@ body
   border-radius: 20px;
   display: inline-block;
   background-color: #008;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color: white;
   font-size: 14px;
   border: 1px solid #222;
@@ -148,7 +156,7 @@ body
   border-radius: 20px;
   display: inline-block;
   background-color: #080;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color: white;
   font-size: 14px;
   border: 1px solid #222;
@@ -164,7 +172,7 @@ body
   border-radius: 20px;
   display: inline-block;
   background-color: purple;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color: white;
   font-size: 14px;
   border: 1px solid #222;
@@ -180,7 +188,7 @@ body
   border-radius: 20px;
   display: inline-block;
   background: #83A;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color: white;
   font-size: 14px;
   border: 1px solid #222;
@@ -196,7 +204,7 @@ body
   border-radius: 20px;
   display: inline-block;
   background-color: #F00;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color: white;
   font-size: 14px;
   border: 1px solid #222;
@@ -212,7 +220,7 @@ body
   border-radius: 20px;
   display: inline-block;
   background-color: #FCC;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color: black;
   font-size: 14px;
   border: 1px solid #222;
@@ -248,7 +256,7 @@ body
 {
   width: 100%;
   box-sizing: border-box;
-  font-family: sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 #DivVersionBarre
@@ -337,7 +345,7 @@ body
   width: 70px;
   border-radius: 10px;
   background-color: #444;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color: #FFF;
   border: 2px solid #444;
   box-shadow: none;

@@ -14,7 +14,7 @@
 /* Taille générale du texte */
 HTML, body
 {
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: 13px;
   scroll-behavior: smooth;
   overflow: hidden;
@@ -120,7 +120,7 @@ HTML, body
 /* Prénom dans la barre du haut */
 #txtPrenom
 {
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: 20px;
   font-weight: normal;
   user-select: none;
@@ -150,7 +150,7 @@ HTML, body
   height: 32px;
   border-radius: 5px;
   width: 80px;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: 13px;
   z-index: 2; /* Boutons User */
   box-shadow: none;
@@ -165,7 +165,7 @@ HTML, body
   height: 32px;
   border-radius: 5px;
   width: 80px;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: 13px;
   z-index: 2; /* Boutons Admin */
   box-shadow: none;
@@ -212,7 +212,7 @@ HTML, body
   display: flex;
   justify-content: center;
   align-items: center;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: 1em;
   cursor: pointer;
   border-radius: 4px;
@@ -354,7 +354,7 @@ HTML, body
   width: 70px;
   border-radius: 10px;
   background-color: #444;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color: #FFF;
   border: 2px solid #444;
   box-shadow: none;
@@ -609,7 +609,7 @@ HTML, body
   position: absolute;
   top: 260px;
   left: 0px;
-  text-align: right;
+  text-align: left;
 }
 
 /* Distance totale */
@@ -619,7 +619,7 @@ HTML, body
   top: 260px;
   width: 60px;
   right: 0px;
-  text-align: left;
+  text-align: right;
 }
 
 /* Commun */
@@ -750,7 +750,7 @@ HTML, body
   padding: 5px 0px;
   margin: 0px;
   background-color: #FFF;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: 11px;
   overflow-y: auto;
   box-sizing: border-box;

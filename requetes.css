@@ -63,13 +63,12 @@
 
 #lstConsultations
 {
-  margin-top: 5px;
+  padding: 0px 5px 20px 5px;
   height: 25vh;
   border: 1px solid #ccc;
   background-color: #f9f9f9;
   overflow-y: auto;
-  padding: 8px;
-  font-size: 0.8em !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   white-space: pre-wrap;
   word-wrap: break-word;
 }

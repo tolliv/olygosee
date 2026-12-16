@@ -19,7 +19,7 @@
   width: 40px;
   box-sizing: border-box;
   border: 1px solid #AAA;
-  font-family: sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color: blue;
   text-align: center;
 }
@@ -33,7 +33,7 @@
   padding-bottom: 10px;
   box-sizing: border-box;
   border: 1px solid #AAA;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color: blue;
   white-space: pre-wrap;
   word-wrap: break-word;
@@ -45,7 +45,7 @@
   width: 100px;
   border-radius: 10px;
   background-color: #444;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: 13px;
   color: white;
   border: 1px solid #222;
@@ -59,7 +59,7 @@
   width: 25px;
   border-radius: 5px;
   background-color: #444;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: 13px;
   color: white;
   border: 1px solid #222;
@@ -89,7 +89,7 @@
   width: 100px;
   box-sizing: border-box;
   border: 1px solid #AAA;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: 13px;
   color: blue;
   text-align: center;
@@ -103,7 +103,7 @@
   width: 70px;
   margin: 0px;
   border-radius: 10px;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: 13px;
   background-color: #444;
   color: white;
@@ -162,7 +162,7 @@
   height: 20px;
   width: 135px;
   color: #00F;
-  font-family: Verdana, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: 13px;
 }
 

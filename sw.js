@@ -68,7 +68,7 @@ self.addEventListener('fetch', (event) =>
         {
           if (traceSw) console.log("SW: tuile récupérée " + event.request.url);
           await tileCache.put(event.request, networkTile.clone());
-          limitCacheSize(TILE_CACHE_NAME, 5000);
+          limitCacheSize(TILE_CACHE_NAME, 10000);
         }
         return (networkTile);
       }

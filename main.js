@@ -95,7 +95,7 @@ async function verifierGlobalDateRef()
       }
 
       // Nouvelle référence détectée sur le serveur
-      const refLocale = "2612.15d";
+      const refLocale = "2612.16a";
       Log("Version locale : " + refLocale + " / " + " Version serveur : " + texteServeur);
       if (refLocale !== texteServeur)
       {
@@ -124,9 +124,12 @@ function IsConnected()
 //--------------------------------------------------------------------------------------------------
 async function Run()
 {
+  // Création nom de domaine
+  getServerSee();
+
   // Affichage du panneau de démarrage
   pid('PanStatusSeeText').innerHTML = "";
-  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.15d</small>");
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.16a</small>");
   AjouteTexteChargement("<br><br>");
 
   // Lit les paramètres depuis le local storage
@@ -160,15 +163,17 @@ async function copierDansPressePapier(texte)
 }
 
 //--------------------------------------------------------------------------------------------------
-// Ajoute un 's' ou non à un texte
+// Renvoie : [Nombre] + Texte + 's' conditionné par Nombre
 //--------------------------------------------------------------------------------------------------
-function S(nombre, texte)
+function S(nombre, texte, flagNombre = false)
 {
-  let textefinal = nombre;
-  textefinal += " " + texte;
+  let textefinal = "";
+  if (flagNombre)
+    textefinal += nombre + " ";
+  textefinal += texte;
   if (nombre > 1)
     textefinal += "s";
-  return(textefinal);
+  return (textefinal);
 }
 
 //--------------------------------------------------------------------------------------------------
