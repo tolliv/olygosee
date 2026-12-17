@@ -34,7 +34,7 @@ async function AfficherEcranParamSee()
   });
 
   // Version
-  pid('txtVersion').innerHTML = "Version : <b>2612.17a</b>";
+  pid('txtVersion').innerHTML = "Version : <b>2612.17c</b>";
 
   // Flag pour savoir si on doit rafraichir quand on désactive le menu Admin
   gDoitEtreRafraichi = false;
@@ -96,7 +96,7 @@ async function ButParamSeeValiderClick()
   localStorage.setItem('OlySee_NomSecondaire3', pid('TxtTitreIdSecondaire3').innerHTML);
 
   const lCode = pid('TxtCodeConfidentiel').value;
-  localStorage.setItem('OlySee_CodeConfidentiel', lCode);
+  localStorage.setItem('TxtCodeConfidentiel', lCode);
 
   // Ferme tous les panels
   FermeTousLesPanels();
@@ -166,7 +166,7 @@ async function LitParametresSee()
   const lineParams = new URLSearchParams(queryString);
 
   // Code confidentiel
-  const lCode = localStorage.getItem('OlySee_CodeConfidentiel') ?? "";
+  const lCode = localStorage.getItem('TxtCodeConfidentiel') ?? "";
   pid('TxtCodeConfidentiel').value = lCode;
   VerifierCodeConfidentiel();
 
@@ -184,7 +184,7 @@ async function LitParametresSee()
   if (lIdValue.length > 0)
     ID = lIdValue;
 
-  // Lecture de l'ID passé en paramètre (prioritaire)
+  // Lecture de l'ID passé en paramètre (prioritaire car c'est le lien famille)
   if (lineParams.has("id"))
   {
     ID = lineParams.get("id");
@@ -378,7 +378,7 @@ async function VerifierCodeConfidentiel()
     // Code vide
     if (lValue == "")
     {
-      pid('TxtTestCode').innerHTML = "Erreur : Code vide";
+      pid('TxtTestCode').innerHTML = "Erreur de Code";
       // TODO pid('TxtTitreIdPrincipal').innerHTML = "Non renseigné";
       pid('PanCommandesAdmin').style.display = 'none';
       break;

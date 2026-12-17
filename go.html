@@ -80,18 +80,31 @@
 
   <!-- Cloud -->
   <div style='font-size: 1.2em;'><b>Paramètres Cloud</b></div>
-  <label for='TxtID'>ID</label>
-  <input id='TxtID' name='olygo_id' type='text  ' autocomplete='on' placeholder="">
-  <div style='height: 5px;'></div>
-  <button id='ButTesterID' class='classBoutonParamGo' onclick='ButTesterIDClick()'>Tester</button> <span id='txtResultatTestID'></span>
-  <div style='height: 5px;'></div>
-  <button id='ButCopierID' class='classBoutonParamGo' onclick='ButCopierIDClick()' style='display: in-line;'>Copier ID</button> <span id='txtResultatCopierID'></span><br>
-  <div style='height: 5px;'></div>
+
+  <button id='ButPanIdPrincipal' onclick='TogglePanId("Principal")'>+</button>
+  ID Principal
+  <span id='TxtTitreIdPrincipal'></span>
+  <div id='panIdPrincipal' style='display: none;'>
+    <textarea type='texte' id='TxtIdPrincipal'></textarea><br>
+    <button id='ButTesterIdPrincipal' class='classBoutonParamGo' onclick='ButTesterIDClick()'>Tester</button> <span id='txtResultatTestID'></span>
+    <div style='height: 10px;'></div>
+  </div>
+  <br>
+  <div style='height: 10px;'></div>
   <button id='ButCopierLien' class='classBoutonParamGo' onclick='ButCopierLienClick()' style='display: in-line;'>Copier Lien</button> <span id='txtResultatCopierLien'></span><br>
   <div style='height: 10px;'></div>
 
+  <!-- Code confidentiel -->
+  <div style='font-size: 1.2em;'><b>Code confidentiel</b></div>
+  <div style='height: 5px;'></div>
+  <input class='classAdminInput' type="text" id='TxtCodeConfidentiel'>
+  <button id='ButVerifierCodeConfidentiel' onclick='ButVerifierCodeConfidentielClick()'>Vérifier</button>
+  <span id='TxtTestCode' class='classAdminTest'></span>
+  <div style='height: 15px;'></div>
+
   Synchronisation automatique <input type='checkbox' id='ChkSynchronisation' checked><br>
   &nbsp;<small><i>Concerne MSG, ROUTE et les Emplacements météo</i></small>
+
   <!----------------- Séparateur ------------------------------------------------->
   <div style='height: 14px; border-bottom: 1px solid #CCC;margin-bottom: 15px;'></div>
 

@@ -25,11 +25,11 @@ document.addEventListener('DOMContentLoaded', async function()
   sPlateforme = getPlatform();
 
   // Dans écran PARAM
-  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.17a</b>";
+  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.17c</b>";
   pid('TxtPlateforme').innerHTML= "Plateforme  : <b>" + sPlateforme + "</b>";
 
   // Dans écran HOME
-  pid('TxtVersionActuelle').innerHTML = "Version 2612.17a";
+  pid('TxtVersionActuelle').innerHTML = "Version 2612.17c";
 
   // Affichage de l'écran HOME
   AfficherEcranHOME();
@@ -109,29 +109,41 @@ function getPlatform()
 //--------------------------------------------------------------------------------------------------
 function butChoixClicked(choix)
 {
-  // Flag de Simulation de géolocalisation
-  if (pid('ChkSimulation').checked)
+  const txtResult = pid('TxtTestCode').innerHTML;
+  console.log("txtResult = " + txtResult);
+  if (txtResult == "OK")
   {
-    console.log("Mode Simulation activé");
+    // Flag de Simulation de géolocalisation
+    if (pid('ChkSimulation').checked)
+    {
+      console.log("Mode Simulation activé");
+    }
+
+    switch(choix)
+    {
+      case "BOUTON1":
+        Localisation(choix, pid('ButActiviteDebut'));
+        break;
+      case "BOUTON2":
+        Localisation(choix, pid('ButPosition'));
+        break;
+      case "BOUTON3":
+        Localisation(choix, pid('ButBivouac'));
+        break;
+      case "BOUTON4":
+        Localisation(choix, pid('ButActiviteFin'));
+        break;
+      case "MEMO":
+        Localisation(choix, pid('ButMemo'));
+        break;
+    }
   }
 
-  switch(choix)
+  // Pas de le droit d'envoyer les messages
+  else
   {
-    case "BOUTON1":
-      Localisation(choix, pid('ButActiviteDebut'));
-      break;
-    case "BOUTON2":
-      Localisation(choix, pid('ButPosition'));
-      break;
-    case "BOUTON3":
-      Localisation(choix, pid('ButBivouac'));
-      break;
-    case "BOUTON4":
-      Localisation(choix, pid('ButActiviteFin'));
-      break;
-    case "MEMO":
-      Localisation(choix, pid('ButMemo'));
-      break;
+    AfficherAlerte("Vérifier vos<br>informations de connexion<br>dans les paramètres.", '5px solid #F00', false);
+    AfficheBoutonFermer();
   }
 }
 

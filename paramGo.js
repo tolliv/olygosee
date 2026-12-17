@@ -51,7 +51,8 @@ function ButParamValiderClick()
   else if  (pid('RadIcon').checked) lModele = 3;
   else if  (pid('RadEcmwf').checked) lModele = 4;
 
-  localStorage.setItem('TxtID', pid('TxtID').value);
+  localStorage.setItem('TxtID', pid('TxtIdPrincipal').value);
+  localStorage.setItem('TxtCodeConfidentiel', pid('TxtCodeConfidentiel').value);
   localStorage.setItem('Synchronisation', (pid('ChkSynchronisation').checked?"1":"0"));
   localStorage.setItem('Precision', pid('TxtPrecision').value);
   localStorage.setItem('TempsMaxLocalisation', pid('TxtTempsMaxLocalisation').value);
@@ -78,7 +79,7 @@ async function LitParametres()
   //----- Paramètres Cloud -----
 
   param = localStorage.getItem('TxtID') ?? "";
-  pid('TxtID').value = param;
+  pid('TxtIdPrincipal').value = param;
 
   if (param != "")
   {
@@ -95,6 +96,12 @@ async function LitParametres()
     USER = "";
   }
 
+  // Code confidentiel
+  const lCode = localStorage.getItem('TxtCodeConfidentiel') ?? "";
+  pid('TxtCodeConfidentiel').value = lCode;
+  VerifierCodeConfidentiel();
+
+  // Paramètres synchronisation -----
   param = localStorage.getItem('Synchronisation') ?? "1";
   pid('ChkSynchronisation').checked = (param=="1"?true:false);
 
@@ -194,28 +201,6 @@ function changerTaillePoliceZoneSaisieQuery(NomClasse, nouvelleTaille)
 }
 
 //-------------------------------------------------------
-// Copier l'ID dans le presse-papier
-//-------------------------------------------------------
-async function ButCopierIDClick()
-{
-  BoutonEtat('ButCopierID', 'actif');
-  const lID = pid('TxtID').value;
-  try
-  {
-    await navigator.clipboard.writeText(lID);
-    await sleep(300);
-    pid('txtResultatCopierID').innerHTML = "ID copié";
-  }
-  catch (err)
-  {
-    console.error("Erreur lors de la copie : ", err);
-    await sleep(300);
-  }
-
-  BoutonEtat('ButCopierID', 'inactif');
-}
-
-//-------------------------------------------------------
 // Copier l'adresse complète dans le presse-papier
 //-------------------------------------------------------
 async function ButCopierLienClick()
@@ -243,7 +228,7 @@ async function ButCopierLienClick()
 function CreeLienOlySeeFamille()
 {
   let lLien = "";
-  const lTxtID = pid('TxtID').value;
+  const lTxtID = pid('TxtIdPrincipal').value;
   if (lTxtID != "")
     lLien = gServerSee + "see.html?id=" + lTxtID;
   return (lLien);
@@ -255,7 +240,7 @@ function CreeLienOlySeeFamille()
 async function CreeIDOlySeeAdmin()
 {
   let lID = "";
-  const lTxtID = pid('TxtID').value;
+  const lTxtID = pid('TxtIdPrincipal').value;
   if (lTxtID != "")
   {
     const lRetDecode = await decodeSupabaseConfig(lTxtID);
@@ -269,14 +254,14 @@ async function CreeIDOlySeeAdmin()
 //-------------------------------------------------------
 async function ButTesterIDClick()
 {
-  BoutonEtat('ButTesterID', 'actif');
+  BoutonEtat('ButTesterIdPrincipal', 'actif');
   pid('txtResultatTestID').innerHTML = "En cours...";
 
   // Boucle unique
   do
   {
     // On Récupère l'ID du champ
-    const ID = pid('TxtID').value;
+    const ID = pid('TxtIdPrincipal').value;
     if (ID == "")
     {
       await sleep(300);
@@ -337,7 +322,7 @@ async function ButTesterIDClick()
     pid('txtResultatTestID').innerHTML = 'OK : "Suivi de <b>' + lPrenom + '</b>"';
 
   } while (0);
-  BoutonEtat('ButTesterID', 'inactif');
+  BoutonEtat('ButTesterIdPrincipal', 'inactif');
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -555,4 +540,81 @@ async function ButReinstallerClick()
 
   // Correction : on remet le bouton Réinstaller en inactif (votre code avait 'ButEffacerCache')
   BoutonEtat('ButReinstaller', 'inactif');
+}
+
+//-------------------------------------------------------
+// Ouvre ou ferme le panel de l'ID
+//-------------------------------------------------------
+function TogglePanId(suffix)
+{
+  const butPlus = 'ButPanId' + suffix;
+  const pan = document.getElementById('panId' + suffix);
+  const but = document.getElementById('ButPanId' + suffix);
+
+  if (pan && but)
+  {
+    if (pan.style.display === 'none' || pan.style.display === '')
+    {
+      pan.style.display = 'block';
+      but.innerText = '-';
+    }
+    else
+    {
+      pan.style.display = 'none';
+      but.innerText = '+';
+    }
+  }
+}
+
+//-------------------------------------------------------
+// Validation du code confidentiel
+//-------------------------------------------------------
+//----- Via le bouton -----
+async function ButVerifierCodeConfidentielClick()
+{
+  BoutonEtat('ButVerifierCodeConfidentiel', 'actif');
+  VerifierCodeConfidentiel();
+  await sleep(500);
+  BoutonEtat('ButVerifierCodeConfidentiel', 'inactif');
+}
+
+//----- Fonction directe -----
+async function VerifierCodeConfidentiel()
+{
+  const lId = pid('TxtIdPrincipal').value;
+  const lCode = pid('TxtCodeConfidentiel').value;
+  const lValue = Number(lCode);
+  const lRetDecode = await decodeSupabaseConfig(lId);
+
+  pid('TxtTestCode').innerHTML = "Vérification en cours ..";
+
+  // Boucle unique
+  do
+  {
+    // ID mauvais
+    if (lRetDecode.url == "")
+    {
+      pid('TxtTestCode').innerHTML = "Erreur : ID invalide";
+      break;
+    }
+
+    // Code vide
+    if (lValue == "")
+    {
+      pid('TxtTestCode').innerHTML = "Erreur de Code";
+      break;
+    }
+
+    // Code mauvais
+    if (lValue != lRetDecode.usr)
+    {
+      pid('TxtTestCode').innerHTML = "Erreur : mauvais Code";
+      break;
+    }
+
+    // Tout est OK
+    pid('TxtTestCode').innerHTML = "OK";
+  } while(0);
+
+   BoutonEtat('ButVerifierCodeConfidentiel', 'inactif');
 }
