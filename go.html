@@ -114,12 +114,14 @@
   Seuil de précision <input class='ZoneParamSaisie' type='text' id='TxtPrecision' value='15'> mètres max.<br>
     <div style='height: 10px;'></div>
   Temps de géolocalisation <input class='ZoneParamSaisie' type='text' id='TxtTempsMaxLocalisation' value='30'> secondes max.<br>
-    <div style='height: 10px;'></div>
-  Simulation géolocalisation <input type='checkbox' id='ChkSimulation'><br>
-  lat,lon = <input class='ZoneParamSaisie' type='text' id='TxtCoordonnees' value="48.85826187,2.29449563"><br>
   <div style='height: 5px;'></div>
   <button id="ButTesterGeoloc" class='classBoutonParamGo' onclick="ButTesterGeolocClick()">Tester</button> <span id='txtResultatTestGeoloc'></span>
   <div style='height: 5px;'></div>
+
+    <div style='height: 10px;'></div>
+  Simulation géolocalisation <input type='checkbox' id='ChkSimulation'><br>
+  lat,lon = <input style='align-text: left;' class='ZoneParamSaisie' type='text' id='TxtCoordonnees' value="48.85826187,2.29449563"><br>
+  <small><i>La simulation force ces coordonnées à la place des valeurs données par le GPS.</i></small>
 
   <!----------------- Séparateur ------------------------------------------------->
   <div style='height: 14px; border-bottom: 1px solid #CCC;margin-bottom: 15px;'></div>
@@ -150,6 +152,13 @@
   <!----------------- Séparateur ------------------------------------------------->
   <div style='height: 14px; border-bottom: 1px solid #CCC;margin-bottom: 15px;'></div>
 
+  <div style='font-size: 1.2em;'><b>Cartographie</b></div>
+  <div id='TxtCacheTuiles'>Tuiles en mémoire</div>
+  <button id='ButEffacerCache' class='classBoutonParamGo' onclick='ButEffacerCacheClick()'>Effacer</button> <span id='TxtResultatEffacerCache'></span>
+
+  <!----------------- Séparateur ------------------------------------------------->
+  <div style='height: 14px; border-bottom: 1px solid #CCC;margin-bottom: 15px;'></div>
+
   <!-- Informations -->
   <div style='font-size: 1.2em;'><b>Informations système</b></div>
   <div id='TxtPlateforme'>Plateforme</div>
@@ -163,14 +172,6 @@
   <br>
   Dans les cas où l'installation semble erronnée, vous pouvez l'installer à nouveau en supprimant le cache.<br>
   <button id='ButReinstaller' class='classBoutonParamGo' onclick='ButReinstallerClick()'>Réinstaller</button> <span id='TxtResultatReinstaller'></span>
-
-  <!----------------- Séparateur ------------------------------------------------->
-  <div style='height: 14px; border-bottom: 1px solid #CCC;margin-bottom: 15px;'></div>
-
-  <div style='font-size: 1.2em;'><b>Cartographie</b></div>
-  <div id='TxtCacheTuiles'>Tuiles</div>
-  <button id='ButEffacerCache' class='classBoutonParamGo' onclick='ButEffacerCacheClick()'>Effacer</button> <span id='TxtResultatEffacerCache'></span>
-
 
 </div>
 

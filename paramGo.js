@@ -434,7 +434,7 @@ function CountTiles()
     .then(keys =>
     {
       // Une fois les clés récupérées, on met à jour l'interface
-      pid('TxtCacheTuiles').innerHTML = "Tuiles : <b>" + keys.length + "</b> tuiles en mémoire";
+      pid('TxtCacheTuiles').innerHTML = "Tuiles : <b>" + S(keys.length, "</b> tuile") + " en mémoire";
     })
     .catch(error =>
     {
