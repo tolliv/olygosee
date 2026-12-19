@@ -14,7 +14,7 @@ let gDemandeAnnulation = false;
 //--------------------------------------------------------------------------------------------------
 // Afficher l'écran scrTrait
 // Demande la localisation
-// pChoix = "BOUTON1", "BOUTON2", "BOUTON3", "BOUTON4", "MEMO"
+// pChoix = "BOUTON1", "BOUTON2", "BOUTON3", "BOUTON4", "BOUTON5", "MEMO"
 //--------------------------------------------------------------------------------------------------
 async function Localisation(pChoix, choixBouton)
 {
@@ -103,7 +103,7 @@ async function Localisation(pChoix, choixBouton)
       pid("Step1").style.backgroundColor = ColOK;
       pid('TxtStep1').innerHTML = STexte("<b>Localisation</b> (", lRestant, "s restante") + ")<br>";
       pid('TxtStep1').innerHTML+= "précision = <b>"+ gGeoAccuracy + "m</b> (seuil = "+iSeuilPrecision+"m)<br>";
-      pid('TxtStep1').innerHTML+= "Lat,Lon = " + gGeoLatitude + " , " + gGeoLongitude + "<br>";
+      pid('TxtStep1').innerHTML+= "Lat,Lon = " + gGeoLatitude.toFixed(6) + " , " + gGeoLongitude.toFixed(6) + "<br>";
       pid('TxtStep1').innerHTML+= "Altitude = " + gGeoAltitude + "m";
 
       // Temps d'attente pour annuler
@@ -153,7 +153,8 @@ async function Localisation(pChoix, choixBouton)
     if (pChoix=="BOUTON2")  lLigne2 += "Position";
     if (pChoix=="BOUTON3")  lLigne2 += "Bivouac";
     if (pChoix=="BOUTON4")  lLigne2 += "Fin";
-    if (pChoix=="MEMO")  lLigne2 += "Mémo";
+    if (pChoix=="BOUTON5")  lLigne2 += "Repas";
+    if (pChoix=="MEMO")     lLigne2 += "Mémo";
     lLigne2 += "\n";
 
     // Supprime tous les \n à la fin du message
@@ -191,6 +192,7 @@ async function Localisation(pChoix, choixBouton)
       if (pChoix=="BOUTON2")  lNewReq.poi = 2;
       if (pChoix=="BOUTON3")  lNewReq.poi = 3;
       if (pChoix=="BOUTON4")  lNewReq.poi = 4;
+      if (pChoix=="BOUTON5")  lNewReq.poi = 5;
 
       // Remplacer \n par <br>
       const lMessageBR = lMessage.replace(/\n/g, '<br>');
@@ -201,7 +203,8 @@ async function Localisation(pChoix, choixBouton)
       pid("TxtStep2").innerHTML += "Requête mémorisée<br>";
 
       // Envoi des requêtes mémorisées
-      EnvoiRequetesFIFO();
+      if (0) // 0:DEBUG 1:RELEASE
+        EnvoiRequetesFIFO();
       pid("Step2").style.backgroundColor = ColOK;
     }
 

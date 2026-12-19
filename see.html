@@ -231,13 +231,29 @@
 
         <!-- Séparation -->
         <div style='height: 1px;border-bottom: 1px solid #CCC;margin-top: 20px;margin-bottom: 10px;'></div>
+        <div style='font-size: 1.2em;'><b>Création d'un GPX</b></div>
+        <div style='height: 5px;'></div>
+        <span class='classAdminInfo' id='txtAdminPositions'>Positions seules</span>
+        <button id='ButAdminTelechargerPositions' class='classAdminBouton' onclick='ButAdminTelechargerPositionsClick()'>Téléchar.</button>
+        <span id='TxtTestTelechargerPositions' class='classAdminTest'></span>
+        <div style='height: 5px;'></div>
+        <span class='classAdminInfo' id='txtAdminItineraire'>Itineraire seul</span>
+        <button id='ButAdminTelechargerItineraire' class='classAdminBouton' onclick='ButAdminTelechargerItineraireClick()'>Téléchar.</button>
+        <span id='TxtTestTelechargerItineraire' class='classAdminTest'></span>
+        <div style='height: 5px;'></div>
+        <span class='classAdminInfo' id='txtAdminNbPositions'>Itinéraire + Positions</span>
+        <button id='ButAdminTelechargerPosIti' class='classAdminBouton' onclick='ButAdminTelechargerPosItiClick()'>Téléchar.</button>
+        <span id='TxtTestTelechargerPosIti' class='classAdminTest'></span>
+
+        <!-- Séparation -->
+        <div style='height: 1px;border-bottom: 1px solid #CCC;margin-top: 20px;margin-bottom: 10px;'></div>
         <div style='font-size: 1.2em;'><b>Consultations</b></div>
         <div style='height: 5px;'></div>
         <span class='classAdminInfo' id='txtAdminNbConsultations' style='color: #00F;'>0 consultation</span>
         <button id='butAdminEffacerToutesConsultations' class='classAdminBouton' onclick='ButAdminEffacerToutesConsultationsClick()'>Effacer</button>
         <span id='TxtTestEffacerConsultations' class='classAdminTest'></span>
         <div style='height: 5px;'></div>
-        <div style='font-size: 0.9em;'><i>(Consultations faites par la Famille)</i></div>
+        <div style='font-size: 0.9em;'><i>Consultations faites par la Famille</i></div>
 
         <!-- Séparation -->
         <div style='height: 1px;border-bottom: 1px solid #CCC;margin-top: 20px;margin-bottom: 10px;'></div>
@@ -247,7 +263,7 @@
         <button id='butAdminEffacerTout' onclick='ButAdminEffacerToutClick()'>Effacer</button>
         <span id='TxtTestEffacerTout' class='classAdminTest'></span>
         <div style='height: 5px;'></div>
-        <div style='font-size: 0.9em;'><i>(Prénom, Itinéraire, Positions, Consultations)</i></div>
+        <div style='font-size: 0.9em;'><i>Efface Prénom, Itinéraire, Positions, Consultations.</i></div>
         <!-- Séparation -->
         <div style='height: 1px;border-bottom: 1px solid #CCC;margin-top: 20px;margin-bottom: 10px;'></div>
       </div>
@@ -266,15 +282,16 @@
   <!----- CONTAINER BOTTOM ------------------------------------------------------------------------>
   <div id='panBottomContainer'>
     <div id='spanLegendes'>
-      <span><b>Légende</b>&nbsp;&nbsp;</span>
       <img id='imgLegendeDebut'>
       <span>&nbsp;Début&nbsp;&nbsp;&nbsp;</span>
       <img id='imgLegendePosition'>
       <span>&nbsp;Position&nbsp;&nbsp;&nbsp;</span>
+      <img id='imgLegendeRepas'>
+      <span>&nbsp;Repas&nbsp;&nbsp;&nbsp;</span>
       <img id='imgLegendeBivouac'>
       <span>&nbsp;Bivouac&nbsp;&nbsp;&nbsp;</span>
       <img id='imgLegendeFin'>
-      <span>&nbsp;Fin</span>
+      <span>&nbsp;<Fin></Fin></span>
     </div>
   </div>
 

@@ -91,10 +91,10 @@ if ('serviceWorker' in navigator)
       // Si aucun cache applicatif n'existe encore (premier lancement), on met en cache la version courante
       const cacheNames = await caches.keys();
       const hasAppCache = cacheNames.some((name) => name.startsWith(APP_CACHE_PREFIX));
-      const VERSION = "2612.18b";
+      const VERSION = "2612.19c";
       if (!hasAppCache && typeof VERSION !== "undefined" && VERSION)
       {
-        console.log("Première installation pour la version : 2612.18b");
+        console.log("Première installation pour la version : 2612.19c");
         await TelechargerEtVerifierCache(VERSION, ASSETS);
       }
 
@@ -116,9 +116,9 @@ async function VerifierMiseAJour()
   if (IsConnected())
   {
     const lRet = await LireHistoryVersionDistante();
-    console.log("Version actuelle = 2612.18b , version distante = " + lRet.version);
+    console.log("Version actuelle = 2612.19c , version distante = " + lRet.version);
 
-    if ((lRet.version != "") && (lRet.version != "2612.18b"))
+    if ((lRet.version != "") && (lRet.version != "2612.19c"))
     {
       gMustBeUpdated = true;
       gVersionDistante = lRet.version;
@@ -129,7 +129,7 @@ async function VerifierMiseAJour()
   }
   else
   {
-    console.log("Version actuelle / distante : 2612.18b / (hors réseau)");
+    console.log("Version actuelle / distante : 2612.19c / (hors réseau)");
   }
 }
 

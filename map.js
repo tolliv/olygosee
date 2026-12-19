@@ -9,10 +9,12 @@ var IconeDebut;
 var IconePosition;
 var IconeBivouac;
 var IconeFin;
+var IconeRepas;
 var IconeRattDebut;
 var IconeRattPosition;
 var IconeRattBivouac;
 var IconeRattFin;
+var IconeRattRepas;
 
 
 //--------------------------------------------------------------------------------------------------
@@ -101,6 +103,21 @@ function createStaticIcons()
   const iconUrlRattFin = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgStringRattFin)));
   IconeRattFin = L.icon({
     iconUrl: iconUrlRattFin,
+    iconSize: [10, 10],
+    iconAnchor: [5, 5],
+    popupAnchor: [0, -5],
+  });
+
+  //----- 5:Repas -----
+  const svgStringRattRepas = `
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="10" height="10">
+    <circle cx="5" cy="5" r="5" fill="#000" />
+    <circle cx="5" cy="5" r="2" fill="#F70" />
+  </svg>`.trim();
+
+  const iconUrlRattRepas = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgStringRattRepas)));
+  IconeRattRepas = L.icon({
+    iconUrl: iconUrlRattRepas,
     iconSize: [10, 10],
     iconAnchor: [5, 5],
     popupAnchor: [0, -5],
@@ -470,6 +487,8 @@ function AffichePositions()
         iconRattachement = IconeRattBivouac;
       else if (pos.poi == 4)
         iconRattachement = IconeRattFin;
+      else if (pos.poi == 5)
+        iconRattachement = IconeRattRepas;
       else
         iconRattachement = IconeRattPosition;
 
@@ -494,8 +513,10 @@ function AffichePositions()
           iconChoisie = IconeBivouac;
         else if (pos.poi == 4)
           iconChoisie = IconeFin;
+        else if (pos.poi == 5)
+          iconChoisie = IconeRepas;
         else
-        iconChoisie = IconePosition;
+          iconChoisie = IconePosition;
         const marker = L.marker([pos.lat, pos.lon], {icon:iconChoisie}).addTo(map);
 
         // Prend en compte les markers dans les limites

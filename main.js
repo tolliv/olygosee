@@ -95,7 +95,7 @@ async function verifierGlobalDateRef()
       }
 
       // Nouvelle référence détectée sur le serveur
-      const refLocale = "2612.18b";
+      const refLocale = "2612.19c";
       Log("Version locale : " + refLocale + " / " + " Version serveur : " + texteServeur);
       if (refLocale !== texteServeur)
       {
@@ -129,7 +129,7 @@ async function Run()
 
   // Affichage du panneau de démarrage
   pid('PanStatusSeeText').innerHTML = "";
-  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.18b</small>");
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.19c</small>");
   AjouteTexteChargement("<br><br>");
 
   // Lit les paramètres depuis le local storage
@@ -213,7 +213,7 @@ async function AfficheMain()
     AjouteTexteChargement(C_OR + " Chargement de l'itinéraire..");
     await LectureNomItinéraire();
     Log("Nom itinéraire = " + gNomItineraire);
-    pid('txtNomItineraire').innerHTML = "Itinéraire <b>" + gNomItineraire + "</b>";
+    AfficheNomItineraire();
     pid('txtNomItineraire').style.display = 'block';
     const lRetChargement = await ChargementItineraire();
     RemplaceTexteChargement(C_OK + " Chargement de l'itinéraire" + C_DIV);
@@ -256,6 +256,14 @@ async function AfficheMain()
 function AffichePrenom()
 {
   pid('txtPrenom').innerHTML = "<small>Suivi de </small><b>" + gPrenom + "</b>";
+}
+
+//--------------------------------------------------------------------------------------------------
+// Affiche nom itinéraire
+//--------------------------------------------------------------------------------------------------
+function AfficheNomItineraire()
+{
+  pid('txtNomItineraire').innerHTML = "Itinéraire <b>" + gNomItineraire + "</b>";
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -848,7 +856,7 @@ function AfficheRattachements()
 // 'partial' : tout sauf l'itinéraire
 // 'all'     : tout y compris l'itinéraire
 //--------------------------------------------------------------------------------------------------
-async function ButMenuSeeRafraichirClick(pMode)
+async function SeeRafraichir(pMode)
 {
   // Uniquement si pas en cours
   if (gRafraichirEnCours == false)
@@ -868,6 +876,7 @@ async function ButMenuSeeRafraichirClick(pMode)
     pid('imgCurseur').style.left = '0%';
     pid('imgCurseur').style.opacity = '0';
 
+    pid('spanLienDateHeure').style.opacity = '0';
     pid('panDateHeure').style.opacity = '0';
     pid('progressionParcourue').style.width = '0%';
     pid('txtDistanceParcourue').innerHTML = "";
@@ -924,6 +933,7 @@ async function ButMenuSeeRafraichirClick(pMode)
         const lRetChargementPositions  = await ChargementPositions();
       }
     }
+    AfficheNomItineraire();
 
     if (gItineraire.length > 0) CalculeDistanceTotaleEtParcourue();
     if (gItineraire.length > 0) AfficheRattachements();
@@ -998,11 +1008,12 @@ function CreationMarqueurs()
 {
   const lettre = gPrenom[0];
 
-  // Icones dynamiques
+  // Icones dynamiques                            Texte   Fond
   IconeDebut =         createDynamicIcon(lettre, '#000', '#0F0');
   IconeFin =           createDynamicIcon(lettre, '#FFF', '#F00');
   IconePosition =      createDynamicIcon(lettre, '#FFF', '#008');
   IconeBivouac =       createDynamicIcon(lettre, '#FFF', '#83A');
+  IconeRepas =         createDynamicIcon(lettre, '#000', '#9DF');
 
   // Icones statiques
   createStaticIcons();
@@ -1019,6 +1030,10 @@ function CreationMarqueurs()
   pid('imgLegendePosition').src = IconePosition.options.iconUrl;
   pid('imgLegendePosition').style.width = '20px';
   pid('imgLegendePosition').style.height = '20px';
+
+  pid('imgLegendeRepas').src = IconeRepas.options.iconUrl;
+  pid('imgLegendeRepas').style.width = '20px';
+  pid('imgLegendeRepas').style.height = '20px';
 
   pid('imgLegendeBivouac').src = IconeBivouac.options.iconUrl;
   pid('imgLegendeBivouac').style.width = '20px';

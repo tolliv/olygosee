@@ -25,11 +25,11 @@ document.addEventListener('DOMContentLoaded', async function()
   sPlateforme = getPlatform();
 
   // Dans écran PARAM
-  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.18b</b>";
+  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.19c</b>";
   pid('TxtPlateforme').innerHTML= "Plateforme  : <b>" + sPlateforme + "</b>";
 
   // Dans écran HOME
-  pid('TxtVersionActuelle').innerHTML = "Version 2612.18b";
+  pid('TxtVersionActuelle').innerHTML = "Version 2612.19c";
 
   // Affichage de l'écran HOME
   AfficherEcranHOME();
@@ -132,6 +132,9 @@ function butChoixClicked(choix)
         break;
       case "BOUTON4":
         Localisation(choix, pid('ButActiviteFin'));
+        break;
+      case "BOUTON5":
+        Localisation(choix, pid('ButRepas'));
         break;
       case "MEMO":
         Localisation(choix, pid('ButMemo'));

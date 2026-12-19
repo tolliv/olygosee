@@ -147,7 +147,7 @@ body
   box-shadow: none;
 }
 
-#ButHorsIti
+#ButRepas
 {
   width: 90px;
   padding: 10px;
@@ -155,25 +155,9 @@ body
   box-sizing: border-box;
   border-radius: 20px;
   display: inline-block;
-  background-color: #080;
+  background-color: #9DF;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: white;
-  font-size: 14px;
-  border: 1px solid #222;
-  box-shadow: none;
-}
-
-#ButVariante
-{
-  width: 90px;
-  padding: 10px;
-  margin: 5px;
-  box-sizing: border-box;
-  border-radius: 20px;
-  display: inline-block;
-  background-color: purple;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: white;
+  color: black;
   font-size: 14px;
   border: 1px solid #222;
   box-shadow: none;
@@ -267,6 +251,8 @@ body
   right: 0px;
   width: 100%;
   height: 18px;
+  background-color: #FFF;
+  border: 1px solid #EEE;
   text-align: center;
   font-size: 0.9em;
 }

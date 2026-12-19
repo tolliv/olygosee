@@ -34,7 +34,7 @@ async function AfficherEcranParamSee()
   });
 
   // Version
-  pid('txtVersion').innerHTML = "Version : <b>2612.18b</b>";
+  pid('txtVersion').innerHTML = "Version : <b>2612.19c</b>";
 
   // Flag pour savoir si on doit rafraichir quand on désactive le menu Admin
   gDoitEtreRafraichi = false;
@@ -124,7 +124,7 @@ async function ButParamSeeValiderClick()
 
     // On relit les paramètres depuis le localStorage pour le traitement
     await LitParametresSee();
-    await ButMenuSeeRafraichirClick("all");
+    await SeeRafraichir("all");
   }
 }
 
@@ -410,6 +410,153 @@ function ChampModifie()
   gDoitEtreRafraichi = true;
 }
 
+//-------------------------------------------------------
+// Téléchargement des positions seules
+//-------------------------------------------------------
+function ButAdminTelechargerPositionsClick()
+{
+  if (IsConnected)
+  {
+    if (gPositions.length == 0)
+    {
+      // TODO
+    }
+    else
+    {
+      CreeGpxPositions();
+    }
+  }
+}
+
+//-------------------------------------------------------
+// Téléchargement de l'itinéraire seul
+//-------------------------------------------------------
+function ButAdminTelechargerItineraireClick()
+{
+  if (IsConnected)
+  {
+    if (gItineraire.length == 0)
+    {
+      // TODO
+    }
+    else
+    {
+      CreeGpxItineraire(gNomItineraire);
+    }
+  }
+}
+
+//-------------------------------------------------------
+// Téléchargement de l'itinéraire et des positions
+//-------------------------------------------------------
+function ButAdminTelechargerPosItiClick()
+{
+  if (IsConnected)
+  {
+  }
+}
+
+//-------------------------------------------------------
+// Génère et télécharge un fichier GPX contenant toutes les positions de gPositions
+// Chaque position est enregistrée comme un marqueur (WayPoint <wpt>)
+//-------------------------------------------------------
+function CreeGpxPositions()
+{
+  if (!gPositions || gPositions.length === 0) return;
+
+  // En-tête du fichier GPX
+  let gpx = `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="OlySee" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Export Positions</name>
+    <time>${new Date().toISOString()}</time>
+  </metadata>`;
+
+  // Ajout de chaque position en tant que Waypoint (<wpt>)
+  gPositions.forEach((pos, index) => {
+    // On utilise <wpt> pour créer des marqueurs individuels
+    gpx += `
+  <wpt lat="${pos.lat}" lon="${pos.lon}">
+    <ele>${pos.alt || 0}</ele>
+    <time>${pos.date || ''}</time>
+    <name>Point ${index + 1}</name>
+    <desc>${pos.msg || ''}</desc>
+  </wpt>`;
+  });
+
+  // Fermeture de la balise racine
+  gpx += `
+</gpx>`;
+
+  // Création du Blob et téléchargement
+  const blob = new Blob([gpx], { type: 'application/gpx+xml' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  // Nom du fichier
+  const lNom = gPositions[0].date;
+  link.href = url;
+  link.download = `positions_${lNom}.gpx`;
+
+  // Déclenchement du téléchargement
+  document.body.appendChild(link);
+  link.click();
+
+  // Nettoyage
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+//-------------------------------------------------------
+// Génère et télécharge un fichier GPX contenant l'itinéraire
+//-------------------------------------------------------
+function CreeGpxItineraire(pNom)
+{
+  // En-tête du fichier GPX
+  let gpx = `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="OlySee" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>${pNom}</name>
+    <time>${new Date().toISOString()}</time>
+  </metadata>
+  <trk>
+    <name>${pNom}</name>
+    <trkseg>`;
+
+  // Ajout de chaque point
+  gItineraire.forEach(pos => {
+    gpx += `
+      <trkpt lat="${pos.lat}" lon="${pos.lon}">
+        <ele>${pos.alt}</ele>
+        <desc>${''}</desc>
+      </trkpt>`;
+  });
+
+  // Fermeture des balises
+  gpx += `
+    </trkseg>
+  </trk>
+</gpx>`;
+
+  // Création du Blob et téléchargement
+  const blob = new Blob([gpx], { type: 'application/gpx+xml' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  // Nom du fichier
+  const dateExport = gItineraire[0].date;
+
+  link.href = url;
+  link.download = `itineraire_${pNom}_${dateExport}.gpx`;
+
+  // Déclenchement du téléchargement
+  document.body.appendChild(link);
+  link.click();
+
+  // Nettoyage
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
 //===== NOTES ======================================================================================
 /*
   setTimeout(() => { action; }, 200);

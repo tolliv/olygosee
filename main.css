@@ -711,7 +711,10 @@ HTML, body
 }
 
 /* Texte bas de page */
-/* Invisible par défaut pour avoir le redimensionnement automatique */
+#spanLegendes::-webkit-scrollbar
+{
+  display: none;
+}
 #spanLegendes
 {
   background-color: #FFF;
@@ -723,7 +726,13 @@ HTML, body
   font-size: 0.85em;
   white-space: nowrap;
   flex-wrap: nowrap;
+  overflow-x: auto;
   width: auto;
+
+  /* Masque la barre de défilement pour Firefox */
+  scrollbar-width: none;
+  /* Masque la barre de défilement pour IE et Edge Legacy */
+  -ms-overflow-style: none;
 }
 
 /* Panneau des log */
