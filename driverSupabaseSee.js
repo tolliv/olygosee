@@ -31,6 +31,51 @@ function DateSupabase()
 }
 
 //--------------------------------------------------------------------------------------------------
+// Formate une chaîne de date
+// Aujourd'hui, Hier, ou Date complète
+// mode = 'partial' ou 'complete'
+// renvoie { j: , h: }
+//--------------------------------------------------------------------------------------------------
+function FormaterDateRelative(dateStr, mode)
+{
+  const flagComplete = (mode=='complete'?true:false);
+  const d = dateStr.toString();
+
+  // Extraction des segments
+  const annee = 2000 + parseInt(d.substring(0, 2), 10);
+  const moisIndex = parseInt(d.substring(2, 4), 10) - 1;
+  const jour = parseInt(d.substring(4, 6), 10);
+  const heure = parseInt(d.substring(6, 8), 10);
+  const min = d.substring(8, 10);
+
+  // Création de l'objet Date pour la comparaison (à minuit pour ignorer l'heure)
+  const dateCible = new Date(annee, moisIndex, jour);
+
+  const aujourdhui = new Date();
+  aujourdhui.setHours(0, 0, 0, 0);
+
+  const hier = new Date(aujourdhui);
+  hier.setDate(aujourdhui.getDate() - 1);
+
+  // Préparation de l'heure
+  const heureFormattee = `${heure}h${min}`;
+
+  // Comparaison
+  if (!flagComplete && (dateCible.getTime() === aujourdhui.getTime()))
+    return { j:"Aujourd'hui", h:heureFormattee };
+
+  else if (!flagComplete && (dateCible.getTime() === hier.getTime()))
+    return { j:"Hier", h:heureFormattee };
+
+  else
+  {
+    const moisNoms = ["janv", "févr", "mars", "avr", "mai", "juin",
+                      "juil", "août", "sept", "oct", "nov", "déc"];
+    return { j:jour + " " + moisNoms[moisIndex] + " " + annee, h:heureFormattee };
+  }
+}
+
+//--------------------------------------------------------------------------------------------------
 // Vérification de la connexion à la base de données
 // Lecture d'une ligne
 //--------------------------------------------------------------------------------------------------

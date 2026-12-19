@@ -5,7 +5,7 @@ const TILE_CACHE_NAME = "OlyGoTiles";
 // Installation : Aucune mise en cache automatique des fichiers applicatifs
 //-------------------------------------------------------------------------
 self.addEventListener('install', (event) => {
-  console.log("Installation du Service Worker (sans pré-cache automatique)");
+  console.log("Installation du Service Worker");
   self.skipWaiting();
 });
 

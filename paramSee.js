@@ -34,7 +34,7 @@ async function AfficherEcranParamSee()
   });
 
   // Version
-  pid('txtVersion').innerHTML = "Version : <b>2612.19c</b>";
+  pid('txtVersion').innerHTML = "Version : <b>2612.19d</b>";
 
   // Flag pour savoir si on doit rafraichir quand on désactive le menu Admin
   gDoitEtreRafraichi = false;
@@ -413,17 +413,20 @@ function ChampModifie()
 //-------------------------------------------------------
 // Téléchargement des positions seules
 //-------------------------------------------------------
-function ButAdminTelechargerPositionsClick()
+async function ButAdminTelechargerPositionsClick()
 {
   if (IsConnected)
   {
     if (gPositions.length == 0)
-    {
-      // TODO
-    }
+      pid('TxtTestTelechargerPositions').innerHTML = "Aucune position";
     else
     {
-      CreeGpxPositions();
+      BoutonEtat('ButAdminTelechargerPositions', 'actif');
+      pid('TxtTestTelechargerPositions').innerHTML = "En cours ..";
+      CreeGpxPosIti(1);
+      await sleep(300);
+      BoutonEtat('ButAdminTelechargerPositions', 'inactif');
+      pid('TxtTestTelechargerPositions').innerHTML = "OK";
     }
   }
 }
@@ -431,17 +434,20 @@ function ButAdminTelechargerPositionsClick()
 //-------------------------------------------------------
 // Téléchargement de l'itinéraire seul
 //-------------------------------------------------------
-function ButAdminTelechargerItineraireClick()
+async function ButAdminTelechargerItineraireClick()
 {
   if (IsConnected)
   {
     if (gItineraire.length == 0)
-    {
-      // TODO
-    }
+      pid('TxtTestTelechargerItineraire').innerHTML = "Aucun itinéraire";
     else
     {
-      CreeGpxItineraire(gNomItineraire);
+      BoutonEtat('ButAdminTelechargerItineraire', 'actif');
+      pid('TxtTestTelechargerItineraire').innerHTML = "En cours ..";
+      CreeGpxPosIti(2);
+      await sleep(300);
+      BoutonEtat('ButAdminTelechargerItineraire', 'inactif');
+      pid('TxtTestTelechargerItineraire').innerHTML = "OK";
     }
   }
 }
@@ -449,114 +455,160 @@ function ButAdminTelechargerItineraireClick()
 //-------------------------------------------------------
 // Téléchargement de l'itinéraire et des positions
 //-------------------------------------------------------
-function ButAdminTelechargerPosItiClick()
+async function ButAdminTelechargerPosItiClick()
 {
   if (IsConnected)
   {
+    if (gPositions.length == 0)
+      pid('TxtTestTelechargerPosIti').innerHTML = "Aucune position";
+    else if (gItineraire.length == 0)
+      pid('TxtTestTelechargerPosIti').innerHTML = "Aucun itinéraire";
+    else
+    {
+      BoutonEtat('ButAdminTelechargerPosIti', 'actif');
+      pid('TxtTestTelechargerPosIti').innerHTML = "En cours ..";
+      CreeGpxPosIti(3);
+      await sleep(300);
+      BoutonEtat('ButAdminTelechargerPosIti', 'inactif');
+      pid('TxtTestTelechargerPosIti').innerHTML = "OK";
+    }
   }
 }
 
 //-------------------------------------------------------
-// Génère et télécharge un fichier GPX contenant toutes les positions de gPositions
-// Chaque position est enregistrée comme un marqueur (WayPoint <wpt>)
+// Convertit date OlyGo (AAMMJJHHMMSS) en date universelle ISO (GPX)
+// Exemple : 261219142355 -> 2026-12-19T14:23:55Z
 //-------------------------------------------------------
-function CreeGpxPositions()
+function ConvertitDateUniverselle(pDate)
 {
-  if (!gPositions || gPositions.length === 0) return;
+  const lDate = pDate.toString();
+  if (!lDate || lDate.length < 12)
+    return ("");
 
-  // En-tête du fichier GPX
+  // Extraction des segments (format AAMMJJHHMMSS)
+  const annee = "20" + lDate.substring(0, 2);
+  const mois = lDate.substring(2, 4);
+  const jour = lDate.substring(4, 6);
+  const heure = lDate.substring(6, 8);
+  const minute = lDate.substring(8, 10);
+  const seconde = lDate.substring(10, 12);
+
+  // Création de l'objet date (en supposant que la chaîne est en UTC/GMT)
+  // Note : les mois commencent à 0 en JS (Janvier = 0)
+  const dateObj = new Date(Date.UTC(annee, parseInt(mois) - 1, jour, heure, minute, seconde));
+  return (dateObj.toISOString());
+}
+
+//-------------------------------------------------------
+// Génère et télécharge un fichier GPX.
+// pMode - 1: Positions uniquement, 2: Itinéraire uniquement, 3: Les deux.
+//-------------------------------------------------------
+function CreeGpxPosIti(pMode)
+{
+  const dateExport = DateSupabase();
+  const isoDate = new Date().toISOString();
+  let nomFichier;
+  if (pMode === 1) nomFichier = "Export_Positions_"  + dateExport;
+  if (pMode === 2) nomFichier = "Export_Itineraire_" + dateExport;
+  if (pMode === 3) nomFichier = "Export_Complet_"    + dateExport;
+
+  // 1. En-tête du fichier GPX
   let gpx = `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="OlySee" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata>
-    <name>Export Positions</name>
-    <time>${new Date().toISOString()}</time>
+    <name>Export OlySee</name>
+    <time>${isoDate}</time>
   </metadata>`;
 
-  // Ajout de chaque position en tant que Waypoint (<wpt>)
-  gPositions.forEach((pos, index) => {
-    // On utilise <wpt> pour créer des marqueurs individuels
-    gpx += `
+  // 2. Ajout des Positions (Waypoints <wpt>) - Modes 1 et 3
+  if ((pMode === 1 || pMode === 3) && gPositions.length > 0)
+  {
+    gPositions.forEach((pos) =>
+    {
+      const dateUniverselle = ConvertitDateUniverselle(pos.date);
+      const datePartial = FormaterDateRelative(pos.date);
+      const datePartialStr = datePartial.j + " à " + datePartial.h;
+
+      // Mapping des types et symboles
+      const types = { 1: "Début", 2: "Position", 3: "Bivouac", 4: "Fin", 5: "Repas" };
+      const symbols = { 1: "depart", 2: "person", 3: "camping", 4: "arrivee", 5: "restaurant" };
+
+      const typePoi = types[pos.poi] || "X";
+      const symbPoi = symbols[pos.poi] || "Waypoint";
+
+      // Type qui sera affiché dans <desc>
+      let msg = "";
+      msg += "Type: " + typePoi + "<br>";
+      msg += "Lat,Lon: " + pos.lat + "," + pos.lon + "<br>";
+      msg += "Alt: " + pos.alt + "m<br>";
+      msg += "Précision: " + pos.prec + "m<br>";
+      if (pos.msg !== undefined && pos.msg !== null && pos.msg !== "")
+        msg += "Message: " + pos.msg;
+
+      // Remplacement des <br> par des \n
+      const messageNettoye = msg.replace(/<br\s*\/?>/gi, '\n');
+
+      // On utilise <wpt> pour créer des marqueurs individuels
+      gpx += `
   <wpt lat="${pos.lat}" lon="${pos.lon}">
     <ele>${pos.alt || 0}</ele>
-    <time>${pos.date || ''}</time>
-    <name>Point ${index + 1}</name>
-    <desc>${pos.msg || ''}</desc>
+    <time>${dateUniverselle}</time>
+    <name>${datePartialStr}</name>
+    <type>${symbPoi}</type>
+    <desc>${messageNettoye}</desc>
   </wpt>`;
-  });
+    });
+  }
 
-  // Fermeture de la balise racine
-  gpx += `
-</gpx>`;
+  // 3. Ajout de l'Itinéraire (Track <trk>) - Modes 2 et 3
+  if ((pMode === 2 || pMode === 3) && gItineraire.length > 0) {
+    const lNom = gNomItineraire || "Sans nom";
 
-  // Création du Blob et téléchargement
-  const blob = new Blob([gpx], { type: 'application/gpx+xml' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-
-  // Nom du fichier
-  const lNom = gPositions[0].date;
-  link.href = url;
-  link.download = `positions_${lNom}.gpx`;
-
-  // Déclenchement du téléchargement
-  document.body.appendChild(link);
-  link.click();
-
-  // Nettoyage
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
-
-//-------------------------------------------------------
-// Génère et télécharge un fichier GPX contenant l'itinéraire
-//-------------------------------------------------------
-function CreeGpxItineraire(pNom)
-{
-  // En-tête du fichier GPX
-  let gpx = `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="OlySee" xmlns="http://www.topografix.com/GPX/1/1">
-  <metadata>
-    <name>${pNom}</name>
-    <time>${new Date().toISOString()}</time>
-  </metadata>
+    gpx += `
   <trk>
-    <name>${pNom}</name>
+    <name>${lNom}</name>
     <trkseg>`;
 
-  // Ajout de chaque point
-  gItineraire.forEach(pos => {
-    gpx += `
+    gItineraire.forEach(pos =>
+    {
+      gpx += `
       <trkpt lat="${pos.lat}" lon="${pos.lon}">
-        <ele>${pos.alt}</ele>
-        <desc>${''}</desc>
+        <ele>${pos.alt || 0}</ele>
       </trkpt>`;
-  });
+    });
 
-  // Fermeture des balises
-  gpx += `
+    gpx += `
     </trkseg>
-  </trk>
+  </trk>`;
+  }
+
+  // 4. Fermeture et Téléchargement
+  gpx += `
 </gpx>`;
 
-  // Création du Blob et téléchargement
   const blob = new Blob([gpx], { type: 'application/gpx+xml' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-
-  // Nom du fichier
-  const dateExport = gItineraire[0].date;
-
   link.href = url;
-  link.download = `itineraire_${pNom}_${dateExport}.gpx`;
+  link.download = `${nomFichier}.gpx`;
 
-  // Déclenchement du téléchargement
-  document.body.appendChild(link);
-  link.click();
+  if (1) // 0:debug , 1:release
+  {
+    // Déclenchement du téléchargement
+    document.body.appendChild(link);
+    link.click();
 
-  // Nettoyage
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+    // Nettoyage
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+  else
+  {
+    console.log("Nom : " + link.download);
+    console.log(gpx);
+  }
 }
+
 //===== NOTES ======================================================================================
 /*
   setTimeout(() => { action; }, 200);
