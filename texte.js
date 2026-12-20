@@ -156,3 +156,54 @@ async function AjouterLigne(pNouvellesLignes)
   localStorage.setItem('MessagesDate', DateSupabase());
   await GestionDatabaseMessages();
 }
+
+//-------------------------------------------------------
+// Exporter le fichier (MSG ou ROUTE) au format .doc
+//-------------------------------------------------------
+function ButTexteExporterClick()
+{
+  // 1. Récupérer l'élément et son contenu
+  const element = pid('TxtFormated');
+  const contenuHtml = element.innerHTML;
+
+  // 2. Préparer le document avec les méta-données et la police par défaut
+  // La font-family "sans-serif" active Arial sur Windows et Helvetica sur iOS
+  const prefix = "<html xmlns:o='urn:schemas-microsoft-com:office:office' " +
+                 "xmlns:w='urn:schemas-microsoft-com:office:word' " +
+                 "xmlns='http://www.w3.org/TR/REC-html40'>" +
+                 "<head><meta charset='utf-8'><title>Export</title>" +
+                 "<style>" +
+                 "  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 11pt; }" +
+                 "</style>" +
+                 "</head><body>";
+  const suffix = "</body></html>";
+
+  const htmlComplet = prefix + contenuHtml + suffix;
+
+  // 3. Créer un Blob avec le type MIME application/msword
+  // \ufeff est le BOM UTF-8 pour garantir l'affichage des accents
+  const blob = new Blob(['\ufeff', htmlComplet], {
+    type: 'application/msword'
+  });
+
+  // 4. Créer le lien de téléchargement temporaire
+  const url = window.URL.createObjectURL(blob);
+  const lien = document.createElement('a');
+
+  // Nom du fichier avec le titre de l'écran (ROUTE ou MSG) et la date
+  const titre = "Export_" + pid('TxtTexteTitre').innerHTML;
+  const date = DateSupabase();
+  lien.download = titre + "_" + date + ".doc";
+
+  lien.href = url;
+  lien.style.display = 'none';
+
+  // 5. Déclencher le téléchargement et nettoyer
+  document.body.appendChild(lien);
+  lien.click();
+
+  setTimeout(function() {
+    document.body.removeChild(lien);
+    window.URL.revokeObjectURL(url);
+  }, 100);
+}

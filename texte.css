@@ -49,6 +49,11 @@
   background-image: url('imgEditer.png');
 }
 
+#ButTexteExporter
+{
+  background-image: url('imgExporter.png');
+}
+
 #TxtFormated
 {
   overflow-y: auto;

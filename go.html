@@ -171,7 +171,8 @@
   <div style='height: 2px;'></div>
   <button id='ButInstallerMAJ' class='classBoutonParamGo' onclick='ButInstallerMAJClick()' style='display: none;'>Installer</button>
   <br>
-  Dans les cas où l'installation semble erronnée, vous pouvez l'installer à nouveau en supprimant le cache.<br>
+  Dans les cas où l'installation semble erronnée, vous pouvez réinstaller l'application en supprimant le cache.<br>
+  Les tuiles mémorisées ne seront pas effacées.
   <button id='ButReinstaller' class='classBoutonParamGo' onclick='ButReinstallerClick()'>Réinstaller</button> <span id='TxtResultatReinstaller'></span>
 
 </div>
@@ -225,6 +226,8 @@
     <button class='ClassButTexte' id='ButTexteEnd' onclick='ButTexteEndClick()'></button>
     &nbsp;
     <button class='ClassButTexte' id='ButTexteEditer' onclick='AfficherEcranEdit()'></button>
+    &nbsp;
+    <button class='ClassButTexte' id='ButTexteExporter' onclick='ButTexteExporterClick()'></button>
     &nbsp;&nbsp;
     <span id=TxtTexteTitre>-</span>
   </div>

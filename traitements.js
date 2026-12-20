@@ -146,7 +146,7 @@ async function Localisation(pChoix, choixBouton)
     const lDateAbsolue = DateSupabase();
     const lDateRelative = FormaterDateRelative(Number(lDateAbsolue), 'complete');
     let lLigne1  = "!P " + lDateRelative.j + " à " + lDateRelative.h + "\n";
-        lLigne1 += "!B Lat,Lon= " + gGeoLatitude + "," + gGeoLongitude + " ("+ gGeoAccuracy + "m)\n";
+        lLigne1 += "!B Lat,Lon= " + gGeoLatitude.toFixed(6) + "," + gGeoLongitude.toFixed(6) + " (+/- "+ gGeoAccuracy + "m)\n";
     let lLigne2 = "!V ";
 
     if (pChoix=="BOUTON1")  lLigne2 += "Début";
