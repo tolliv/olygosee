@@ -200,13 +200,17 @@ async function EnvoiRequetesFIFO()
             }
 
             // Statut après toutes les requêtes envoyées
+            // On charge :
+            // - le bulletin météo
+            // - les consultations
+            // - les positions (qui seront mises dans OlySee_positions, prêtes pour OlySee Offline)
             if (lRequetesEnvoyees == lNbReq)
             {
                 pid("Step3").style.backgroundColor = ColOK;
                 pid('TxtStep3').innerHTML = "<b>Envoi</b><br>"
                 pid('TxtStep3').innerHTML += STexte("<b>", lNbReq, "</b> requête") + (lNbReq>1?" envoyées":" envoyée") + "<br>";
 
-                // Chargement du bulletin météo
+                //----- Chargement du bulletin météo -----
                 pid("Step4").style.backgroundColor = ColEnCours;;
                 await sleep(500);
 
@@ -216,9 +220,13 @@ async function EnvoiRequetesFIFO()
                 gEmplacementMeteo = gGeoEmplacement;
                 DownloadBulletin(false);
 
-                // Récupère les consultations
+                //----- Récupère les consultations -----
                 MiseAjourConsultations();
 
+                //----- Récupère les positions -----
+                SupabaseLitPositions();
+
+                // Fin du step 4
                 pid("Step4").style.backgroundColor = ColOK;
                 pid('TxtStep4').innerHTML += "Chargés";
 

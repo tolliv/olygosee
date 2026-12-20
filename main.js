@@ -95,7 +95,7 @@ async function verifierGlobalDateRef()
       }
 
       // Nouvelle référence détectée sur le serveur
-      const refLocale = "2612.19d";
+      const refLocale = "2612.20e";
       Log("Version locale : " + refLocale + " / " + " Version serveur : " + texteServeur);
       if (refLocale !== texteServeur)
       {
@@ -129,7 +129,7 @@ async function Run()
 
   // Affichage du panneau de démarrage
   pid('PanStatusSeeText').innerHTML = "";
-  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.19d</small>");
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.20e</small>");
   AjouteTexteChargement("<br><br>");
 
   // Lit les paramètres depuis le local storage
@@ -1236,8 +1236,14 @@ async function ButAdminEffacerDernierePositionClick()
 {
   BoutonEtat('butAdminEffacerDernierePosition', 'actif');
   pid('TxtTestEffacerDernierePosition').innerHTML = "En cours ..";
+  await sleep(300);
 
-  if (gPositions.length > 0)
+  if (IsConnected() == false)
+  {
+    pid('TxtTestEffacerDernierePosition').innerHTML = "Pas de réseau";
+  }
+
+  else if (gPositions.length > 0)
   {
     const confirmation = await confirmerAction("Voulez-vous vraiment effacer la dernière position ?");
     if (confirmation == true)
@@ -1247,7 +1253,6 @@ async function ButAdminEffacerDernierePositionClick()
         const lRet = await SupabaseEffaceDernierePosition();
         if (lRet != "OK")
         {
-          await sleep(300);
           pid('TxtTestEffacerDernierePosition').innerHTML = lRet;
           break;
         }
@@ -1264,6 +1269,11 @@ async function ButAdminEffacerDernierePositionClick()
     }
   }
 
+  else
+  {
+    pid('TxtTestEffacerDernierePosition').innerHTML = "Aucune position";
+  }
+
   // Affichage
   BoutonEtat('butAdminEffacerDernierePosition', 'inactif');
 }
@@ -1276,8 +1286,14 @@ async function ButAdminEffacerToutesPositionsClick()
 {
   BoutonEtat('butAdminEffacerToutesPositions', 'actif');
   pid('TxtTestEffacerToutesPositions').innerHTML = "En cours ..";
+  await sleep(300);
 
-  if (gPositions.length > 0)
+  if (IsConnected() == false)
+  {
+    pid('TxtTestEffacerToutesPositions').innerHTML = "Pas de réseau";
+  }
+
+  else if (gPositions.length > 0)
   {
     const confirmation = await confirmerAction("Voulez-vous vraiment effacer toutes les positions ?");
     if (confirmation == true)

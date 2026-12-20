@@ -203,7 +203,7 @@ async function Localisation(pChoix, choixBouton)
       pid("TxtStep2").innerHTML += "Requête mémorisée<br>";
 
       // Envoi des requêtes mémorisées
-      if (0) // 0:debug , 1:release
+      if (1) // 0:debug , 1:release
         EnvoiRequetesFIFO();
       pid("Step2").style.backgroundColor = ColOK;
     }

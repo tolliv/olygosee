@@ -244,6 +244,85 @@ async function SupabaseEffaceItineraire()
   return(lStatus);
 }
 
+//--------------------------------------------------------------------------------------------------
+// Lit les positions depuis la base de données
+//--------------------------------------------------------------------------------------------------
+async function SupabaseLitPositions()
+{
+  if (IsConnected())
+  {
+    // Compte le nombre de points avant de les charger
+    const lCmd = "user=eq." + USER
+               + "&type=eq.100"     // Type trace
+               + "&order=id.asc"
+               + "&limit=0";        // Ne charge rien
+    let { status, count } = await SupabaseCount(lCmd);
+    if (status == "OK")
+    {
+      longueurPositions = count;
+      gPositions = [];                // Effacement avant la lecture
+      if (longueurPositions > 0)
+      {
+        let offset = 0;
+
+        // Limitation par GET
+        const batchSize = 1000;
+        while (1)
+        {
+          const lCmd = "user=eq." + USER
+                     + "&type=eq.100"     // Type trace
+                     + "&order=id.asc"
+                     + "&offset=" + offset
+                     + "&limit=" + batchSize;
+          let { status, length, data } = await SupabaseRead(lCmd);
+
+          // Si erreur
+          if (status != "OK")
+            break;
+
+          // Si OK
+          else
+          {
+            // Nouveaux points
+            if (length > 0)
+            {
+              gPositions = gPositions.concat(data);
+              longueurPrev = gPositions.length;
+
+              // Sinon, on continue avec la prochaine page
+              offset += batchSize;
+             }
+
+            // Fin du chargement
+             else
+                break;
+          }
+        }
+
+        // Fin du chargement
+        if (status !== "OK")
+          console.log("Erreur chargement positions : " + status);
+        else
+          console.log("Chargement positions OK " + gPositions.length + " points");
+        lRet = status;
+      }
+
+      // Aucun point mais ce n'est pas une erreur
+      else
+      {
+        console.log("Aucune position mémorisée");
+        lRet = "OK";
+      }
+    }
+    else
+    {
+      lRet = status;
+    }
+
+    // Mémorisation dans le localstorage même si le tableau est vide
+    localStorage.setItem('OlySee_positions', JSON.stringify(gPositions));
+  }
+}
 
 //==================================================================================================
 // Chiffrement et déchiffrement
