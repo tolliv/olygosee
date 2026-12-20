@@ -160,11 +160,17 @@ async function AjouterLigne(pNouvellesLignes)
 //-------------------------------------------------------
 // Exporter le fichier (MSG ou ROUTE) au format .doc
 //-------------------------------------------------------
-function ButTexteExporterClick()
+async function ButTexteExporterClick()
 {
+  BoutonEtat('ButTexteExporter', 'actif');
+  await sleep(300);
+
   // 1. Récupérer l'élément et son contenu
   const element = pid('TxtFormated');
-  const contenuHtml = element.innerHTML;
+
+  // On récupère le HTML et on ajoute un vrai saut de ligne (\n) après chaque <br>
+  // pour que la structure interne du fichier soit multi-ligne.
+  const contenuHtml = element.innerHTML.replace(/<br>/gi, "<br>\n");
 
   // 2. Préparer le document avec les méta-données et la police par défaut
   // La font-family "sans-serif" active Arial sur Windows et Helvetica sur iOS
@@ -206,4 +212,6 @@ function ButTexteExporterClick()
     document.body.removeChild(lien);
     window.URL.revokeObjectURL(url);
   }, 100);
+
+  BoutonEtat('ButTexteExporter', 'inactif');
 }
