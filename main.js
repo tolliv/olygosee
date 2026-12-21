@@ -95,7 +95,7 @@ async function verifierGlobalDateRef()
       }
 
       // Nouvelle référence détectée sur le serveur
-      const refLocale = "2612.20g";
+      const refLocale = "2612.21a";
       Log("Version locale : " + refLocale + " / " + " Version serveur : " + texteServeur);
       if (refLocale !== texteServeur)
       {
@@ -129,7 +129,7 @@ async function Run()
 
   // Affichage du panneau de démarrage
   pid('PanStatusSeeText').innerHTML = "";
-  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.20g</small>");
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.21a</small>");
   AjouteTexteChargement("<br><br>");
 
   // Lit les paramètres depuis le local storage
@@ -532,11 +532,20 @@ async function ChargementItineraire()
     }
 
     // Itinéraire à jour, on récupère celui du local storage
+    // On a aussi le cas où aucun itinéraire n'a été chargé avant
     else
     {
-      gItineraire = JSON.parse(localStorage.getItem('OlySee_itineraire'));
-      Log("Itinéraire mémorisé déjà à jour : " + gItineraire.length + " points");
-      lRet = "OK";
+      gItineraire = JSON.parse(localStorage.getItem('OlySee_itineraire')) ?? [];
+      if (gItineraire.length > 0)
+      {
+        Log("Itinéraire mémorisé déjà à jour : " + gItineraire.length + " points");
+        lRet = "OK";
+      }
+      else
+      {
+        Log("Aucun itinéraire mémorisé");
+        lRet = "OK";
+      }
     }
   }
 

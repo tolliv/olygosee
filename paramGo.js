@@ -256,6 +256,7 @@ async function ButTesterIDClick()
 {
   BoutonEtat('ButTesterIdPrincipal', 'actif');
   pid('txtResultatTestID').innerHTML = "En cours...";
+  await sleep(300);
 
   // Boucle unique
   do
@@ -264,7 +265,6 @@ async function ButTesterIDClick()
     const ID = pid('TxtIdPrincipal').value;
     if (ID == "")
     {
-      await sleep(300);
       pid('txtResultatTestID').innerHTML = "Erreur ID vide";
       break;
     }
@@ -273,14 +273,12 @@ async function ButTesterIDClick()
     const lRetDecode = await decodeSupabaseConfig(ID);
     if (lRetDecode.url == "")
     {
-      await sleep(300);
       pid('txtResultatTestID').innerHTML = "Erreur ID non valide";
       break;
     }
 
     if (lRetDecode.admin == true)
     {
-      await sleep(300);
       pid('txtResultatTestID').innerHTML = "Erreur, c'est un ID Admin";
       break;
     }
@@ -288,7 +286,6 @@ async function ButTesterIDClick()
     // Test de connexion
     if (IsConnected() == false)
     {
-      await sleep(300);
       pid('txtResultatTestID').innerHTML = "Erreur pas de réseau";
       break;
     }
@@ -302,7 +299,6 @@ async function ButTesterIDClick()
     // Erreur sur l'ID
     if (lRetTest != "OK")
     {
-      await sleep(300);
       pid('txtResultatTestID').innerHTML = lRetTest;
       break;
     }
@@ -311,14 +307,19 @@ async function ButTesterIDClick()
     const lRetPrenom = await SupabaseReadPrenom();
     if (lRetPrenom.status != "OK")
     {
-      await sleep(300);
       pid('txtResultatTestID').innerHTML = lRetPrenom.status;
+      break;
+    }
+
+    // Lecture prénom OK mais prénom vide
+    if (lRetPrenom.length == 0)
+    {
+      pid('txtResultatTestID').innerHTML = 'OK : "Suivi de <b>non renseigné</b>"';
       break;
     }
 
     // Tout est OK
     const lPrenom = lRetPrenom.data[0].msg;
-    await sleep(300);
     pid('txtResultatTestID').innerHTML = 'OK : "Suivi de <b>' + lPrenom + '</b>"';
 
   } while (0);

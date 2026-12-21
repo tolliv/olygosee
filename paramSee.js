@@ -34,7 +34,7 @@ async function AfficherEcranParamSee()
   });
 
   // Version
-  pid('txtVersion').innerHTML = "Version : <b>2612.20g</b>";
+  pid('txtVersion').innerHTML = "Version : <b>2612.21a</b>";
 
   // Flag pour savoir si on doit rafraichir quand on désactive le menu Admin
   gDoitEtreRafraichi = false;
@@ -264,6 +264,7 @@ async function ButTesterIdCommonClick(element)
 
   BoutonEtat(but, 'actif');
   txt.innerHTML = "Test en cours...";
+  await sleep(300);
 
   // Boucle unique
   let API_URL_back = API_URL;
@@ -275,7 +276,6 @@ async function ButTesterIdCommonClick(element)
     const valID = val.value;
     if (valID == "")
     {
-      await sleep(300);
       txt.innerHTML = "Erreur : ID vide";
       break;
     }
@@ -284,14 +284,12 @@ async function ButTesterIdCommonClick(element)
     const lRetDecode = await decodeSupabaseConfig(valID);
     if (lRetDecode.url == "")
     {
-      await sleep(300);
       txt.innerHTML = "Erreur : ID non valide";
       break;
     }
 
     if (lRetDecode.admin == true)
     {
-      await sleep(300);
       txt.innerHTML = "Erreur : c'est un ID Admin";
       break;
     }
@@ -299,7 +297,6 @@ async function ButTesterIdCommonClick(element)
     // Test de connexion
     if (IsConnected() == false)
     {
-      await sleep(300);
       txt.innerHTML = "Erreur : pas de réseau";
       break;
     }
@@ -313,7 +310,6 @@ async function ButTesterIdCommonClick(element)
     // Erreur sur l'ID
     if (lRetTest != "OK")
     {
-      await sleep(300);
       txt.innerHTML = lRetTest;
       break;
     }
@@ -322,14 +318,19 @@ async function ButTesterIdCommonClick(element)
     const lRetPrenom = await SupabaseReadPrenom();
     if (lRetPrenom.status != "OK")
     {
-      await sleep(300);
       txt.innerHTML = lRetPrenom.status;
+      break;
+    }
+
+    // Lecture prénom OK mais prénom vide
+    if (lRetPrenom.length == 0)
+    {
+      txt.innerHTML = 'OK : "Suivi de <b>non renseigné</b>"';
       break;
     }
 
     // Tout est OK
     const lPrenom = lRetPrenom.data[0].msg;
-    await sleep(300);
     txt.innerHTML = 'OK : "Suivi de <b>' + lPrenom + '</b>"';
   } while (0);
 
