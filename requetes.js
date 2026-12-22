@@ -218,13 +218,13 @@ async function EnvoiRequetesFIFO()
                 gLatitudeMeteo = gGeoLatitude;
                 gLongitudeMeteo = gGeoLongitude;
                 gEmplacementMeteo = gGeoEmplacement;
-                DownloadBulletin(false);
+                await DownloadBulletin(false);
 
                 //----- Récupère les consultations -----
-                MiseAjourConsultations();
+                await MiseAjourConsultations();
 
                 //----- Récupère les positions -----
-                SupabaseLitPositions();
+                await SupabaseLitPositions();
 
                 // Fin du step 4
                 pid("Step4").style.backgroundColor = ColOK;
@@ -232,6 +232,13 @@ async function EnvoiRequetesFIFO()
 
                 // Affiche le bouton pour ouvrir OlySee
                 pid('ButOuvrirOlySee').style.display = 'block';
+
+                // Si c'est le mode automatique, on ferme la fenêtre
+                if (gModeAuto)
+                {
+                  ButTraitRetourClick();
+                  gModeAuto = false;
+                }
             }
 
             // Au moins une erreur, les requêtes non envoyées n'ont pas été effacées

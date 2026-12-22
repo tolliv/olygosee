@@ -59,7 +59,7 @@
   <div style='padding-left: 10px; padding-top: 20px;'><b>Mémorisation locale</b></div>
   <div id='DivMemo'>     <button id="ButMemo" onclick='butChoixClicked("MEMO")'>Mémo</button><span id='TxtButMemo'>Mémorisation de texte</span><br> </div>
   <div style='padding-left: 10px; padding-top: 20px;'><b>Envoi automatique</b></div>
-  <div id='DivPosition'> <button id="ButPosition" onclick=''>Position</button><span id='TxtButPosition'>Toutes les <b>10mn</b></span><br> </div>
+  <div id='DivPosition'> <button id="ButPosition" onclick='butChoixClicked("AUTOMATIQUE")'>Position</button><span id='TxtButPosition'>Toutes les <b>10mn</b></span><br> </div>
 
   <br>
   <div id='DivVersionBarre'>
@@ -402,6 +402,13 @@
     <div id="panStatusIcon" class="spinner"></div>
     <div id="panStatusText"></div>
     <button id="ButFermerStatus" onclick='ButFermerStatusClick()'>Fermer</button>
+  </div>
+</div>
+
+<div id="panModeAuto" onclick='panModeAutoReveil()'>
+  <div id='panAutoInfo' style='display: none;'>
+    <div id='TxtModeAuto'></div>
+    <button id='ButAutoQuitter' onclick='ButAutoQuitterClick()'>Quitter</button>
   </div>
 </div>
 

@@ -29,11 +29,11 @@ document.addEventListener('DOMContentLoaded', async function()
   sPlateforme = getPlatform();
 
   // Dans écran PARAM
-  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.22a</b>";
+  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.22c</b>";
   pid('TxtPlateforme').innerHTML= "Plateforme  : <b>" + sPlateforme + "</b>";
 
   // Dans écran HOME
-  pid('TxtVersionActuelle').innerHTML = "Version 2612.22a";
+  pid('TxtVersionActuelle').innerHTML = "Version 2612.22c";
 
   // Affichage de l'écran HOME
   AfficherEcranHOME();
@@ -117,12 +117,6 @@ function butChoixClicked(choix)
   console.log("txtResult = " + txtResult);
   if (txtResult == "OK")
   {
-    // Flag de Simulation de géolocalisation
-    if (pid('ChkSimulation').checked)
-    {
-      console.log("Mode Simulation activé");
-    }
-
     switch(choix)
     {
       case "BOUTON1":
@@ -142,6 +136,9 @@ function butChoixClicked(choix)
         break;
       case "MEMO":
         Localisation(choix, pid('ButMemo'));
+        break;
+      case "AUTOMATIQUE":
+        LanceModeAuto();
         break;
     }
   }
@@ -320,5 +317,175 @@ function initierSMS(numero, message)
     window.location.href = lienSMS;
 }
 
+//--------------------------------------------------------------------------------------------------
+// Lancement du mode automatique
+//--------------------------------------------------------------------------------------------------
+let gModeAuto = false;
+let gTimeOutAuto;
+let gDelaiAuto;
+let gStateMachineAuto = '';
+function LanceModeAuto()
+{
+  gStateMachineAuto = 'start'
+  BoucleAuto();
+}
 
+function BoucleAuto()
+{
+  switch (gStateMachineAuto)
+  {
+    // Démarrage
+    case 'start':
+      console.log("Lancement du mode automatique");
+      openFullscreen();
+      ActiverWakeLock();
+      pid('panModeAuto').style.display = 'flex';
+      pid('panAutoInfo').style.display = 'block';
+      pid('TxtModeAuto').innerHTML = "Mode automatique actif";
+      gDelaiAuto = 1000;
+      gStateMachineAuto = 'first';
+      gTimeoutAuto = setTimeout(BoucleAuto, gDelaiAuto);
+      break;
 
+    case 'first':
+      console.log("Première positions automatique");
+      gDelaiAuto = 10000;
+      pid('panAutoInfo').style.display = 'none';
+      gStateMachineAuto = 'next';
+      ExecuterTacheAuto();
+      gTimeoutAuto = setTimeout(BoucleAuto, gDelaiAuto);
+      break;
+
+    case 'next':
+      console.log("Autre position automatique");
+      gDelaiAuto = 10000;
+      gStateMachineAuto = 'next';
+      ExecuterTacheAuto();
+      gTimeoutAuto = setTimeout(BoucleAuto, gDelaiAuto);
+      break;
+  }
+}
+
+//--------------------------------------------------------------------------------------------------
+// Fonction exécutée lors d'un envoi automatique
+//--------------------------------------------------------------------------------------------------
+function ExecuterTacheAuto()
+{
+  gModeAuto = true;
+  if (0) // 0:debug 1:release
+    Localisation("BOUTON2", pid('ButPosition'));
+}
+
+//--------------------------------------------------------------------------------------------------
+// Réveil du mode automatique
+//--------------------------------------------------------------------------------------------------
+function panModeAutoReveil()
+{
+  pid('panAutoInfo').style.display = "block";
+}
+
+//--------------------------------------------------------------------------------------------------
+// Quitter le mode Auto
+//--------------------------------------------------------------------------------------------------
+function ButAutoQuitterClick()
+{
+  console.log('Arrêt du mode automatique');
+  pid('panModeAuto').style.display = 'none';
+  closeFullscreen();
+  DesactiverWakeLock();
+  gStateMachineAuto = 'nothing';
+  if (gTimeoutAuto)
+    clearTimeout(gTimeoutAuto);
+}
+
+//--------------------------------------------------------------------------------------------------
+// Plein écran
+//--------------------------------------------------------------------------------------------------
+function openFullscreen()
+{
+  let elem = document.documentElement;
+  if (elem.requestFullscreen)
+    elem.requestFullscreen();
+
+  /* Safari / iOS */
+  else if (elem.webkitRequestFullscreen)
+    elem.webkitRequestFullscreen();
+
+  /* IE11 */
+  else if (elem.msRequestFullscreen)
+    elem.msRequestFullscreen();
+}
+
+//--------------------------------------------------------------------------------------------------
+// Quitter le plein écran
+//--------------------------------------------------------------------------------------------------
+function closeFullscreen()
+{
+  let elem = document;
+
+  if (elem.exitFullscreen)
+    elem.exitFullscreen();
+
+  /* Safari / iOS */
+  else if (elem.webkitExitFullscreen)
+    elem.webkitExitFullscreen();
+
+  /* IE11 */
+  else if (elem.msExitFullscreen)
+    elem.msExitFullscreen();
+}
+
+//--------------------------------------------------------------------------------------------------
+// Gestion de la mise en veille (Wake Lock)
+//--------------------------------------------------------------------------------------------------
+let wakeLock = null;
+
+//------------------------------------
+// Fonction pour ACTIVER le Wake Lock
+//------------------------------------
+async function ActiverWakeLock()
+{
+  try
+  {
+    if ('wakeLock' in navigator)
+    {
+      if (wakeLock === null)
+      {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () =>
+        {
+        });
+      }
+      console.log('Wake Lock ON');
+    }
+    else
+    {
+      alert("Votre navigateur ne supporte pas le maintien de l'écran.");
+    }
+  }
+  catch (err)
+  {
+    console.error("Wake Lock Error");
+  }
+}
+
+//------------------------------------
+// Fonction pour DÉSACTIVER le Wake Lock
+//------------------------------------
+async function DesactiverWakeLock()
+{
+
+  if (wakeLock !== null)
+  {
+    try
+    {
+      await wakeLock.release();
+      wakeLock = null;
+      console.log('Wake Lock OFF');
+    }
+    catch (err)
+    {
+      console.error("Wake Unlock Error");
+    }
+  }
+}
