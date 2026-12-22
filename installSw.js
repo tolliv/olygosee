@@ -92,10 +92,10 @@ if ('serviceWorker' in navigator)
       // Si aucun cache applicatif n'existe encore (premier lancement), on met en cache la version courante
       const cacheNames = await caches.keys();
       const hasAppCache = cacheNames.some((name) => name.startsWith(APP_CACHE_PREFIX));
-      const VERSION = "2612.21a";
+      const VERSION = "2612.22a";
       if (!hasAppCache && typeof VERSION !== "undefined" && VERSION)
       {
-        console.log("Première installation pour la version : 2612.21a");
+        console.log("Première installation pour la version : 2612.22a");
         await TelechargerEtVerifierCache(VERSION, ASSETS);
       }
 
@@ -117,9 +117,9 @@ async function VerifierMiseAJour()
   if (IsConnected())
   {
     const lRet = await LireHistoryVersionDistante();
-    console.log("Version actuelle = 2612.21a , version distante = " + lRet.version);
+    console.log("Version actuelle = 2612.22a , version distante = " + lRet.version);
 
-    if ((lRet.version != "") && (lRet.version != "2612.21a"))
+    if ((lRet.version != "") && (lRet.version != "2612.22a"))
     {
       gMustBeUpdated = true;
       gVersionDistante = lRet.version;
@@ -130,7 +130,7 @@ async function VerifierMiseAJour()
   }
   else
   {
-    console.log("Version actuelle / distante : 2612.21a / (hors réseau)");
+    console.log("Version actuelle / distante : 2612.22a / (hors réseau)");
   }
 }
 
@@ -341,6 +341,10 @@ async function TelechargerEtVerifierCache(versionCible, assets)
     }
     AfficherAlerte(lChaine + "Terminée avec succès", '5px solid #0F0', false);
     pid('TxtMAJ').innerHTML = "Mise à jour : <b>OK</b>";
+    console.log("Téléchargement terminé avec succès");
     AfficheBoutonFermer();
+    await AttendFermetureAlerte();
+    console.log("Vérifie si vide");
+    VerifieSiVide();
   } while(0);
 }

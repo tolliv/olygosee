@@ -171,10 +171,16 @@
   <div style='height: 2px;'></div>
   <button id='ButInstallerMAJ' class='classBoutonParamGo' onclick='ButInstallerMAJClick()' style='display: none;'>Installer</button>
   <br>
-  Dans les cas où l'installation semble erronnée, vous pouvez réinstaller l'application en supprimant le cache.<br>
-  Les tuiles mémorisées ne seront pas effacées.
+  Dans les cas où l'installation semble erronnée, vous pouvez réinstaller uniquement l'application en supprimant le cache.<br>
+  Note : les tuiles cartographiques mémorisées ne seront pas effacées.<br>
   <button id='ButReinstaller' class='classBoutonParamGo' onclick='ButReinstallerClick()'>Réinstaller</button> <span id='TxtResultatReinstaller'></span>
-
+  <br>
+  <br>
+  Vous pouvez tout effacer : l'application, ses paramètres et les tuiles cartographiques.
+  Une fois tout effacé, vous pourrez cliquer sur <b>Réinstaller</b> ci-dessus ou quitter l'application.<br>
+  <button id='ButToutEffacer' class='classBoutonParamGo' onclick='ButToutEffacerClick()'>Tout effacer</button> <span id='TxtResultatToutEffacer'></span>
+  <br>
+  <div style='height: 10px;'></div>
 </div>
 
 <!----- ECRAN TRAITEMENTS ----->

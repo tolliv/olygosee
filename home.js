@@ -18,6 +18,10 @@ document.addEventListener('DOMContentLoaded', async function()
   // Lit les paramètres dans le local storage
   await LitParametres();
 
+  // Vérifie si l'ID et Code ne sont pas renseignés
+  // La fenêtre peut être effacée s'il y a un téléchargement via le Service Worker
+  VerifieSiVide();
+
   // Création nom de domaine
   getServerSee();
 
@@ -25,11 +29,11 @@ document.addEventListener('DOMContentLoaded', async function()
   sPlateforme = getPlatform();
 
   // Dans écran PARAM
-  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.21a</b>";
+  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.22a</b>";
   pid('TxtPlateforme').innerHTML= "Plateforme  : <b>" + sPlateforme + "</b>";
 
   // Dans écran HOME
-  pid('TxtVersionActuelle').innerHTML = "Version 2612.21a";
+  pid('TxtVersionActuelle').innerHTML = "Version 2612.22a";
 
   // Affichage de l'écran HOME
   AfficherEcranHOME();
@@ -262,6 +266,7 @@ function BoutonEtat(bouton, etat)
 // Gestion du panel pour les alertes
 // pFlagIcon = true ou false
 //--------------------------------------------------------------------------------------------------
+//----- Affiche la fenêtre d'alerte -----
 function AfficherAlerte(pMessage, pBorder, pFlagIcon)
 {
   pid('panStatusText').innerHTML = pMessage;
@@ -272,11 +277,13 @@ function AfficherAlerte(pMessage, pBorder, pFlagIcon)
   pid('panStatus').style.display = 'flex';
 }
 
+//----- Ferme la fenêtre d'alerte -----
 function MasquerAlerte()
 {
   pid('panStatus').style.display = 'none';
 }
 
+//----- Ferme la fenêtre d'alerte et positionne le flag -----
 let gFenetreStatusClicked = false;
 function ButFermerStatusClick()
 {
@@ -284,9 +291,20 @@ function ButFermerStatusClick()
   MasquerAlerte();
 }
 
+//----- Affiche le bouton fermer -----
 function AfficheBoutonFermer()
 {
+  gFenetreStatusClicked = false;
   pid('ButFermerStatus').style.display = 'block';
+}
+
+//----- Attend l'appui sur le bouton fermer pour afficher l'alerte -----
+async function AttendFermetureAlerte()
+{
+  do
+  {
+    await sleep(10);
+  } while (!gFenetreStatusClicked);
 }
 
 //--------------------------------------------------------------------------------------------------

@@ -492,7 +492,7 @@ async function ButInstallerMAJClick()
 }
 
 //--------------------------------------------------------------------------------------------------
-// Installer la mise à jour de l'application
+// Réinstaller
 //--------------------------------------------------------------------------------------------------
 async function ButReinstallerClick()
 {
@@ -501,11 +501,14 @@ async function ButReinstallerClick()
   e.innerHTML = "En cours...";
   await sleep(300);
 
-  try {
+  try
+  {
     if (!('caches' in window))
     {
       e.innerHTML = "Erreur : non supporté";
-    } else {
+    }
+    else
+    {
       // Récupère tous les noms de caches
       const cacheNames = await caches.keys();
 
@@ -522,10 +525,6 @@ async function ButReinstallerClick()
           e.innerHTML = "<b>1</b> Cache supprimé";
         else
           e.innerHTML = "<b>" + n + "</b> Caches supprimés";
-
-        // Redémarrage
-        await sleep(300);
-        window.location.reload();
       }
       else
       {
@@ -538,6 +537,10 @@ async function ButReinstallerClick()
     console.error(error);
     e.innerHTML = "Erreur technique";
   }
+
+  // Redémarrage dans tous les cas
+  await sleep(300);
+  window.location.reload();
 
   // Correction : on remet le bouton Réinstaller en inactif (votre code avait 'ButEffacerCache')
   BoutonEtat('ButReinstaller', 'inactif');
@@ -618,4 +621,70 @@ async function VerifierCodeConfidentiel()
   } while(0);
 
    BoutonEtat('ButVerifierCodeConfidentiel', 'inactif');
+}
+
+//--------------------------------------------------------------------------------------------------
+// Tout effacer les caches et les paramètres
+//--------------------------------------------------------------------------------------------------
+async function ButToutEffacerClick()
+{
+  BoutonEtat('ButToutEffacer', 'actif');
+  const e = pid('TxtResultatToutEffacer');
+  e.innerHTML = "En cours...";
+  await sleep(300);
+
+  // 1. Stockage synchrone
+  localStorage.clear();
+  sessionStorage.clear();
+
+  // 2. Caches HTTP / assets de la PWA
+  if ('caches' in window)
+  {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((key) => caches.delete(key)));
+  }
+
+  // 3. Bases IndexedDB (si disponibles)
+  if ('indexedDB' in window && typeof indexedDB.databases === 'function')
+  {
+    const dbs = await indexedDB.databases();
+    await Promise.all(
+      dbs
+        .map((db) => db.name)
+        .filter(Boolean)
+        .map(
+          (name) =>
+            new Promise((resolve) => {
+              const req = indexedDB.deleteDatabase(name);
+              req.onsuccess = req.onerror = req.onblocked = () => resolve();
+            })
+        )
+    );
+  }
+
+  // 4. Optionnel : désinscrire les Service Workers
+  if ('serviceWorker' in navigator)
+  {
+    const regs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map((reg) => reg.unregister()));
+  }
+
+ e.innerHTML = "OK";
+ BoutonEtat('ButToutEffacer', 'inactif');
+}
+
+//--------------------------------------------------------------------------------------------------
+// Vérifie si ID et Code confidentiel sont vides
+//--------------------------------------------------------------------------------------------------
+async function VerifieSiVide()
+{
+  const lID = localStorage.getItem('TxtID') ?? "";
+  const lCode = localStorage.getItem('TxtCodeConfidentiel') ?? "";
+  if (lID == "" || lCode == "")
+  {
+    AfficherAlerte("Vous devez saisir l'ID et le code confidentiel <br>dans l'écran Paramètres", '5px solid #F80', false);
+    AfficheBoutonFermer();
+    await sleep(500);
+    await AttendFermetureAlerte();
+  }
 }
