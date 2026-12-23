@@ -29,11 +29,11 @@ document.addEventListener('DOMContentLoaded', async function()
   sPlateforme = getPlatform();
 
   // Dans écran PARAM
-  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.22c</b>";
+  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.23a</b>";
   pid('TxtPlateforme').innerHTML= "Plateforme  : <b>" + sPlateforme + "</b>";
 
   // Dans écran HOME
-  pid('TxtVersionActuelle').innerHTML = "Version 2612.22c";
+  pid('TxtVersionActuelle').innerHTML = "Version 2612.23a";
 
   // Affichage de l'écran HOME
   AfficherEcranHOME();
@@ -320,36 +320,52 @@ function initierSMS(numero, message)
 //--------------------------------------------------------------------------------------------------
 // Lancement du mode automatique
 //--------------------------------------------------------------------------------------------------
+let gDureeModeAuto = 60000*5;
+let gDureeWake = 1000;
 let gModeAuto = false;
-let gTimeOutAuto;
+let gTimeoutAuto;
 let gDelaiAuto;
+let gAutoStopRequest = true;
 let gStateMachineAuto = '';
+
+// Init du mode Auto
+// ..
 function LanceModeAuto()
 {
   gStateMachineAuto = 'start'
+  gAutoStopRequest = false;
   BoucleAuto();
 }
 
 function BoucleAuto()
 {
+  // Demande d'arrêt en cours
+  if (gAutoStopRequest)
+  {
+    clearTimeout(gTimeoutAuto);
+    gTimeoutAuto = null;
+    return;
+  }
+
+  // Machine à états
   switch (gStateMachineAuto)
   {
     // Démarrage
     case 'start':
-      console.log("Lancement du mode automatique");
+      console.log("Auto : start");
       openFullscreen();
       ActiverWakeLock();
       pid('panModeAuto').style.display = 'flex';
       pid('panAutoInfo').style.display = 'block';
       pid('TxtModeAuto').innerHTML = "Mode automatique actif";
-      gDelaiAuto = 1000;
+      gDelaiAuto = gDureeWake;
       gStateMachineAuto = 'first';
       gTimeoutAuto = setTimeout(BoucleAuto, gDelaiAuto);
       break;
 
     case 'first':
-      console.log("Première positions automatique");
-      gDelaiAuto = 10000;
+      console.log("Auto : first");
+      gDelaiAuto = gDureeModeAuto;
       pid('panAutoInfo').style.display = 'none';
       gStateMachineAuto = 'next';
       ExecuterTacheAuto();
@@ -357,11 +373,29 @@ function BoucleAuto()
       break;
 
     case 'next':
-      console.log("Autre position automatique");
-      gDelaiAuto = 10000;
+      console.log("Auto : next");
+      gDelaiAuto = gDureeModeAuto;
       gStateMachineAuto = 'next';
       ExecuterTacheAuto();
       gTimeoutAuto = setTimeout(BoucleAuto, gDelaiAuto);
+      break;
+
+    case 'wakeOn':
+      console.log("Auto : wakeOn");
+      gDelaiAuto = gDureeWake;
+      gStateMachineAuto = 'wakeOff';
+      gTimeoutAuto = setTimeout(BoucleAuto, gDelaiAuto);
+      break;
+
+    case 'wakeOff':
+      console.log("Auto : wakeOff");
+      pid('panAutoInfo').style.display = 'none';
+      gDelaiAuto = gDureeWake;
+      gStateMachineAuto = 'next';
+      gTimeoutAuto = setTimeout(BoucleAuto, gDelaiAuto);
+      break;
+
+    case 'nothing':
       break;
   }
 }
@@ -371,8 +405,9 @@ function BoucleAuto()
 //--------------------------------------------------------------------------------------------------
 function ExecuterTacheAuto()
 {
-  gModeAuto = true;
-  if (0) // 0:debug 1:release
+  gModeAuto = true;  // Est effacé dans Traitement
+  console.log("Auto : Exécution");
+  if (1) // 0:debug 1:release
     Localisation("BOUTON2", pid('ButPosition'));
 }
 
@@ -382,6 +417,13 @@ function ExecuterTacheAuto()
 function panModeAutoReveil()
 {
   pid('panAutoInfo').style.display = "block";
+
+  // Désactive le timer en cours
+  if (gTimeoutAuto)
+    clearTimeout(gTimeoutAuto);
+
+  gStateMachineAuto = 'wakeOn';
+  BoucleAuto();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -390,12 +432,18 @@ function panModeAutoReveil()
 function ButAutoQuitterClick()
 {
   console.log('Arrêt du mode automatique');
+
+  gAutoStopRequest = true;
+
+  // Arrêt timer en cours
+  if (gTimeoutAuto)
+    clearTimeout(gTimeoutAuto);
+  gTimeoutAuto = null;
+
   pid('panModeAuto').style.display = 'none';
   closeFullscreen();
   DesactiverWakeLock();
   gStateMachineAuto = 'nothing';
-  if (gTimeoutAuto)
-    clearTimeout(gTimeoutAuto);
 }
 
 //--------------------------------------------------------------------------------------------------
