@@ -155,6 +155,7 @@
 
   <div style='font-size: 1.2em;'><b>Cartographie</b></div>
   <div id='TxtCacheTuiles'>Tuiles en mémoire</div>
+  <div style='height: 2px;'></div>
   <button id='ButEffacerCache' class='classBoutonParamGo' onclick='ButEffacerCacheClick()'>Effacer</button> <span id='TxtResultatEffacerCache'></span>
 
   <!----------------- Séparateur ------------------------------------------------->
@@ -166,18 +167,39 @@
   <div id='TxtReseau'>Accès réseau</div>
   <div id='TxtPersistance'>Persistance mémoire</div>
   <div id='TxtMemoryUsed'></div>
+
+  <!----------------- Séparateur ------------------------------------------------->
+  <div style='height: 14px; border-bottom: 1px solid #CCC;margin-bottom: 15px;'></div>
+
+  <!-- Installation -->
+  <div style='font-size: 1.2em;'><b>Installation de l'application </b></div>
   <div id='TxtVersion'>Version actuelle de l'application</div>
-  <div id='TxtMAJ'>Mise à jour : <b>aucune</b></div>
   <div style='height: 2px;'></div>
-  <button id='ButInstallerMAJ' class='classBoutonParamGo' onclick='ButInstallerMAJClick()' style='display: none;'>Installer</button>
-  <br>
+  <div id='TxtPasMAJ'>Nouvelle version disponible : <b>aucune</b></div>
+  <div id='panInstallation' style='display: none;'>
+    La nouvelle version <b><span id='TxtMAJ'>vide</span></b> est disponible.<br>
+    L'application redémarrera automatiquement à la fin de l'installation.<br>
+    <div style='height: 2px;'></div>
+    <button id='ButInstallerMAJ' class='classBoutonParamGo' onclick='ButInstallerMAJClick()'>Installer</button> <span id='TxtResultatInstallerMAJ'></span><br>
+    <small><i>Ni les tuiles cartographiques mémorisées, ni les paramètres ne seront effacés.</i></small>
+  </div>
+
+  <!----------------- Séparateur ------------------------------------------------->
+  <div style='height: 14px; border-bottom: 1px solid #CCC;margin-bottom: 15px;'></div>
+
+  <!-- Réinstallation -->
+  <div style='font-size: 1.2em;'><b>Réinstallation de l'application </b></div>
   Dans les cas où l'installation semble erronnée, vous pouvez réinstaller uniquement l'application en supprimant le cache.<br>
-  Note : les tuiles cartographiques mémorisées ne seront pas effacées.<br>
-  <button id='ButReinstaller' class='classBoutonParamGo' onclick='ButReinstallerClick()'>Réinstaller</button> <span id='TxtResultatReinstaller'></span>
-  <br>
-  <br>
-  Vous pouvez tout effacer : l'application, ses paramètres et les tuiles cartographiques.
+  L'application redémarrera automatiquement à la fin de la réinstallation.<br>
+  <div style='height: 2px;'></div>
+  <button id='ButReinstaller' class='classBoutonParamGo' onclick='ButReinstallerClick()'>Réinstaller</button> <span id='TxtResultatReinstaller'></span><br>
+  <small><i>Ni les tuiles cartographiques mémorisées, ni les paramètres ne seront effacés.</i></small><br>
+
+  <!----------------- Séparateur ------------------------------------------------->
+  <div style='height: 14px; border-bottom: 1px solid #CCC;margin-bottom: 15px;'></div>
+  Effacement complet de l'application, ses paramètres et les tuiles cartographiques.<br>
   Une fois tout effacé, vous pourrez cliquer sur <b>Réinstaller</b> ci-dessus ou quitter l'application.<br>
+  <div style='height: 2px;'></div>
   <button id='ButToutEffacer' class='classBoutonParamGo' onclick='ButToutEffacerClick()'>Tout effacer</button> <span id='TxtResultatToutEffacer'></span>
   <br>
   <div style='height: 10px;'></div>

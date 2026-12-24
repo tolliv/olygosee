@@ -171,4 +171,8 @@
   pointer: cursor;
 }
 
-/* #ButCopierLien, #ButTesterID, #ButOuvrirOlySeeDepuisParam, #ButTesterGeoloc, #ButInstallerMAJ, #ButEffacerCache */
+#panInstallation
+{
+  border: 3px solid #0F0;
+  padding: 5px;
+}

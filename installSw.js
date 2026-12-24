@@ -92,10 +92,10 @@ if ('serviceWorker' in navigator)
       // Si aucun cache applicatif n'existe encore (premier lancement), on met en cache la version courante
       const cacheNames = await caches.keys();
       const hasAppCache = cacheNames.some((name) => name.startsWith(APP_CACHE_PREFIX));
-      const VERSION = "2612.23a";
+      const VERSION = "2612.24j";
       if (!hasAppCache && typeof VERSION !== "undefined" && VERSION)
       {
-        console.log("Première installation pour la version : 2612.23a");
+        console.log("Première installation pour la version : 2612.24j");
         await TelechargerEtVerifierCache(VERSION, ASSETS);
       }
 
@@ -117,20 +117,23 @@ async function VerifierMiseAJour()
   if (IsConnected())
   {
     const lRet = await LireHistoryVersionDistante();
-    console.log("Version actuelle = 2612.23a , version distante = " + lRet.version);
+    console.log("Version actuelle = 2612.24j , version distante = " + lRet.version);
 
-    if ((lRet.version != "") && (lRet.version != "2612.23a"))
+    if ((lRet.version != "") && (lRet.version != "2612.24j"))
     {
       gMustBeUpdated = true;
       gVersionDistante = lRet.version;
-      pid('TxtMAJ').innerHTML = "Mise à jour : <b>" + lRet.version + "</b> disponible";
+      pid('TxtMAJ').innerHTML = lRet.version;
       pid('TxtVersionFuture').innerHTML = "&nbsp;version " + lRet.version + " disponible&nbsp;";
-      pid('ButInstallerMAJ').style.display = 'block';
+
+      // Affichage du panneau d'installation dans ParamGo
+      pid('TxtPasMAJ').style.display = 'none';
+      pid('panInstallation').style.display = 'block';
     }
   }
   else
   {
-    console.log("Version actuelle / distante : 2612.23a / (hors réseau)");
+    console.log("Version actuelle / distante : 2612.24j / (hors réseau)");
   }
 }
 
@@ -180,19 +183,19 @@ async function InstallationMAJ()
 
   if (!navigator.onLine)
   {
-    pid('TxtMAJ').innerHTML = "Mise à jour : <b>hors réseau !</b>";
+    pid('TxtResultatInstallerMAJ').innerHTML = "Erreur, hors réseau";
     return;
   }
 
   if (!gVersionDistante)
   {
-    pid('TxtMAJ').innerHTML = "Mise à jour : <b>version inconnue</b>";
+    pid('TxtResultatInstallerMAJ').innerHTML = "Erreur de version";
     return;
   }
 
   gIsInstallingMAJ = true;
   BoutonEtat('ButInstallerMAJ', 'actif');
-  pid('TxtMAJ').innerHTML = "Mise à jour : <b>téléchargement...</b>";
+  pid('TxtResultatInstallerMAJ').innerHTML = "Installation en cours ..";
 
   try
   {
@@ -207,7 +210,7 @@ async function InstallationMAJ()
       if (gFenetreStatusClicked)
         break;
     } while (1);
-    pid('TxtMAJ').innerHTML = "Mise à jour : <b>redémarrage...</b>";
+    pid('TxtResultatInstallerMAJ').innerHTML = "Redémarrage en cours...";
     await sleep(1000);
     window.location.reload();
   }
@@ -216,7 +219,7 @@ async function InstallationMAJ()
     console.log("Échec de l'installation de la mise à jour :", err);
     gIsInstallingMAJ = false;
     BoutonEtat('ButInstallerMAJ', 'inactif');
-    pid('TxtMAJ').innerHTML = "Mise à jour : <b>échec (" + (err.message || "réseau") + ")</b>";
+    pid('TxtResultatInstallerMAJ').innerHTML = "Erreur : échec (" + (err.message || "réseau") + ")";
   }
 }
 
@@ -307,7 +310,7 @@ async function TelechargerEtVerifierCache(versionCible, assets)
       let lTexte = lChaine;
       lTexte += "<b>" + lNbFichiersIntrouvables + "</b>" + SiPlusieurs(lNbFichiersIntrouvables, " fichier") + " en erreur :<br>" + lFichiersIntrouvables;
       AfficherAlerte(lTexte, '5px solid #F00', false);
-      pid('TxtMAJ').innerHTML = "Mise à jour : <b>erreur</b>";
+      pid('ButInstallerMAJ').innerHTML = "Erreur";
       AfficheBoutonFermer();
       break;
     }
@@ -324,7 +327,7 @@ async function TelechargerEtVerifierCache(versionCible, assets)
       lTexte += "<br>Seulement <b>" + cachedKeysLength+ "</b>" + SiPlusieurs(cachedKeysLength, " fichier");
       lTexte += "<br>" + SiPlusieurs(cachedKeysLength, " mémorisé") + " sur <b>" + assetsLength + "</b>";
       AfficherAlerte(lTexte, '5px solid #F00', false);
-      pid('TxtMAJ').innerHTML = "Mise à jour : <b>erreur</b>";
+      pid('ButInstallerMAJ').innerHTML = "Erreur";
       AfficheBoutonFermer();
       break;
     }
@@ -339,12 +342,13 @@ async function TelechargerEtVerifierCache(versionCible, assets)
         await caches.delete(existingName);
       }
     }
+
+    // Tous s'est bien passé
     AfficherAlerte(lChaine + "Terminée avec succès", '5px solid #0F0', false);
-    pid('TxtMAJ').innerHTML = "Mise à jour : <b>OK</b>";
+    pid('ButInstallerMAJ').innerHTML = "OK";
     console.log("Téléchargement terminé avec succès");
     AfficheBoutonFermer();
     await AttendFermetureAlerte();
-    console.log("Vérifie si vide");
-    VerifieSiVide();
+    window.location.reload();
   } while(0);
 }

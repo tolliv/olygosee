@@ -29,11 +29,11 @@ document.addEventListener('DOMContentLoaded', async function()
   sPlateforme = getPlatform();
 
   // Dans écran PARAM
-  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.23a</b>";
+  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.24j</b>";
   pid('TxtPlateforme').innerHTML= "Plateforme  : <b>" + sPlateforme + "</b>";
 
   // Dans écran HOME
-  pid('TxtVersionActuelle').innerHTML = "Version 2612.23a";
+  pid('TxtVersionActuelle').innerHTML = "Version 2612.24j";
 
   // Affichage de l'écran HOME
   AfficherEcranHOME();
