@@ -356,4 +356,13 @@ body
 #TxtModeAuto
 {
   color: #FFF;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Bouton pour quitter le mode automatique */
+#ButAutoQuitter
+{
+  user-select: none;
+  -webkit-user-select: none;
 }

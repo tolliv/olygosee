@@ -59,7 +59,7 @@
   <div style='padding-left: 10px; padding-top: 20px;'><b>Mémorisation locale</b></div>
   <div id='DivMemo'>     <button id="ButMemo" onclick='butChoixClicked("MEMO")'>Mémo</button><span id='TxtButMemo'>Mémorisation de texte</span><br> </div>
   <div style='padding-left: 10px; padding-top: 20px;'><b>Envoi automatique</b></div>
-  <div id='DivPosition'> <button id="ButPosition" onclick='butChoixClicked("AUTOMATIQUE")'>Position</button><span id='TxtButPosition'>Toutes les <b>5mn</b></span><br> </div>
+  <div id='DivPosition'> <button id="ButPosition" onclick='butChoixClicked("AUTOMATIQUE")'>Position</button><span id='TxtButPosition'>Toutes les <b>10mn</b></span><br> </div>
 
   <br>
   <div id='DivVersionBarre'>
@@ -419,6 +419,10 @@
   </div>
 </div>
 
+<!----- ECRAN OLYSEE ----->
+<div id='scrOlySee' style='display: none'></div>
+
+  <!----- PANNEAU OVERLAY STATUS ----->
 <div id="panStatus" class="status-overlay" style="display: none;">
   <div id="status-card">
     <div id="panStatusIcon" class="spinner"></div>
@@ -427,8 +431,9 @@
   </div>
 </div>
 
+<!----- PANNEAU OVERLAY MODE AUTOMATIQUE ----->
 <div id="panModeAuto" onclick='panModeAutoReveil()'>
-  <div id='panAutoInfo' style='display: none;'>
+  <div id='panAutoInfo' style='display: none; text-align: center;'>
     <div id='TxtModeAuto'></div>
     <button id='ButAutoQuitter' onclick='ButAutoQuitterClick()'>Quitter</button>
   </div>

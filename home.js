@@ -29,11 +29,11 @@ document.addEventListener('DOMContentLoaded', async function()
   sPlateforme = getPlatform();
 
   // Dans écran PARAM
-  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.24l</b>";
+  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.24m</b>";
   pid('TxtPlateforme').innerHTML= "Plateforme  : <b>" + sPlateforme + "</b>";
 
   // Dans écran HOME
-  pid('TxtVersionActuelle').innerHTML = "Version 2612.24l";
+  pid('TxtVersionActuelle').innerHTML = "Version 2612.24m";
 
   // Affichage de l'écran HOME
   AfficherEcranHOME();
@@ -317,87 +317,46 @@ function initierSMS(numero, message)
     window.location.href = lienSMS;
 }
 
+
+//========== MODE AUTOMATIQUE ======================================================================
+
+
+let gAutoModeActive = false;
+let gAutoIntervalId = null;
+let gAutoStopRequest = true;
+let gAutoCntMn = 0;           // Compteur de minutes
+let gAutoParamMn = 10;        // Paramètre de durée entre 2 envois
+let gNbEnvoi = 0;             // Nombre d'envoi en mode automatique
+
 //--------------------------------------------------------------------------------------------------
 // Lancement du mode automatique
 //--------------------------------------------------------------------------------------------------
-let gDureeModeAuto = 60000*5;
-let gDureeWake = 1000;
-let gModeAuto = false;
-let gTimeoutAuto;
-let gDelaiAuto;
-let gAutoStopRequest = true;
-let gStateMachineAuto = '';
-
-// Init du mode Auto
-// ..
 function LanceModeAuto()
 {
-  gStateMachineAuto = 'start'
-  gAutoStopRequest = false;
-  BoucleAuto();
-}
+  openFullscreen();
+  ActiverWakeLock();
+  pid('panModeAuto').style.display = 'flex';
 
-function BoucleAuto()
-{
-  // Demande d'arrêt en cours
-  if (gAutoStopRequest)
+  // Allumage de l'écran
+  panModeAutoReveil();
+
+  // 1e exécution
+  ExecuterTacheAuto();
+
+  // Lance le thread appelé tous les 60 secondes
+  gAutoCntMn = 0;
+  gAutoIntervalId = setInterval(() =>
   {
-    clearTimeout(gTimeoutAuto);
-    gTimeoutAuto = null;
-    return;
-  }
+    // 1 mn supplémentaire
+    gAutoCntMn++;
 
-  // Machine à états
-  switch (gStateMachineAuto)
-  {
-    // Démarrage
-    case 'start':
-      console.log("Auto : start");
-      openFullscreen();
-      ActiverWakeLock();
-      pid('panModeAuto').style.display = 'flex';
-      pid('panAutoInfo').style.display = 'block';
-      pid('TxtModeAuto').innerHTML = "Mode automatique actif";
-      gDelaiAuto = gDureeWake;
-      gStateMachineAuto = 'first';
-      gTimeoutAuto = setTimeout(BoucleAuto, gDelaiAuto);
-      break;
-
-    case 'first':
-      console.log("Auto : first");
-      gDelaiAuto = gDureeModeAuto;
-      pid('panAutoInfo').style.display = 'none';
-      gStateMachineAuto = 'next';
-      ExecuterTacheAuto();
-      gTimeoutAuto = setTimeout(BoucleAuto, gDelaiAuto);
-      break;
-
-    case 'next':
-      console.log("Auto : next");
-      gDelaiAuto = gDureeModeAuto;
-      gStateMachineAuto = 'next';
-      ExecuterTacheAuto();
-      gTimeoutAuto = setTimeout(BoucleAuto, gDelaiAuto);
-      break;
-
-    case 'wakeOn':
-      console.log("Auto : wakeOn");
-      gDelaiAuto = gDureeWake;
-      gStateMachineAuto = 'wakeOff';
-      gTimeoutAuto = setTimeout(BoucleAuto, gDelaiAuto);
-      break;
-
-    case 'wakeOff':
-      console.log("Auto : wakeOff");
-      pid('panAutoInfo').style.display = 'none';
-      gDelaiAuto = gDureeWake;
-      gStateMachineAuto = 'next';
-      gTimeoutAuto = setTimeout(BoucleAuto, gDelaiAuto);
-      break;
-
-    case 'nothing':
-      break;
-  }
+    // Le temps est écoulé, on exécute la tâche
+    if (gAutoCntMn >= gAutoParamMn)
+    {
+      ExecuterTacheAuto();        // Tâche exécutée automatiquement toutes x minutes
+      gAutoCntMn = 0;
+    }
+  }, 60000);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -405,25 +364,46 @@ function BoucleAuto()
 //--------------------------------------------------------------------------------------------------
 function ExecuterTacheAuto()
 {
-  gModeAuto = true;  // Est effacé dans Traitement
-  console.log("Auto : Exécution");
+  console.log("Auto : Exécution à " + new Date().toLocaleTimeString('fr-FR'));
+  gNbEnvoi++;
   if (1) // 0:debug 1:release
+  {
+    gAutoModeActive = true;  // Sera effacé dans Traitement après envoi
     Localisation("BOUTON2", pid('ButPosition'));
+  }
 }
 
 //--------------------------------------------------------------------------------------------------
 // Réveil du mode automatique
 //--------------------------------------------------------------------------------------------------
-function panModeAutoReveil()
+async function panModeAutoReveil()
 {
-  pid('panAutoInfo').style.display = "block";
+  console.log('Auto : Allumage écran');
+  const lHeure = new Date().toLocaleTimeString('fr-FR');
+  const lBatt = await getBatteryLevel();
+  let lColorBatt = "";
+  if (lBatt >= 40)      lColorBatt = "#0F0";
+  else if (lBatt >= 20) lColorBatt = "#F80";
+  else                  lColorBatt = "#F00";
+  const texte = "<div style='font-size: 3em;'>" + lHeure + "</div>"
+              + "<br>"
+              + "<div style='font-size: 1em;'>Nombre de positions envoyées</div>"
+              + "<div style='font-size: 3em; color: #0F0;'>" + gNbEnvoi + "</div>"
+              + "<br>"
+              + "<div style='font-size: 1em;'>Niveau de batterie</div>"
+              + "<div style='font-size: 3em; color: " + lColorBatt + "'>" + lBatt + "</div>"
+              + "<br>";
+  pid('TxtModeAuto').innerHTML = texte;
 
-  // Désactive le timer en cours
-  if (gTimeoutAuto)
-    clearTimeout(gTimeoutAuto);
+  // Allumage de l'écran
+  pid('panAutoInfo').style.display = 'block';
 
-  gStateMachineAuto = 'wakeOn';
-  BoucleAuto();
+  // Timeout de 1 seconde avant d'éteindre l'écran
+  setTimeout(() =>
+  {
+    console.log('Auto : Extinction écran');
+    pid('panAutoInfo').style.display = 'none';
+  }, 1000);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -433,18 +413,39 @@ function ButAutoQuitterClick()
 {
   console.log('Arrêt du mode automatique');
 
-  gAutoStopRequest = true;
-
-  // Arrêt timer en cours
-  if (gTimeoutAuto)
-    clearTimeout(gTimeoutAuto);
-  gTimeoutAuto = null;
+  // Arrêt interval en cours
+  if (gAutoIntervalId)
+  {
+    clearTimeout(gAutoIntervalId);
+    gAutoIntervalId = null;
+  }
 
   pid('panModeAuto').style.display = 'none';
   closeFullscreen();
   DesactiverWakeLock();
-  gStateMachineAuto = 'nothing';
 }
+
+//--------------------------------------------------------------------------------------------------
+// Lecture du niveau de batterie
+//--------------------------------------------------------------------------------------------------
+async function getBatteryLevel()
+{
+  if ('getBattery' in navigator)
+  {
+    try
+    {
+      const battery = await navigator.getBattery();
+      return ((battery.level * 100).toFixed(0));
+    }
+    catch (e)
+    {
+      console.error("Erreur lecture batterie", e);
+      return ("?");
+    }
+  }
+  return ("?");
+}
+
 
 //--------------------------------------------------------------------------------------------------
 // Plein écran

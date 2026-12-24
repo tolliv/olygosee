@@ -234,10 +234,10 @@ async function EnvoiRequetesFIFO()
                 pid('ButOuvrirOlySee').style.display = 'block';
 
                 // Si c'est le mode automatique, on ferme la fenêtre
-                if (gModeAuto)
+                if (gAutoModeActive)
                 {
                   ButTraitRetourClick();
-                  gModeAuto = false;
+                  gAutoModeActive = false;
                 }
             }
 

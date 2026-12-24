@@ -1,0 +1,3 @@
+gTimerId = setInterval(() =>
+{
+}, 200);
