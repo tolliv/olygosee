@@ -95,7 +95,7 @@ async function verifierGlobalDateRef()
       }
 
       // Nouvelle référence détectée sur le serveur
-      const refLocale = "2612.24k";
+      const refLocale = "2612.24l";
       Log("Version locale : " + refLocale + " / " + " Version serveur : " + texteServeur);
       if (refLocale !== texteServeur)
       {
@@ -129,7 +129,7 @@ async function Run()
 
   // Affichage du panneau de démarrage
   pid('PanStatusSeeText').innerHTML = "";
-  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.24k</small>");
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.24l</small>");
   AjouteTexteChargement("<br><br>");
 
   // Lit les paramètres depuis le local storage

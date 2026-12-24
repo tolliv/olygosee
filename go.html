@@ -98,9 +98,9 @@
   <!-- Code confidentiel -->
   <div style='font-size: 1.2em;'><b>Code confidentiel</b></div>
   <div style='height: 5px;'></div>
-  <input class='classAdminInput' type="text" id='TxtCodeConfidentiel'>
-  <button id='ButVerifierCodeConfidentiel' onclick='ButVerifierCodeConfidentielClick()'>Vérifier</button>
-  <span id='TxtTestCode' class='classAdminTest'></span><br>
+  <input class='classAdminInput' type="text" id='TxtCodeConfidentiel'><br>
+  <div style='height: 2px;'></div>
+  <button id='ButVerifierCodeConfidentiel' class='classBoutonParamGo' onclick='ButVerifierCodeConfidentielClick()'>Vérifier</button> <span id='TxtTestCode' class='classAdminTest'></span><br>
   <small><i>Sans le bon Code confidentiel, il est impossible d'envoyer des requêtes sur le Cloud pour OlySee.</i></small>
   <div style='height: 15px;'></div>
 
@@ -121,8 +121,8 @@
 
     <div style='height: 10px;'></div>
   Simulation géolocalisation <input type='checkbox' id='ChkSimulation'><br>
-  lat,lon = <input style='align-text: left;' class='ZoneParamSaisie' type='text' id='TxtCoordonnees' value="48.85826187,2.29449563"><br>
-  <small><i>La simulation force ces coordonnées à la place des valeurs données par le GPS.</i></small>
+  lat,lon = <input style='text-align: left;' class='ZoneParamSaisie' type='text' id='TxtCoordonnees' value="48.85826187,2.29449563"><br>
+  <small><i>La simulation force ces coordonnées à la place des valeurs données par le récepteur GPS.</i></small>
 
   <!----------------- Séparateur ------------------------------------------------->
   <div style='height: 14px; border-bottom: 1px solid #CCC;margin-bottom: 15px;'></div>
