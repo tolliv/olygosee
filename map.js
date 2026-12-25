@@ -136,6 +136,7 @@ function AfficheCarte()
       zoomControl: false,
   }).setView(gCurrentCenter, gCurrentZoom);
   SelectionnerFond('osm');
+  restaurerPositionMemorisée();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -865,8 +866,16 @@ async function RunGeoEtBoussole()
         gPrevCap = newCap;
         gPrevAcc = newAcc;
 
+        // Nouveau point, on le mémorise
         Log("Lat: " + newLat + ", Lon: " + newLon + ", " + newAcc + "m, Cap: " + newCap);
+        const positionAEnregistrer =
+        {
+          lat: newLat,
+          lng: newLon
+        };
+        localStorage.setItem('OlySee_LastPosition', JSON.stringify(positionAEnregistrer));
 
+        // Affichage du nouveau point
         afficherPositionAvecCap(map, gGeoLatitude, gGeoLongitude,
         {
           heading: optionHeading,
@@ -1217,19 +1226,56 @@ function memoriserPositionActuelle()
 {
   if (positionMarker)
   {
-    // Change le marqueur pour la croix
-    positionMarker.setIcon(creerIconeCroix());
+    const latLng = positionMarker.getLatLng();
 
-    // Supprime la rotation au cas où c'était une flèche
+    // 1. Sauvegarde dans le localStorage
+    const positionAEnregistrer =
+    {
+      lat: latLng.lat,
+      lng: latLng.lng
+    };
+    localStorage.setItem('OlySee_LastPosition', JSON.stringify(positionAEnregistrer));
+    console.log("Position mémorisée");
+
+    // 2. Mise à jour visuelle
+    positionMarker.setIcon(creerIconeCroix());
     const el = positionMarker.getElement();
     if (el)
     {
       const svg = el.querySelector(".gps-heading-svg");
-      if (svg)
-        svg.style.transform = "none";
+      if (svg) svg.style.transform = "none";
     }
-
-    // Met à jour le popup pour indiquer que c'est un point mémorisé
     positionMarker.setPopupContent("Position mémorisée");
+  }
+}
+
+//--------------------------------------------------------------------------------------------------
+// Remettre la croix sur la dernière position mémorisée
+//--------------------------------------------------------------------------------------------------
+function restaurerPositionMemorisée()
+{
+  const savedData = localStorage.getItem('OlySee_LastPosition');
+
+  if (savedData)
+  {
+    try
+    {
+      const coords = JSON.parse(savedData);
+      const latLng = [coords.lat, coords.lng];
+
+      // On crée un nouveau marqueur (ou on réutilise positionMarker)
+      // Note: Si la géoloc n'est pas active, positionMarker est probablement null
+      positionMarker = L.marker(latLng,
+      {
+        icon: creerIconeCroix(),
+        zIndexOffset: 1000
+      }).addTo(map);
+
+      positionMarker.bindPopup("Position mémorisée");
+    }
+    catch (e)
+    {
+      Log("Erreur lors de la lecture du localStorage", e);
+    }
   }
 }
