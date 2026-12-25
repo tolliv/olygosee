@@ -29,11 +29,11 @@ document.addEventListener('DOMContentLoaded', async function()
   sPlateforme = getPlatform();
 
   // Dans écran PARAM
-  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.25d</b>";
+  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.25e</b>";
   pid('TxtPlateforme').innerHTML= "Plateforme  : <b>" + sPlateforme + "</b>";
 
   // Dans écran HOME
-  pid('TxtVersionActuelle').innerHTML = "Version 2612.25d";
+  pid('TxtVersionActuelle').innerHTML = "Version 2612.25e";
 
   // Affichage de l'écran HOME
   AfficherEcranHOME();
@@ -332,6 +332,25 @@ function initierSMS(numero, message)
     window.location.href = lienSMS;
 }
 
+//--------------------------------------------------------------------------------------------------
+// Memorisation du message en cours de saisie
+//--------------------------------------------------------------------------------------------------
+let gtimerMessageId;          // ID du timeout
+function TxtMessageChange()
+{
+  // On annule le compte à rebours précédent à chaque nouvelle touche
+  clearTimeout(gtimerMessageId);
+
+  // On lance un nouveau compte à rebours de 500ms
+  gtimerMessageId = setTimeout(() =>
+  {
+    const texte = pid('TxtMessage').value;
+    localStorage.setItem('TxtMessageDraft', texte);
+    console.log("Message sauvegardé");
+  }, 200);
+}
+
+
 
 //========== MODE AUTOMATIQUE ======================================================================
 
@@ -341,7 +360,7 @@ let gAutoIntervalId = null;
 let gAutoStopRequest = true;
 let gAutoCntMn = 0;           // Compteur de minutes
 let gAutoParamMn = 10;        // Paramètre de durée entre 2 envois
-let gNbEnvoi = 0;             // Nombre d'envoi en mode automatique
+let gNbEnvoi = 0;             // Nombre d'envoi en mode automatique (incrémenté dans Traitements)
 
 //--------------------------------------------------------------------------------------------------
 // Lancement du mode automatique
@@ -354,6 +373,9 @@ function LanceModeAuto()
 
   // Allumage de l'écran
   panModeAutoReveil();
+
+  // Clear nombre d'envoi
+  gNbEnvoi = 0;
 
   // 1e exécution
   ExecuterTacheAuto();
@@ -380,7 +402,6 @@ function LanceModeAuto()
 function ExecuterTacheAuto()
 {
   console.log("Auto : Exécution à " + new Date().toLocaleTimeString('fr-FR'));
-  gNbEnvoi++;
   if (1) // 0:debug 1:release
   {
     gAutoModeActive = true;  // Sera effacé dans Traitement après envoi
@@ -412,6 +433,11 @@ async function panModeAutoReveil()
 
   // Allumage de l'écran
   pid('panAutoInfo').style.display = 'block';
+
+  // Force le lockscreen et le fullscreen
+  ActiverWakeLock();
+  if (!IsFullScreen())
+    openFullscreen();
 
   // Timeout de 1 seconde avant d'éteindre l'écran
   setTimeout(() =>
@@ -459,6 +485,16 @@ async function getBatteryLevel()
     }
   }
   return ("?");
+}
+
+//--------------------------------------------------------------------------------------------------
+// Vérifier si on est en plein écran
+//--------------------------------------------------------------------------------------------------
+function IsFullScreen()
+{
+  return !!(document.fullscreenElement ||
+            document.webkitFullscreenElement ||
+            document.msFullscreenElement);
 }
 
 
@@ -553,22 +589,3 @@ async function DesactiverWakeLock()
     }
   }
 }
-
-//--------------------------------------------------------------------------------------------------
-// Memorisation du message en cours de saisie
-//--------------------------------------------------------------------------------------------------
-let gtimerMessageId;          // ID du timeout
-function TxtMessageChange()
-{
-  // On annule le compte à rebours précédent à chaque nouvelle touche
-  clearTimeout(gtimerMessageId);
-
-  // On lance un nouveau compte à rebours de 500ms
-  gtimerMessageId = setTimeout(() =>
-  {
-    const texte = pid('TxtMessage').value;
-    localStorage.setItem('TxtMessageDraft', texte);
-    console.log("Message sauvegardé");
-  }, 200);
-}
-

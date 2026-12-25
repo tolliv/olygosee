@@ -585,8 +585,9 @@ function TogglePanId(suffix)
 async function ButVerifierCodeConfidentielClick()
 {
   BoutonEtat('ButVerifierCodeConfidentiel', 'actif');
+  pid('TxtTestCode').innerHTML = "Vérification en cours ..";
+  await sleep(300);
   VerifierCodeConfidentiel();
-  await sleep(500);
   BoutonEtat('ButVerifierCodeConfidentiel', 'inactif');
 }
 
@@ -597,8 +598,6 @@ async function VerifierCodeConfidentiel()
   const lCode = pid('TxtCodeConfidentiel').value;
   const lValue = Number(lCode);
   const lRetDecode = await decodeSupabaseConfig(lId);
-
-  pid('TxtTestCode').innerHTML = "Vérification en cours ..";
 
   // Boucle unique
   do
@@ -627,8 +626,6 @@ async function VerifierCodeConfidentiel()
     // Tout est OK
     pid('TxtTestCode').innerHTML = "OK";
   } while(0);
-
-   BoutonEtat('ButVerifierCodeConfidentiel', 'inactif');
 }
 
 //--------------------------------------------------------------------------------------------------

@@ -23,7 +23,7 @@ function PushNavigationState(closeFunction)
 {
   navigationStack.push(closeFunction);
   history.pushState({ stackDepth: navigationStack.length }, null, "");
-  console.log("PushNavigation: " + closeFunction.name + ", pile: " + navigationStack.length);
+  // console.log("PushNavigation: " + closeFunction.name + ", pile: " + navigationStack.length);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -36,7 +36,7 @@ function PopNavigationState(isFromPopState = false)
   if (!isFromPopState)
     history.back();
 
-  console.log("PopNavigation: " + isFromPopState + ", pile: " + navigationStack.length);
+  // console.log("PopNavigation: " + isFromPopState + ", pile: " + navigationStack.length);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -50,5 +50,5 @@ function ClearNavigation()
   //  On remplace l'entrée actuelle par l'état racine (Home)
   history.replaceState({ stackDepth: 0 }, null, window.location.pathname);
 
-  console.log("ClearNavigation" + ", pile: " + navigationStack.length);
+  // console.log("ClearNavigation" + ", pile: " + navigationStack.length);
 }

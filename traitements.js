@@ -171,6 +171,9 @@ async function Localisation(pChoix, choixBouton)
     await AjouterLigne(lNouveauMessage);    // Message mémorisé dans MSG
     pid("TxtStep2").innerHTML += "Message mémorisé<br>";
 
+    // On incrémente le nombre d'envois (mode automatique)
+    gNbEnvoi++;
+
     //----- Mémorisation requête dans buffer d'envoi -----
     // Valable pour tous les choix sauf MEMO
     if (pChoix != "MEMO")

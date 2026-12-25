@@ -1278,6 +1278,7 @@ function ButMeteoHeuresJoursClick()
 //-------------------------------------------------------
 function ButChoixEmplacementClick()
 {
+  PushNavigationState(ButChoixEmplacementRetourClick);
   AfficheEcranChoixEmplacement();
 }
 

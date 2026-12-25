@@ -18,8 +18,9 @@ async function AfficheEcranChoixEmplacement()
 //-------------------------------------------------------
 // Retour à l'écran météo
 //-------------------------------------------------------
-function ButChoixEmplacementRetourClick()
+function ButChoixEmplacementRetourClick(isFromPopState = false)
 {
+  PopNavigationState(isFromPopState);
   pid('scrChoixEmplacement').style.display = 'none';
   pid('scrMeteo').style.display = 'block';
 }
@@ -109,6 +110,7 @@ function AfficheEcranGestionEmplacements()
   pid('scrChoixEmplacement').style.display = 'none';
   pid('scrGestionEmplacements').style.display = 'block';
   CreeTexteEmplacements();
+  PushNavigationState(ButGestionEmplacementsAnnulerClick);
 }
 
 //-------------------------------------------------------
@@ -141,10 +143,11 @@ function CreeTexteEmplacements()
 //-------------------------------------------------------
 // Annulation des modifications, fermeture de cet écran
 //-------------------------------------------------------
-function ButGestionEmplacementsAnnulerClick()
+function ButGestionEmplacementsAnnulerClick(isFromPopState = false)
 {
   pid('scrGestionEmplacements').style.display = 'none';
   AfficheEcranChoixEmplacement();
+  PopNavigationState(isFromPopState);
 }
 
 
@@ -208,6 +211,7 @@ async function ButGestionEmplacementsValiderClick()
   // Affichage de la liste
   pid('scrGestionEmplacements').style.display = 'none';
   AfficheEcranChoixEmplacement();
+  PopNavigationState(false);
 }
 
 //-------------------------------------------------------
