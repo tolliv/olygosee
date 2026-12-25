@@ -292,8 +292,11 @@ function STexte(avantTexte, nombre, apresTexte)
 //--------------------------------------------------------------------------------------------------
 // Fermeture de cet écran
 //--------------------------------------------------------------------------------------------------
-function ButReqRetourClick()
+function ButReqRetourClick(isFromPopState = false)
 {
+  // Gestion de la pile de navigation
+  PopNavigationState(isFromPopState);
+
   pid('scrReq').style.display = 'none';
   AfficherEcranHOME();
 }

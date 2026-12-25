@@ -5,7 +5,7 @@
 //-------------------------------------------------------
 // Afficher l'écran scrParamGo
 //-------------------------------------------------------
-async function AfficherEcranPARAM()
+async function AfficherEcranPARAMGo()
 {
   // Affichage
   const lConnecte = IsConnected();
@@ -31,10 +31,14 @@ async function AfficherEcranPARAM()
 //-------------------------------------------------------
 // Annulation des modifications
 //-------------------------------------------------------
-function ButParamAnnulerClick()
+function ButParamAnnulerClick(isFromPopState = false)
 {
   // On remet les valeurs qui sont dans le localStorage
   LitParametres();
+
+  // Gestion de la pile de navigation
+  PopNavigationState(isFromPopState);
+
   pid('scrParamGo').style.display = 'none';
   AfficherEcranHOME();
 }
@@ -65,6 +69,10 @@ function ButParamValiderClick()
 
   // On relit les paramètres et on ferme l'écran
   LitParametres();
+
+  // Gestion de la pile de navigation
+  PopNavigationState(false);
+
   pid('scrParamGo').style.display = 'none';
   AfficherEcranHOME();
 }

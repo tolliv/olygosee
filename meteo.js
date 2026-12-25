@@ -1143,10 +1143,13 @@ async function DownloadBulletin(pToDisplay)
 //-------------------------------------------------------
 // Fermeture de cet écran
 //-------------------------------------------------------
-function ButMeteoRetourClick()
+function ButMeteoRetourClick(isFromPopState = false)
 {
-    pid('scrMeteo').style.display = 'none';
-    AfficherEcranHOME();
+  // Gestion de la pile de navigation
+  PopNavigationState(isFromPopState);
+
+  pid('scrMeteo').style.display = 'none';
+  AfficherEcranHOME();
 }
 
 //-------------------------------------------------------

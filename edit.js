@@ -18,32 +18,43 @@ function AfficherEcranEdit()
   {
     lTxtInput = localStorage.getItem('RouteListe');
     pid('TxtEditTitre').innerHTML = "Edition ROUTE";
+
+    // Récupération du brouillon sauvegardé
+    const texte = localStorage.getItem('TxtEditRouteDraft');
+    if (texte)
+    {
+      lTxtInput = texte;
+      console.log("Récupération de EditRoute draft");
+    }
   }
   else if (gParent == 2)
   {
     lTxtInput= localStorage.getItem('MessagesListe');
     pid('TxtEditTitre').innerHTML = "Edition MSG";
+
+    // Récupération du brouillon sauvegardé
+    const texte = localStorage.getItem('TxtEditMSGDraft');
+    if (texte)
+    {
+      lTxtInput = texte;
+      console.log("Récupération de EditMSG draft");
+    }
   }
 
   // Robustesse
   if (lTxtInput == null)
     lTxtInput = "";
 
-  // Récupération du brouillon sauvegardé
-  const texte = localStorage.getItem('TxtTexteDraft');
-  if (texte)
-  {
-    lTxtInput = texte;
-    console.log("Récupération du texte draft");
-  }
-
   // Affecte le contenu à éditer
   pid('TxtEditInput').value = lTxtInput;
+
+  // Ajoute le Retour arrière
+  PushNavigationState(ButEditAnnulerClick);
 
   // Affiche l'écran maintenant
   pid('scrEdit').style.display = 'block';
 
-  // Timeout pour mesurer la hauteur de l'écran
+  // Timeout pour mesurer la hauteur de l'écran // TODO vérifier en mettant  height: 100vh;
   setTimeout(function()
   {
     const lHauteur = window.innerHeight;
@@ -66,10 +77,17 @@ function RevientEcranParent()
 // Annulation des modifications
 // Et revient à l'écran parent
 //-------------------------------------------------------
-function ButEditAnnulerClick()
+function ButEditAnnulerClick(isFromPopState = false)
 {
   // Supprimer localStorage et revient à l'écran parent
-  localStorage.removeItem('TxtTexteDraft');
+  if (gParent == 1)
+    localStorage.removeItem('TxtEditRouteDraft');
+  else if (gParent == 2)
+    localStorage.removeItem('TxtEditMSGDraft');
+
+  // Gestion de la pile de navigation
+  PopNavigationState(isFromPopState);
+
   RevientEcranParent();
 }
 
@@ -87,16 +105,19 @@ async function ButEditValiderClick()
   {
     localStorage.setItem('RouteListe', lTxtInput);
     localStorage.setItem('RouteDate', DateSupabase());
+    localStorage.removeItem('TxtEditRouteDraft');
   }
 
   else if (gParent == 2)
   {
     localStorage.setItem('MessagesListe', lTxtInput);
     localStorage.setItem('MessagesDate', DateSupabase());
+    localStorage.removeItem('TxtEditMSGDraft');
   }
 
-  // Supprimer localStorage et revient à l'écran parent
-  localStorage.removeItem('TxtTexteDraft');
+  // Gestion de la pile de navigation
+  PopNavigationState(false);
+
   RevientEcranParent();
 }
 
@@ -126,11 +147,14 @@ function TxtTexteChange()
   // On annule le compte à rebours précédent à chaque nouvelle touche
   clearTimeout(gtimerTexteId);
 
-  // On lance un nouveau compte à rebours de 500ms
+  // On lance un nouveau compte à rebours
   gtimerTexteId = setTimeout(() =>
   {
     const texte = pid('TxtEditInput').value;
-    localStorage.setItem('TxtTexteDraft', texte);
+    if (gParent == 1)
+      localStorage.setItem('TxtEditRouteDraft', texte);
+    else if (gParent == 2)
+      localStorage.setItem('TxtEditMSGDraft', texte);
     console.log("Texte sauvegardé");
   }, 200);
 }

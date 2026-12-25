@@ -34,7 +34,7 @@ async function AfficherEcranParamSee()
   });
 
   // Version
-  pid('txtVersion').innerHTML = "Version : <b>2612.25c</b>";
+  pid('txtVersion').innerHTML = "Version : <b>2612.25d</b>";
 
   // Flag pour savoir si on doit rafraichir quand on désactive le menu Admin
   gDoitEtreRafraichi = false;
@@ -48,7 +48,7 @@ async function AfficherEcranParamSee()
 //-------------------------------------------------------
 // Annulation des modifications
 //-------------------------------------------------------
-async function ButParamSeeAnnulerClick()
+async function ButParamSeeAnnulerClick(isFromPopState = false)
 {
   // On remet les valeurs du local storage puis on ferme
   await LitParametresSee();
@@ -66,6 +66,7 @@ async function ButParamSeeAnnulerClick()
       map.invalidateSize({ animate: false });
     }
   }, 0);
+  PopNavigationState(isFromPopState);
 }
 
 //-------------------------------------------------------
@@ -126,6 +127,8 @@ async function ButParamSeeValiderClick()
     await LitParametresSee();
     await SeeRafraichir("all");
   }
+
+  PopNavigationState(false);
 }
 
 //-------------------------------------------------------

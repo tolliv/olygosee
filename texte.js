@@ -107,7 +107,7 @@ function ConversionHTML(pTexte)
 //-------------------------------------------------------
 // Retour
 //-------------------------------------------------------
-function ButTexteRetourClick()
+function ButTexteRetourClick(isFromPopState = false)
 {
   // On sauvegarde la position de défilement actuelle AVANT de quitter
   const lScrollPosition = window.scrollY;
@@ -115,6 +115,9 @@ function ButTexteRetourClick()
     localStorage.setItem('ScrollTxtRoute', lScrollPosition);
   else if (gParent == 2)
     localStorage.setItem('ScrollTxtMsg', lScrollPosition);
+
+  // Gestion de la pile de navigation
+  PopNavigationState(isFromPopState);
 
   pid('scrTexte').style.display = 'none';
   AfficherEcranHOME();

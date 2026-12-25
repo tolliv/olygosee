@@ -29,11 +29,11 @@ document.addEventListener('DOMContentLoaded', async function()
   sPlateforme = getPlatform();
 
   // Dans écran PARAM
-  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.25c</b>";
+  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.25d</b>";
   pid('TxtPlateforme').innerHTML= "Plateforme  : <b>" + sPlateforme + "</b>";
 
   // Dans écran HOME
-  pid('TxtVersionActuelle').innerHTML = "Version 2612.25c";
+  pid('TxtVersionActuelle').innerHTML = "Version 2612.25d";
 
   // Affichage de l'écran HOME
   AfficherEcranHOME();
@@ -91,6 +91,9 @@ function AfficherEcranHOME()
     pid('TxtMessage').value = texte;
     console.log("Récupération du message draft");
   }
+
+  // Remise à zéro de la pile de navigation
+  ClearNavigation();
 
   // Affichage écran
   pid('scrHome').style.display = 'block';
@@ -165,32 +168,37 @@ function butChoixClicked(choix)
 async function ButMenuParamClicked()
 {
   await CheckAndRequestPersistance();
+  PushNavigationState(ButParamAnnulerClick);
   pid('scrHome').style.display = 'none';
-  AfficherEcranPARAM();
+  AfficherEcranPARAMGo();
 }
 
 async function ButMenuMsgClicked()
 {
   pid('scrHome').style.display = 'none';
   AfficherEcranTEXTE(2);
+  PushNavigationState(ButTexteRetourClick);
 }
 
 function ButMenuRouteClicked()
 {
   pid('scrHome').style.display = 'none';
   AfficherEcranTEXTE(1);
+  PushNavigationState(ButTexteRetourClick);
 }
 
 function ButMenuMeteoClicked()
 {
   pid('scrHome').style.display = 'none';
   AfficherEcranMETEO();
+  PushNavigationState(ButMeteoRetourClick);
 }
 
 function ButMenuReqClicked()
 {
   pid('scrHome').style.display = 'none';
   AfficherEcranREQ();
+  PushNavigationState(ButReqRetourClick);
 }
 
 function ButMenuSeeClicked()
@@ -202,6 +210,7 @@ function ButMenuAideClicked()
 {
   pid('scrHome').style.display = 'none';
   AfficherEcranAIDE();
+  PushNavigationState(ButAideRetourClick);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -215,11 +224,8 @@ async function OuvrirOlySee()
   sessionStorage.setItem('id', lID);
   sessionStorage.setItem('go', '1');
 
-  // Redirection (on peut maintenant appeler la page sans les paramètres dans l'URL si souhaité,
-  // ou garder l'URL propre)
   const lLien = "see.html";
-
-  window.location.replace(lLien);
+  window.location.href = lLien;
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -565,3 +571,4 @@ function TxtMessageChange()
     console.log("Message sauvegardé");
   }, 200);
 }
+

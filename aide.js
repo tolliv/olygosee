@@ -33,8 +33,11 @@ function AfficherEcranAIDE()
 //--------------------------------------------------------------------------------------------------
 // Fermeture de cet écran
 //--------------------------------------------------------------------------------------------------
-function ButAideRetourClick()
+function ButAideRetourClick(isFromPopState = false)
 {
+  // Gestion de la pile de navigation
+  PopNavigationState(isFromPopState);
+
   // On sauvegarde la position de défilement actuelle AVANT de quitter
   const lScrollPosition = window.scrollY;
     localStorage.setItem('ScrollTxtAide', lScrollPosition);
