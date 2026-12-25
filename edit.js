@@ -29,6 +29,14 @@ function AfficherEcranEdit()
   if (lTxtInput == null)
     lTxtInput = "";
 
+  // Récupération du brouillon sauvegardé
+  const texte = localStorage.getItem('TxtTexteDraft');
+  if (texte)
+  {
+    lTxtInput = texte;
+    console.log("Récupération du texte draft");
+  }
+
   // Affecte le contenu à éditer
   pid('TxtEditInput').value = lTxtInput;
 
@@ -60,6 +68,8 @@ function RevientEcranParent()
 //-------------------------------------------------------
 function ButEditAnnulerClick()
 {
+  // Supprimer localStorage et revient à l'écran parent
+  localStorage.removeItem('TxtTexteDraft');
   RevientEcranParent();
 }
 
@@ -84,6 +94,9 @@ async function ButEditValiderClick()
     localStorage.setItem('MessagesListe', lTxtInput);
     localStorage.setItem('MessagesDate', DateSupabase());
   }
+
+  // Supprimer localStorage et revient à l'écran parent
+  localStorage.removeItem('TxtTexteDraft');
   RevientEcranParent();
 }
 
@@ -101,4 +114,23 @@ function ButEditBeginClick()
 function ButEditEndClick()
 {
   pid('TxtEditInput').scrollTop = pid('TxtEditInput').scrollHeight;
+}
+
+
+//--------------------------------------------------------------------------------------------------
+// Memorisation d'un texte en cours de saisie
+//--------------------------------------------------------------------------------------------------
+let gtimerTexteId;          // ID du timeout
+function TxtTexteChange()
+{
+  // On annule le compte à rebours précédent à chaque nouvelle touche
+  clearTimeout(gtimerTexteId);
+
+  // On lance un nouveau compte à rebours de 500ms
+  gtimerTexteId = setTimeout(() =>
+  {
+    const texte = pid('TxtEditInput').value;
+    localStorage.setItem('TxtTexteDraft', texte);
+    console.log("Texte sauvegardé");
+  }, 200);
 }

@@ -29,11 +29,11 @@ document.addEventListener('DOMContentLoaded', async function()
   sPlateforme = getPlatform();
 
   // Dans écran PARAM
-  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.25a</b>";
+  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.25b</b>";
   pid('TxtPlateforme').innerHTML= "Plateforme  : <b>" + sPlateforme + "</b>";
 
   // Dans écran HOME
-  pid('TxtVersionActuelle').innerHTML = "Version 2612.25a";
+  pid('TxtVersionActuelle').innerHTML = "Version 2612.25b";
 
   // Affichage de l'écran HOME
   AfficherEcranHOME();
@@ -83,6 +83,14 @@ function AfficherEcranHOME()
     pid('ButMenuReq').style.color = 'black';
   }
   pid('ButMenuReq').innerHTML = "<b>" + lNbReq + "</b> <small>Req</small>";
+
+  // Récupération du message sauvegardé
+  const texte = localStorage.getItem('TxtMessageDraft');
+  if (texte)
+  {
+    pid('TxtMessage').value = texte;
+    console.log("Récupération du message draft");
+  }
 
   // Affichage écran
   pid('scrHome').style.display = 'block';
@@ -221,6 +229,7 @@ async function butEffaceClicked()
 {
   BoutonEtat('ButEffacer', 'actif');
   pid('TxtMessage').value = "";
+  localStorage.removeItem('TxtMessageDraft');
   await sleep(300);
   BoutonEtat('ButEffacer', 'inactif');
 }
@@ -537,4 +546,22 @@ async function DesactiverWakeLock()
       console.error("Wake Unlock Error");
     }
   }
+}
+
+//--------------------------------------------------------------------------------------------------
+// Memorisation du message en cours de saisie
+//--------------------------------------------------------------------------------------------------
+let gtimerMessageId;          // ID du timeout
+function TxtMessageChange()
+{
+  // On annule le compte à rebours précédent à chaque nouvelle touche
+  clearTimeout(gtimerMessageId);
+
+  // On lance un nouveau compte à rebours de 500ms
+  gtimerMessageId = setTimeout(() =>
+  {
+    const texte = pid('TxtMessage').value;
+    localStorage.setItem('TxtMessageDraft', texte);
+    console.log("Message sauvegardé");
+  }, 200);
 }

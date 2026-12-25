@@ -47,7 +47,7 @@
     <b>Message à joindre :</b>
     <button id="ButEffacer" onclick='butEffaceClicked()'>Effacer</button>
   </div>
-  <textarea class='ZoneSaisie' id="TxtMessage" rows="6" style='resize: none;' placeholder="Entrez votre message..."></textarea>
+  <textarea class='ZoneSaisie' id="TxtMessage" rows="6" style='resize: none;' oninput='TxtMessageChange()' placeholder="Entrez votre message..."></textarea>
   <br>
   <!-- Boutons page principale -->
   <div style='padding-left: 10px; padding-top: 20px;'><b>Position envoyée sur OlySee</b></div>
@@ -276,7 +276,7 @@
     &nbsp;&nbsp;
     <span id=TxtEditTitre>-</span>
   </div>
-  <textarea id='TxtEditInput' style='display: none;'></textarea>
+  <textarea id='TxtEditInput' style='display: none;' oninput='TxtTexteChange()'></textarea>
 </div>
 
 <!----- ECRAN METEO ----->
