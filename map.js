@@ -135,7 +135,30 @@ function AfficheCarte()
       bounceAtZoomLimits: true,
       zoomControl: false,
   }).setView(gCurrentCenter, gCurrentZoom);
-  SelectionnerFond('osm');
+
+  // Remet le fond de carte mémorisé
+  const lFond = localStorage.getItem('OlySee_fond') ?? 'osm';
+  switch (lFond)
+  {
+    case 'osm':
+      pid('idOsm').checked = true;
+      SelectionnerFond('osm');
+      break;
+    case 'topo':
+      pid('idTopo').checked = true;
+      SelectionnerFond('topo');
+      break;
+    case 'ignPlan':
+      pid('idIgnPlan').checked = true;
+      SelectionnerFond('ignPlan');
+      break;
+    case 'satellite':
+      pid('idSatellite').checked = true;
+      SelectionnerFond('satellite');
+      break;
+  }
+
+  // Affiche la position mémorisée
   restaurerPositionMemorisée();
 }
 
@@ -639,6 +662,9 @@ function SelectionnerFond(nomFond)
 
     // Mettre à jour la référence
     coucheActuelle = nouveauFond;
+
+    // Mémoriser la nouvelle couche pour le prochain affichage
+    localStorage.setItem('OlySee_fond', nomFond);
 
     // Fermer le menu après sélection (voir si on peut faire mieux)
     // pid('panChoixCarte').style.display = 'none';
