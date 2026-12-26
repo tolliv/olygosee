@@ -29,11 +29,11 @@ document.addEventListener('DOMContentLoaded', async function()
   sPlateforme = getPlatform();
 
   // Dans écran PARAM
-  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.25e</b>";
+  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.26a</b>";
   pid('TxtPlateforme').innerHTML= "Plateforme  : <b>" + sPlateforme + "</b>";
 
   // Dans écran HOME
-  pid('TxtVersionActuelle').innerHTML = "Version 2612.25e";
+  pid('TxtVersionActuelle').innerHTML = "Version 2612.26a";
 
   // Affichage de l'écran HOME
   AfficherEcranHOME();
@@ -125,7 +125,7 @@ function getPlatform()
 function butChoixClicked(choix)
 {
   const txtResult = pid('TxtTestCode').innerHTML;
-  console.log("txtResult = " + txtResult);
+  console.log("Validité Code = " + txtResult);
   if (txtResult == "OK")
   {
     switch(choix)
@@ -367,12 +367,11 @@ let gNbEnvoi = 0;             // Nombre d'envoi en mode automatique (incrément�
 //--------------------------------------------------------------------------------------------------
 function LanceModeAuto()
 {
-  openFullscreen();
-  ActiverWakeLock();
   pid('panModeAuto').style.display = 'flex';
+  gAutoStopRequest = false;
 
   // Allumage de l'écran
-  panModeAutoReveil();
+  ModeAutoReveil();
 
   // Clear nombre d'envoi
   gNbEnvoi = 0;
@@ -380,7 +379,7 @@ function LanceModeAuto()
   // 1e exécution
   ExecuterTacheAuto();
 
-  // Lance le thread appelé tous les 60 secondes
+  //----- Lance le thread appelé tous les 60 secondes -----
   gAutoCntMn = 0;
   gAutoIntervalId = setInterval(() =>
   {
@@ -390,8 +389,11 @@ function LanceModeAuto()
     // Le temps est écoulé, on exécute la tâche
     if (gAutoCntMn >= gAutoParamMn)
     {
-      ExecuterTacheAuto();        // Tâche exécutée automatiquement toutes x minutes
-      gAutoCntMn = 0;
+      if (!gAutoStopRequest)        // Robustesse
+      {
+        ExecuterTacheAuto();        // Tâche exécutée automatiquement toutes x minutes
+        gAutoCntMn = 0;             // Remise à zéro du compteur
+      }
     }
   }, 60000);
 }
@@ -402,7 +404,7 @@ function LanceModeAuto()
 function ExecuterTacheAuto()
 {
   console.log("Auto : Exécution à " + new Date().toLocaleTimeString('fr-FR'));
-  if (1) // 0:debug 1:release
+  if (0) // 0:debug 1:release
   {
     gAutoModeActive = true;  // Sera effacé dans Traitement après envoi
     Localisation("BOUTON2", pid('ButPosition'));
@@ -412,8 +414,15 @@ function ExecuterTacheAuto()
 //--------------------------------------------------------------------------------------------------
 // Réveil du mode automatique
 //--------------------------------------------------------------------------------------------------
-async function panModeAutoReveil()
+async function ModeAutoReveil()
 {
+  // Si demande d'arrêt en cours
+  if (gAutoStopRequest) return;
+
+  // Force le lockscreen et le fullscreen
+  await ActiverWakeLock();
+  OpenFullscreen();
+
   console.log('Auto : Allumage écran');
   const lHeure = new Date().toLocaleTimeString('fr-FR');
   const lBatt = await getBatteryLevel();
@@ -434,25 +443,24 @@ async function panModeAutoReveil()
   // Allumage de l'écran
   pid('panAutoInfo').style.display = 'block';
 
-  // Force le lockscreen et le fullscreen
-  ActiverWakeLock();
-  if (!IsFullScreen())
-    openFullscreen();
-
   // Timeout de 1 seconde avant d'éteindre l'écran
   setTimeout(() =>
   {
-    console.log('Auto : Extinction écran');
-    pid('panAutoInfo').style.display = 'none';
+    if (!gAutoStopRequest)
+    {
+      console.log('Auto : Extinction écran');
+      pid('panAutoInfo').style.display = 'none';
+    }
   }, 1000);
 }
 
 //--------------------------------------------------------------------------------------------------
 // Quitter le mode Auto
 //--------------------------------------------------------------------------------------------------
-function ButAutoQuitterClick()
+async function ButAutoQuitterClick()
 {
   console.log('Arrêt du mode automatique');
+  gAutoStopRequest = true;
 
   // Arrêt interval en cours
   if (gAutoIntervalId)
@@ -462,8 +470,8 @@ function ButAutoQuitterClick()
   }
 
   pid('panModeAuto').style.display = 'none';
-  closeFullscreen();
-  DesactiverWakeLock();
+  CloseFullscreen();
+  await DesactiverWakeLock();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -488,22 +496,20 @@ async function getBatteryLevel()
 }
 
 //--------------------------------------------------------------------------------------------------
-// Vérifier si on est en plein écran
-//--------------------------------------------------------------------------------------------------
-function IsFullScreen()
-{
-  return !!(document.fullscreenElement ||
-            document.webkitFullscreenElement ||
-            document.msFullscreenElement);
-}
-
-
-//--------------------------------------------------------------------------------------------------
 // Plein écran
 //--------------------------------------------------------------------------------------------------
-function openFullscreen()
+function OpenFullscreen()
 {
+  // Vérification directe : si déjà en plein écran, on arrête la fonction
+  const isAlreadyFull = !!(document.fullscreenElement ||
+                           document.webkitFullscreenElement ||
+                           document.msFullscreenElement);
+
+  if (isAlreadyFull) return;
+
+  // Si on n'est pas en plein écran, on tente de l'activer
   let elem = document.documentElement;
+
   if (elem.requestFullscreen)
     elem.requestFullscreen();
 
@@ -519,8 +525,16 @@ function openFullscreen()
 //--------------------------------------------------------------------------------------------------
 // Quitter le plein écran
 //--------------------------------------------------------------------------------------------------
-function closeFullscreen()
+function CloseFullscreen()
 {
+  // Vérifier si un élément est actuellement en plein écran
+  const isFull = !!(document.fullscreenElement ||
+                    document.webkitFullscreenElement ||
+                    document.msFullscreenElement);
+
+  // Si on n'est pas en plein écran, on ne fait rien
+  if (!isFull) return;
+
   let elem = document;
 
   if (elem.exitFullscreen)
@@ -560,12 +574,12 @@ async function ActiverWakeLock()
     }
     else
     {
-      alert("Votre navigateur ne supporte pas le maintien de l'écran.");
+      console.log("Votre navigateur ne supporte pas le maintien de l'écran.");
     }
   }
   catch (err)
   {
-    console.error("Wake Lock Error");
+    console.log("Wake Lock Error");
   }
 }
 
@@ -585,7 +599,7 @@ async function DesactiverWakeLock()
     }
     catch (err)
     {
-      console.error("Wake Unlock Error");
+      console.log("Wake Unlock Error");
     }
   }
 }
