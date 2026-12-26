@@ -34,7 +34,7 @@ async function AfficherEcranParamSee()
   });
 
   // Version
-  pid('txtVersion').innerHTML = "Version : <b>2612.26g</b>";
+  pid('txtVersion').innerHTML = "Version : <b>2612.26h</b>";
 
   // Flag pour savoir si on doit rafraichir quand on désactive le menu Admin
   gDoitEtreRafraichi = false;
@@ -352,8 +352,9 @@ async function ButTesterIdCommonClick(element)
 async function ButVerifierCodeConfidentielClick()
 {
   BoutonEtat('ButVerifierCodeConfidentiel', 'actif');
+  pid('TxtTestCode').innerHTML = "Vérification en cours ..";
+  await sleep(300);
   VerifierCodeConfidentiel();
-  await sleep(500);
   BoutonEtat('ButVerifierCodeConfidentiel', 'inactif');
 }
 
@@ -365,8 +366,6 @@ async function VerifierCodeConfidentiel()
   const lValue = Number(lCode);
   const lRetDecode = await decodeSupabaseConfig(lId);
 
-  pid('TxtTestCode').innerHTML = "Vérification en cours ..";
-
   // Boucle unique
   do
   {
@@ -374,7 +373,6 @@ async function VerifierCodeConfidentiel()
     if (lRetDecode.url == "")
     {
       pid('TxtTestCode').innerHTML = "Erreur : ID invalide";
-      // TODO pid('TxtTitreIdPrincipal').innerHTML = "Non renseigné";
       pid('PanCommandesAdmin').style.display = 'none';
       break;
     }
@@ -383,7 +381,6 @@ async function VerifierCodeConfidentiel()
     if (lValue == "")
     {
       pid('TxtTestCode').innerHTML = "Erreur de Code";
-      // TODO pid('TxtTitreIdPrincipal').innerHTML = "Non renseigné";
       pid('PanCommandesAdmin').style.display = 'none';
       break;
     }
@@ -392,7 +389,6 @@ async function VerifierCodeConfidentiel()
     if (lValue != lRetDecode.usr)
     {
       pid('TxtTestCode').innerHTML = "Erreur : mauvais Code";
-      // TODO pid('TxtTitreIdPrincipal').innerHTML = "Non renseigné";
       pid('PanCommandesAdmin').style.display = 'none';
       break;
     }

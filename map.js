@@ -919,22 +919,6 @@ async function RunGeoEtBoussole()
   Log("Timer : " + (gTimerId ? "ON" : "off"));
 }
 
-function ButDebugClick() // TODO Debug, à supprimer
-{
-/*
-  gBoussoleActive = true;
-  gBoussoleCap = 45;
-  gGeoLatitude = 43.5361;
-  gGeoLongitude = 1.4142;
-  gGeoAccuracy = 6;
-  gNewGeo = true;
-*/
-
-  const element = pid('spanLegendes');
-  const displayValue = window.getComputedStyle(element).display;
-  Log("pan " + displayValue);
-}
-
 //-------------------------------------------------------
 // Arrêt géolocalisation
 //-------------------------------------------------------
@@ -1302,6 +1286,185 @@ function restaurerPositionMemorisée()
     catch (e)
     {
       Log("Erreur lors de la lecture du localStorage", e);
+    }
+  }
+}
+
+//--------------------------------------------------------------------------------------------------
+// Debug click
+//--------------------------------------------------------------------------------------------------
+function ButDebugClick() // Uniquement pour le Debug, à supprimer
+{
+}
+
+
+//--------------------------------------------------------------------------------------------------
+// Parcourt l'itinéraire point par point en attendant le chargement complet des tuiles.
+//--------------------------------------------------------------------------------------------------
+let gParcourirEnCours = false;
+async function ButMenuSeeParcourirClick()
+{
+  // Si en cours, on l'arrête
+  if (gParcourirEnCours)
+  {
+    gParcourirEnCours = false;
+    pid('ButMenuSeeParcourir').innerHTML = 'Parcourir';new
+    BoutonEtat('ButMenuSeeParcourir', 'inactif');
+  }
+
+  // Sinon on parcourt
+  else
+  {
+    ActiverWakeLock();
+    BoutonEtat('ButMenuSeeParcourir', 'actif');
+    await ItineraireParcourir();
+    pid('ButMenuSeeParcourir').innerHTML = 'Parcourir';
+    BoutonEtat('ButMenuSeeParcourir', 'inactif');
+    DesactiverWakeLock();
+  }
+}
+async function ItineraireParcourir()
+{
+  const lNbPoints = gItineraire.length;
+  if (!gItineraire || lNbPoints == 0)
+  {
+    console.console("L'itinéraire est vide.");
+    return;
+  }
+
+  // C'est parti
+  gParcourirEnCours = true;
+
+  // On récupère la couche de tuiles (tileLayer) pour écouter le chargement
+  const tileLayer = Object.values(map._layers).find(layer => layer instanceof L.TileLayer);
+
+  // Seuil de distance en pixels : si le point suivant est à moins de X pixels, on le saute.
+  const PIXEL_THRESHOLD = 100;
+  let lastProjectedPoint = null;
+
+  // Parcourt tout l'itinéraire
+  for (let i = 0; i < lNbPoints; i++)
+  {
+    const point = gItineraire[i];
+    const latLng = L.latLng(point.lat, point.lon);
+
+    // Vérification de la distance par rapport au dernier point affiché (en pixels)
+    if (i > 0 && i < lNbPoints - 1)
+    {
+      const currentProjectedPoint = map.latLngToLayerPoint(latLng);
+      if (lastProjectedPoint)
+      {
+        const distPixels = currentProjectedPoint.distanceTo(lastProjectedPoint);
+        if (distPixels < PIXEL_THRESHOLD)
+          continue; // On passe au point suivant de la boucle sans déplacer la carte
+      }
+      lastProjectedPoint = currentProjectedPoint;
+    }
+    else
+    {
+      lastProjectedPoint = map.latLngToLayerPoint(latLng);
+    }
+
+    // Avancement en %
+    pid('ButMenuSeeParcourir').innerHTML = Math.round(100 * i / lNbPoints) + '%';
+
+    // On déplace la carte actuelle, au zoom actuel
+    map.panTo(latLng, { animate: true });
+    // Force le zoom 16 map.setView([point.lat, point.lon], 16, { animate: true });
+
+    // On attend que les tuiles soient chargées avant de continuer
+    await waitTilesLoad(tileLayer);
+
+    // Ajouter un petit délai supplémentaire pour la persistance rétinienne
+    await new Promise(resolve => setTimeout(resolve, 50));
+
+    // Si arrêt demandé, on arrête
+    if (!gParcourirEnCours)
+      break;
+  }
+
+  // Fin du parcours
+  gParcourirEnCours = false;
+  console.log("Parcours terminé.");
+}
+
+//--------------------------------------------------------------------------------------------------
+// Retourne une promesse qui se résout quand le tileLayer a fini de charger
+//--------------------------------------------------------------------------------------------------
+function waitTilesLoad(tileLayer)
+{
+  return new Promise((resolve) =>
+  {
+    // Si la couche est déjà chargée (pas de tuiles en attente)
+    if (!tileLayer.isLoading())
+    {
+      resolve();
+      return;
+    }
+
+    // Sinon, on attend l'événement 'load'
+    tileLayer.once('load', () =>
+    {
+      resolve();
+    });
+  });
+}
+
+//--------------------------------------------------------------------------------------------------
+// Gestion de la mise en veille (Wake Lock)
+//--------------------------------------------------------------------------------------------------
+let wakeLock = null;
+
+//------------------------------------
+// Fonction pour ACTIVER le Wake Lock
+//------------------------------------
+async function ActiverWakeLock()
+{
+  try
+  {
+    if ('wakeLock' in navigator)
+    {
+      // On ne demande le lock que si on ne l'a pas déjà
+      if (wakeLock === null)
+      {
+        wakeLock = await navigator.wakeLock.request('screen');
+
+        // Si le système libère le lock (extinction écran),
+        // on remet la variable à null pour permettre une réactivation.
+        wakeLock.addEventListener('release', () =>
+        {
+          console.log('Wake Lock a été libéré par le système');
+          wakeLock = null;
+        });
+
+        console.log('Wake Lock ACTIVÉ');
+      }
+    }
+  }
+  catch (err)
+  {
+    console.error("Erreur Wake Lock: " + err.name + " " + err.message);
+    wakeLock = null;
+  }
+}
+
+//------------------------------------
+// Fonction pour DÉSACTIVER le Wake Lock
+//------------------------------------
+async function DesactiverWakeLock()
+{
+
+  if (wakeLock !== null)
+  {
+    try
+    {
+      await wakeLock.release();
+      wakeLock = null;
+      console.log('Wake Lock OFF');
+    }
+    catch (err)
+    {
+      console.log("Wake Unlock Error");
     }
   }
 }
