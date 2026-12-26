@@ -477,6 +477,7 @@ async function ButEffacerCacheClick()
       if (success)
       {
         e.innerHTML = "Cache effacé";
+        pid('TxtCacheTuiles').innerHTML = "Tuiles : <b>" + S(0, "</b> tuile") + " en mémoire";
         break;
       }
 

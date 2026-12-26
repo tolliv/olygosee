@@ -1323,12 +1323,15 @@ async function ButMenuSeeParcourirClick()
     DesactiverWakeLock();
   }
 }
+//--------------------------------------------------------------------------------------------------
+// Parcourt l'itinéraire point par point en attendant le chargement complet des tuiles.
+//--------------------------------------------------------------------------------------------------
 async function ItineraireParcourir()
 {
   const lNbPoints = gItineraire.length;
   if (!gItineraire || lNbPoints == 0)
   {
-    console.console("L'itinéraire est vide.");
+    console.log("L'itinéraire est vide.");
     return;
   }
 
@@ -1339,7 +1342,8 @@ async function ItineraireParcourir()
   const tileLayer = Object.values(map._layers).find(layer => layer instanceof L.TileLayer);
 
   // Seuil de distance en pixels : si le point suivant est à moins de X pixels, on le saute.
-  const PIXEL_THRESHOLD = 100;
+  // Réduire cette valeur (ex: 40) permet un tracé plus précis mais plus exigeant en CPU.
+  const PIXEL_THRESHOLD = 50;
   let lastProjectedPoint = null;
 
   // Parcourt tout l'itinéraire
@@ -1368,14 +1372,18 @@ async function ItineraireParcourir()
     // Avancement en %
     pid('ButMenuSeeParcourir').innerHTML = Math.round(100 * i / lNbPoints) + '%';
 
-    // On déplace la carte actuelle, au zoom actuel
-    map.panTo(latLng, { animate: true });
-    // Force le zoom 16 map.setView([point.lat, point.lon], 16, { animate: true });
+    // On déplace la carte avec une animation linéaire et une durée fixe pour plus de fluidité
+    map.panTo(latLng, {
+      animate: true,
+      duration: 0.5,      // Durée de la transition en secondes
+      easeLinearity: 1.0, // 1.0 = vitesse constante (supprime l'effet de saccade à l'arrêt)
+      noMoveStart: true   // Optimisation : évite de recalculer certains états Leaflet inutilement
+    });
 
-    // On attend que les tuiles soient chargées avant de continuer
-    await waitTilesLoad(tileLayer);
+    // On attend que les tuiles soient chargées
+    await waitTilesLoad(tileLayer, 10000);
 
-    // Ajouter un petit délai supplémentaire pour la persistance rétinienne
+    // Un délai très court pour laisser l'animation panTo se réaliser
     await new Promise(resolve => setTimeout(resolve, 50));
 
     // Si arrêt demandé, on arrête
@@ -1391,22 +1399,28 @@ async function ItineraireParcourir()
 //--------------------------------------------------------------------------------------------------
 // Retourne une promesse qui se résout quand le tileLayer a fini de charger
 //--------------------------------------------------------------------------------------------------
-function waitTilesLoad(tileLayer)
+function waitTilesLoad(tileLayer, timeoutMs)
 {
   return new Promise((resolve) =>
   {
-    // Si la couche est déjà chargée (pas de tuiles en attente)
-    if (!tileLayer.isLoading())
+    if (!tileLayer || !tileLayer.isLoading())
     {
       resolve();
       return;
     }
 
-    // Sinon, on attend l'événement 'load'
-    tileLayer.once('load', () =>
+    let done = false;
+    const finish = () =>
     {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      tileLayer.off('load', finish);
       resolve();
-    });
+    };
+
+    const timer = setTimeout(finish, timeoutMs);
+    tileLayer.once('load', finish);
   });
 }
 
