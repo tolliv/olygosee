@@ -29,20 +29,22 @@ document.addEventListener('DOMContentLoaded', async function()
   sPlateforme = getPlatform();
 
   // Dans écran PARAM
-  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.26a</b>";
+  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.26c</b>";
   pid('TxtPlateforme').innerHTML= "Plateforme  : <b>" + sPlateforme + "</b>";
 
   // Dans écran HOME
-  pid('TxtVersionActuelle').innerHTML = "Version 2612.26a";
+  pid('TxtVersionActuelle').innerHTML = "Version 2612.26c";
 
   // Affichage de l'écran HOME
   AfficherEcranHOME();
 
   // Gestion Upload/Download des fichiers communs (fonctions bloquantes au démarrage)
-  await GestionDatabaseEmplacements();
-  await GestionDatabaseMessages();
-  await GestionDatabaseRoute();
+  // !! Désactivé !!
+  // await GestionDatabaseEmplacements();
+  // await GestionDatabaseMessages();
+  // await GestionDatabaseRoute();
 
+  //----- Pour la mise au point -----
   // pid('scrHome').style.display = 'none';
   // pid('scrTrait').style.display = 'block';
   // pid('ButOuvrirOlySee').style.display = 'block';
@@ -404,7 +406,7 @@ function LanceModeAuto()
 function ExecuterTacheAuto()
 {
   console.log("Auto : Exécution à " + new Date().toLocaleTimeString('fr-FR'));
-  if (0) // 0:debug 1:release
+  if (1) // 0:debug 1:release
   {
     gAutoModeActive = true;  // Sera effacé dans Traitement après envoi
     Localisation("BOUTON2", pid('ButPosition'));
@@ -419,9 +421,8 @@ async function ModeAutoReveil()
   // Si demande d'arrêt en cours
   if (gAutoStopRequest) return;
 
-  // Force le lockscreen et le fullscreen
-  await ActiverWakeLock();
-  OpenFullscreen();
+  // Force le wakelock et le fullscreen
+  await StartLockScreen();
 
   console.log('Auto : Allumage écran');
   const lHeure = new Date().toLocaleTimeString('fr-FR');
@@ -470,8 +471,7 @@ async function ButAutoQuitterClick()
   }
 
   pid('panModeAuto').style.display = 'none';
-  CloseFullscreen();
-  await DesactiverWakeLock();
+  await StopLockScreen();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -496,9 +496,9 @@ async function getBatteryLevel()
 }
 
 //--------------------------------------------------------------------------------------------------
-// Plein écran
+// Plein écran et Wakelock
 //--------------------------------------------------------------------------------------------------
-function OpenFullscreen()
+async function StartLockScreen()
 {
   // Vérification directe : si déjà en plein écran, on arrête la fonction
   const isAlreadyFull = !!(document.fullscreenElement ||
@@ -520,12 +520,15 @@ function OpenFullscreen()
   /* IE11 */
   else if (elem.msRequestFullscreen)
     elem.msRequestFullscreen();
+
+  // Activation du lockscreen ici
+  await ActiverWakeLock();
 }
 
 //--------------------------------------------------------------------------------------------------
-// Quitter le plein écran
+// Quitter le plein écran et désactiver le Wake Lock
 //--------------------------------------------------------------------------------------------------
-function CloseFullscreen()
+async function StopLockScreen()
 {
   // Vérifier si un élément est actuellement en plein écran
   const isFull = !!(document.fullscreenElement ||
@@ -547,6 +550,9 @@ function CloseFullscreen()
   /* IE11 */
   else if (elem.msExitFullscreen)
     elem.msExitFullscreen();
+
+  // Désactivation wakelock
+  await DesactiverWakeLock();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -563,23 +569,27 @@ async function ActiverWakeLock()
   {
     if ('wakeLock' in navigator)
     {
+      // On ne demande le lock que si on ne l'a pas déjà
       if (wakeLock === null)
       {
         wakeLock = await navigator.wakeLock.request('screen');
+
+        // Si le système libère le lock (extinction écran),
+        // on remet la variable à null pour permettre une réactivation.
         wakeLock.addEventListener('release', () =>
         {
+          console.log('Wake Lock a été libéré par le système');
+          wakeLock = null;
         });
+
+        console.log('Wake Lock ACTIVÉ');
       }
-      console.log('Wake Lock ON');
-    }
-    else
-    {
-      console.log("Votre navigateur ne supporte pas le maintien de l'écran.");
     }
   }
   catch (err)
   {
-    console.log("Wake Lock Error");
+    console.error("Erreur Wake Lock: " + err.name + " " + err.message);
+    wakeLock = null;
   }
 }
 
