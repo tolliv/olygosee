@@ -483,10 +483,10 @@ async function SupabaseWrite(data)
   // 1. Délai pour afficher le message "Travail en cours"
   const dialogId = setTimeout(() =>
   {
-    AfficherAlerte("Accès réseau en cours..", '5px solid #FFF', true);
+    AfficherAlerte("Accès cloud en cours..", '5px solid #FFF', true);
   }, 4000);
 
-  // 2. Délai pour annuler la requête (5 secondes)
+  // 2. Délai pour annuler la requête
   const timeoutId = setTimeout(() =>
   {
     controller.abort();
@@ -509,21 +509,42 @@ async function SupabaseWrite(data)
       body: JSON.stringify(data)
     });
 
+    // Mauvaise réponse, on sort
     if (!response.ok)
     {
       const error = await response.json();
-      return("Erreur SupabaseWrite : " + error.message);
+
+      // Nettoyage des timers et de l'affichage et retour
+      clearTimeout(dialogId);
+      clearTimeout(timeoutId);
+      MasquerAlerte();
+      return ("Erreur SupabaseWrite : " + error.message);
     }
-    return("OK");
+
+    // Nettoyage des timers et de l'affichage et retour
+    clearTimeout(dialogId);
+    clearTimeout(timeoutId);
+    MasquerAlerte();
+    return ("OK");
   }
   catch (error)
   {
     // Si l'erreur vient de l'annulation (AbortController)
     if (error.name === 'AbortError')
-      return "Erreur TIMEOUT";
+    {
+      // Nettoyage des timers et de l'affichage et retour
+      clearTimeout(dialogId);
+      clearTimeout(timeoutId);
+      MasquerAlerte();
+      return ("Erreur TIMEOUT");
+    }
 
     // Si c'est une autre erreur
-    return "Erreur SupabaseWrite : " + error;
+    // Nettoyage des timers et de l'affichage et retour
+    clearTimeout(dialogId);
+    clearTimeout(timeoutId);
+    MasquerAlerte();
+    return ("Erreur SupabaseWrite : " + error);
   }
   finally
   {
@@ -534,16 +555,13 @@ async function SupabaseWrite(data)
     // Gestion de l'affichage final
     if (lErreurTimeout)
     {
-      AfficherAlerte("Accès à la base de donnée impossible.<br>Passez en mode avion<br>ou réessayez plus tard !", '5px solid #F00', false);
-      setTimeout(() =>
-      {
-        MasquerAlerte();
-      }, 5000);
+      AfficherAlerte("Accès au cloud impossible.<br>Passez en mode avion<br>ou réessayez plus tard !", '5px solid #F00', false);
+      AfficheBoutonFermer();
     }
+
+    // Si pas d'erreur de timeout, on ferme le pannel
     else
-    {
-        MasquerAlerte();
-    }
+      MasquerAlerte();
   }
 }
 
@@ -560,8 +578,8 @@ async function SupabaseRead(pCmd)
   // 1. Délai pour afficher le message "Travail en cours"
   const dialogId = setTimeout(() =>
   {
-    AfficherAlerte("Accès réseau en cours..", '5px solid #FFF', true);
-  }, 4000);
+    AfficherAlerte("Accès cloud en cours..", '5px solid #FFF', true);
+  }, 2500);
 
   // 2. Délai pour annuler la requête
   const timeoutId = setTimeout(() =>
@@ -585,29 +603,61 @@ async function SupabaseRead(pCmd)
       }
     });
 
+    // Mauvaise réponse, on sort
     if (!response.ok)
     {
       const error = await response.json();
+
+      // Nettoyage des timers et de l'affichage et retour
+      clearTimeout(dialogId);
+      clearTimeout(timeoutId);
+      MasquerAlerte();
       return { status: "Erreur SupabaseRead : " + error.message, length: 0, data: null };
     }
 
     const lData = await response.json();
-    if (lData && lData.length == 0)
-      return { status: "OK", length: 0, data: null };
 
+    // On a eu une réponse mais pas de données
+    if (lData && lData.length == 0)
+    {
+      // Nettoyage des timers et de l'affichage et retour
+      clearTimeout(dialogId);
+      clearTimeout(timeoutId);
+      MasquerAlerte();
+      return { status: "OK", length: 0, data: null };
+    }
+
+    // On a eu une réponse et des données
     if (lData && lData.length > 0)
+    {
+      // Nettoyage des timers et de l'affichage et retour
+      clearTimeout(dialogId);
+      clearTimeout(timeoutId);
+      MasquerAlerte();
       return { status: "OK", length: lData.length, data: lData };
+    }
   }
   catch (error)
   {
     // Si l'erreur vient de l'annulation (AbortController)
     if (error.name === 'AbortError')
+    {
+      // Nettoyage des timers et de l'affichage et retour
+      clearTimeout(dialogId);
+      clearTimeout(timeoutId);
+      MasquerAlerte();
       return { status: "Erreur TIMEOUT", length: 0, data: null };
+    }
 
     // Si c'est une autre erreur
     else
+    {
+      // Nettoyage des timers et de l'affichage et retour
+      clearTimeout(dialogId);
+      clearTimeout(timeoutId);
+      MasquerAlerte();
       return { status: "Erreur SupabaseRead", length: 0, data: null };
-
+    }
   }
   finally
   {
@@ -618,12 +668,13 @@ async function SupabaseRead(pCmd)
     // En cas d'erreur de timeout, on affiche un message d'erreur puis on ferme le pannel
     if (lErreurTimeout)
     {
-      AfficherAlerte("Accès à la base de donnée impossible.<br>Passez en mode avion<br>ou réessayez plus tard !", '5px solid #F00', false);
-      const dialogId = setTimeout(() =>
-      {
-        MasquerAlerte();
-      }, 5000);
+      AfficherAlerte("Accès au cloud impossible<br>ou mauvais débit réseau !", '5px solid #F00', false);
+      AfficheBoutonFermer();
     }
+
+    // Si pas d'erreur de timeout, on ferme le pannel
+    else
+      MasquerAlerte();
   }
 }
 

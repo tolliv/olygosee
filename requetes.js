@@ -440,6 +440,8 @@ async function GestionSynchronisationGenerique(lType, lNomStorage)
   const lSynchronisation = pid('ChkSynchronisation').checked;
   let lConnecte = IsConnected();
 
+  console.log("Synchronisation: " + lSynchronisation + ", Connected: " + lConnecte);
+
   // Si Synchronisation activée et connecté au réseau
   if (lSynchronisation && lConnecte)
   {
