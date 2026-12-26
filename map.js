@@ -1383,8 +1383,8 @@ async function ItineraireParcourir()
     // On attend que les tuiles soient chargées
     await waitTilesLoad(tileLayer, 10000);
 
-    // Un délai très court pour laisser l'animation panTo se réaliser
-    await new Promise(resolve => setTimeout(resolve, 50));
+    // Délai pour ne pas surcharger le serveur
+    await new Promise(resolve => setTimeout(resolve, 250));
 
     // Si arrêt demandé, on arrête
     if (!gParcourirEnCours)
