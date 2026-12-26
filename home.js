@@ -29,11 +29,11 @@ document.addEventListener('DOMContentLoaded', async function()
   sPlateforme = getPlatform();
 
   // Dans écran PARAM
-  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.26c</b>";
+  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.26e</b>";
   pid('TxtPlateforme').innerHTML= "Plateforme  : <b>" + sPlateforme + "</b>";
 
   // Dans écran HOME
-  pid('TxtVersionActuelle').innerHTML = "Version 2612.26c";
+  pid('TxtVersionActuelle').innerHTML = "Version 2612.26e";
 
   // Affichage de l'écran HOME
   AfficherEcranHOME();
@@ -372,6 +372,10 @@ function LanceModeAuto()
   pid('panModeAuto').style.display = 'flex';
   gAutoStopRequest = false;
 
+  // Affichage du texte permanent
+  pid('TxtPermanent').innerHTML = "Mode automatique";
+  pid('TxtPermanent').style.display = "block";
+
   // Allumage de l'écran
   ModeAutoReveil();
 
@@ -387,6 +391,16 @@ function LanceModeAuto()
   {
     // 1 mn supplémentaire
     gAutoCntMn++;
+
+    // Affichage du texte permanent
+    const lMinute = gAutoCntMn % 16;
+    let lTexte = "";
+    for (let i = 0; i < lMinute; i++)
+    {
+      lTexte += "<br>";
+    }
+    lTexte += "Mode automatique";
+    pid('TxtPermanent').innerHTML = lTexte;
 
     // Le temps est écoulé, on exécute la tâche
     if (gAutoCntMn >= gAutoParamMn)
@@ -424,6 +438,9 @@ async function ModeAutoReveil()
   // Force le wakelock et le fullscreen
   await StartLockScreen();
 
+  // Affichage du texte permanent
+  pid('TxtPermanent').style.display = "none";
+
   console.log('Auto : Allumage écran');
   const lHeure = new Date().toLocaleTimeString('fr-FR');
   const lBatt = await getBatteryLevel();
@@ -451,6 +468,7 @@ async function ModeAutoReveil()
     {
       console.log('Auto : Extinction écran');
       pid('panAutoInfo').style.display = 'none';
+      pid('TxtPermanent').style.display = "block";
     }
   }, 1000);
 }

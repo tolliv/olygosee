@@ -350,8 +350,25 @@ body
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  user-select: none;
+  -webkit-user-select: none;
   z-index: 9998; /* Mode automatique juste sous le mode automatique */
 }
+
+/* Animation du TxtPermanent */
+@keyframes slowPulse
+{
+  0% { opacity: 1; }
+  5% { opacity: 0.2; }
+  95% { opacity: 0.2; }
+  100% { opacity: 1; }
+}
+#TxtPermanent
+{
+  animation: slowPulse 4s infinite ease-in-out;
+  will-change: opacity;
+}
+
 
 /* Texte sur le panneau de du mode auto */
 #TxtModeAuto
