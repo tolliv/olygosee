@@ -368,12 +368,21 @@ function AfficheItineraire()
   AfficheAltigraphe(gItineraire);
   BoutonEtat('ButMenuSeeResume', 'actif');
 
-  const lAffichageResume= localStorage.getItem('OlySee_affichageResume') ?? '1'; // TODO
+  // Permet d'afficher ou non le résumé
+  const lAffichageResume= localStorage.getItem('OlySee_affichageResume') ?? '1';
+
+  // Ne doit pas être affiché
   if (lAffichageResume == '0')
   {
+    BoutonEtat('ButMenuSeeResume', 'actif');
+    ButMenuSeeResumeClick();
   }
+
+  // Doit être affiché
   else
   {
+    BoutonEtat('ButMenuSeeResume', 'inactif');
+    ButMenuSeeResumeClick();
   }
 }
 
