@@ -614,10 +614,10 @@ async function VerifierCodeConfidentiel()
     if (lValue == "")
     {
       pid('TxtTestCode').innerHTML = "Erreur de Code";
+      break;
     }
 
     // Code mauvais Code";
-      break;
     if (lValue != lRetDecode.usr)
     {
       pid('TxtTestCode').innerHTML = "Erreur : mauvais Code";
