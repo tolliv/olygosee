@@ -136,6 +136,13 @@ function AfficheCarte()
       zoomControl: false,
   }).setView(gCurrentCenter, gCurrentZoom);
 
+  // Écoute le changement de zoom
+  map.on('zoomend', function()
+  {
+      const currentZoom = map.getZoom();
+      pid('TxtZoom').innerHTML = "<small>Niv. </small><b>" + currentZoom + "</b>";
+  });
+
   // Remet le fond de carte mémorisé
   const lFond = localStorage.getItem('OlySee_fond') ?? 'osm';
   switch (lFond)

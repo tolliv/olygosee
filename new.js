@@ -1,72 +1,25 @@
-async function ItineraireParcourir()
+function AfficheCarte()
 {
-  const lNbPoints = gItineraire ? gItineraire.length : 0;
-  if (lNbPoints === 0)
+  map = L.map('map',
   {
-    console.warn("L'itinéraire est vide.");
-    return;
-  }
+      maxZoom: MAX_ZOOM,
+      bounceAtZoomLimits: true,
+      zoomControl: false,
+  }).setView(gCurrentCenter, gCurrentZoom);
 
-  gParcourirEnCours = true;
-  const tileLayer = Object.values(map._layers).find(layer => layer instanceof L.TileLayer);
-  const PIXEL_THRESHOLD = 150;
-  let lastProjectedPoint = null;
+  // --- AJOUT ICI ---
+  // Écoute le changement de zoom
+  map.on('zoomend', function() {
+      const currentZoom = map.getZoom();
+      console.log("Niveau de zoom actuel : " + currentZoom);
 
-  try
-  {
-    for (let i = 0; i < lNbPoints; i++)
-    {
-      if (!gParcourirEnCours) break;
+      // Si vous voulez mémoriser le zoom pour la prochaine session
+      localStorage.setItem('OlySee_zoom', currentZoom);
 
-      const latLng = L.latLng(gItineraire[i].lat, gItineraire[i].lon);
-      const currentPt = map.latLngToLayerPoint(latLng);
-
-      if (i > 0 && i < lNbPoints - 1 && lastProjectedPoint)
-      {
-        if (currentPt.distanceTo(lastProjectedPoint) < PIXEL_THRESHOLD)
-          continue;
-      }
-      lastProjectedPoint = currentPt;
-
-      pid('ButMenuSeeParcourir').textContent = Math.round((100 * i) / lNbPoints) + '%';
-
-      // Déplacement sans animation pour éviter les saccades et le stop-and-go
-      map.panTo(latLng, { animate: false });
-
-      // On attend que le SW / réseau ait fini de charger les tuiles (timeout de sécurité 4s)
-      await waitTilesLoad(tileLayer, 4000);
-
-      // Pause légère pour ne pas matraquer le serveur si les tuiles ne sont pas encore en cache
-      await new Promise(resolve => setTimeout(resolve, 150));
-    }
-  }
-  finally
-  {
-    gParcourirEnCours = false;
-  }
-}
-
-function waitTilesLoad(tileLayer, timeoutMs = 4000)
-{
-  return new Promise((resolve) =>
-  {
-    if (!tileLayer || !tileLayer.isLoading())
-    {
-      resolve();
-      return;
-    }
-
-    let done = false;
-    const finish = () =>
-    {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      tileLayer.off('load', finish);
-      resolve();
-    };
-
-    const timer = setTimeout(finish, timeoutMs);
-    tileLayer.once('load', finish);
+      // Optionnel : mettre à jour une variable globale si nécessaire
+      gCurrentZoom = currentZoom;
   });
+  // -----------------
+
+  // ... reste du code (localStorage, fonds de carte, etc.)
 }
