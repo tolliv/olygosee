@@ -1342,6 +1342,11 @@ async function ItineraireParcourir()
     return;
   }
 
+  // Affichage de la fenêtre zoom
+  const IsBoutonZoomActif = pid('ButMenuSeeZoom').state ?? 'inactif';
+  pid('panChoixZoom').style.display = 'block';
+  BoutonEtat('ButMenuSeeZoom', 'actif');
+
   // C'est parti
   gParcourirEnCours = true;
 
@@ -1410,6 +1415,14 @@ async function ItineraireParcourir()
     // Si arrêt demandé, on arrête
     if (!gParcourirEnCours)
       break;
+  }
+
+  // Remet le bouton zoom dans la position initiale
+  console.log("Mémo: " + IsBoutonZoomActif);
+  if (IsBoutonZoomActif == 'inactif')
+  {
+    pid('panChoixZoom').style.display = 'none';
+    BoutonEtat('ButMenuSeeZoom', 'inactif');
   }
 
   // Fin du parcours
