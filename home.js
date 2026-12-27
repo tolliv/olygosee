@@ -29,11 +29,11 @@ document.addEventListener('DOMContentLoaded', async function()
   sPlateforme = getPlatform();
 
   // Dans écran PARAM
-  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.26j</b>";
+  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.27a</b>";
   pid('TxtPlateforme').innerHTML= "Plateforme  : <b>" + sPlateforme + "</b>";
 
   // Dans écran HOME
-  pid('TxtVersionActuelle').innerHTML = "Version 2612.26j";
+  pid('TxtVersionActuelle').innerHTML = "Version 2612.27a";
 
   // Affichage de l'écran HOME
   AfficherEcranHOME();
@@ -600,7 +600,7 @@ async function ActiverWakeLock()
           wakeLock = null;
         });
 
-        console.log('Wake Lock ACTIVÉ');
+        console.log('Wake Lock ON');
       }
     }
   }

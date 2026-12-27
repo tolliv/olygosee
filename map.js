@@ -1384,7 +1384,8 @@ async function ItineraireParcourir()
     await waitTilesLoad(tileLayer, 10000);
 
     // Délai pour ne pas surcharger le serveur
-    await new Promise(resolve => setTimeout(resolve, 250));
+    const delayMs = jitteredDelay();
+    await new Promise(resolve => setTimeout(resolve, delayMs));
 
     // Si arrêt demandé, on arrête
     if (!gParcourirEnCours)
@@ -1394,6 +1395,17 @@ async function ItineraireParcourir()
   // Fin du parcours
   gParcourirEnCours = false;
   console.log("Parcours terminé.");
+}
+
+//--------------------------------------------------------------------------------------------------
+// Retourne une valeur aléatoire entre 300ms +/- 150ms
+//--------------------------------------------------------------------------------------------------
+function jitteredDelay()
+{
+  const baseMs =300;
+  const jitterMs = 150;
+  const offset = (Math.random() * 2 - 1) * jitterMs; // [-jitterMs, +jitterMs]
+  return (Math.max(0, Math.round(baseMs + offset)));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1451,7 +1463,7 @@ async function ActiverWakeLock()
           wakeLock = null;
         });
 
-        console.log('Wake Lock ACTIVÉ');
+        console.log('Wake Lock ON');
       }
     }
   }

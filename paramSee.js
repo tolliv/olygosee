@@ -34,7 +34,7 @@ async function AfficherEcranParamSee()
   });
 
   // Version
-  pid('txtVersion').innerHTML = "Version : <b>2612.26j</b>";
+  pid('txtVersion').innerHTML = "Version : <b>2612.27a</b>";
 
   // Flag pour savoir si on doit rafraichir quand on désactive le menu Admin
   gDoitEtreRafraichi = false;
@@ -177,10 +177,21 @@ async function LitParametresSee()
   FermeTousLesPanels();
 
   // Vérification si OlySee est lancé depuis OlyGo
-  pid('PanSeeRetour').style.display = 'none';    // Par défaut
   const lGoValue = sessionStorage.getItem('go') ?? "0";
   if (lGoValue == "1")
+  {
     pid('PanSeeRetour').style.display = 'block';
+    pid('ButMenuSeeZoom').style.display = 'block';
+    pid('ButMenuSeeParcourir').style.display = 'block';
+  }
+
+  // Juste une consultation
+  else
+  {
+    pid('PanSeeRetour').style.display = 'none';
+    pid('ButMenuSeeZoom').style.display = 'none';
+    pid('ButMenuSeeParcourir').style.display = 'none';
+  }
 
   // Vérifie si on a un ID dans le sessionStorage
   const lIdValue = sessionStorage.getItem('id') ?? "";
