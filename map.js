@@ -1,8 +1,8 @@
 //==================================================================================================
 // Gestion de la carte
 //==================================================================================================
-const MAX_ZOOM = 16;
-const NATIVE_ZOOM = 16;
+const MAX_ZOOM = 15;
+const NATIVE_ZOOM = 15;
 
 var map;
 var IconeDebut;
@@ -1350,49 +1350,62 @@ async function ItineraireParcourir()
 
   // Seuil de distance en pixels : si le point suivant est à moins de X pixels, on le saute.
   // Réduire cette valeur (ex: 40) permet un tracé plus précis mais plus exigeant en CPU.
-  const PIXEL_THRESHOLD = 50;
-  let lastProjectedPoint = null;
+  const PIXEL_THRESHOLD = 200;
 
-  // Parcourt tout l'itinéraire
-  for (let i = 0; i < lNbPoints; i++)
+  // Du zoom 10 au zoom 15
+  for (let zoom = 10; zoom <= 15; zoom++)
   {
-    const point = gItineraire[i];
-    const latLng = L.latLng(point.lat, point.lon);
-
-    // Vérification de la distance par rapport au dernier point affiché (en pixels)
-    if (i > 0 && i < lNbPoints - 1)
-    {
-      const currentProjectedPoint = map.latLngToLayerPoint(latLng);
-      if (lastProjectedPoint)
-      {
-        const distPixels = currentProjectedPoint.distanceTo(lastProjectedPoint);
-        if (distPixels < PIXEL_THRESHOLD)
-          continue; // On passe au point suivant de la boucle sans déplacer la carte
-      }
-      lastProjectedPoint = currentProjectedPoint;
-    }
-    else
-    {
-      lastProjectedPoint = map.latLngToLayerPoint(latLng);
-    }
-
-    // Avancement en %
-    pid('ButMenuSeeParcourir').innerHTML = Math.round(100 * i / lNbPoints) + '%';
-
-    // On déplace la carte avec une animation linéaire et une durée fixe pour plus de fluidité
-    map.panTo(latLng, {
-      animate: true,
-      duration: 0.5,      // Durée de la transition en secondes
-      easeLinearity: 1.0, // 1.0 = vitesse constante (supprime l'effet de saccade à l'arrêt)
-      noMoveStart: true   // Optimisation : évite de recalculer certains états Leaflet inutilement
-    });
-
-    // On attend que les tuiles soient chargées
-    await waitTilesLoad(tileLayer, 10000);
-
-    // Délai pour ne pas surcharger le serveur
-    const delayMs = jitteredDelay();
+    // Force le zoom et attend un peu
+    map.setZoom(zoom);
+    const delayMs = 2 * jitteredDelay();
     await new Promise(resolve => setTimeout(resolve, delayMs));
+
+    // Parcourt tout l'itinéraire
+    let lastProjectedPoint = null;
+    for (let i = 0; i < lNbPoints; i++)
+    {
+      const point = gItineraire[i];
+      const latLng = L.latLng(point.lat, point.lon);
+
+      // Vérification de la distance par rapport au dernier point affiché (en pixels)
+      if (i > 0 && i < lNbPoints - 1)
+      {
+        const currentProjectedPoint = map.latLngToLayerPoint(latLng);
+        if (lastProjectedPoint)
+        {
+          const distPixels = currentProjectedPoint.distanceTo(lastProjectedPoint);
+          if (distPixels < PIXEL_THRESHOLD)
+            continue; // On passe au point suivant de la boucle sans déplacer la carte
+        }
+        lastProjectedPoint = currentProjectedPoint;
+      }
+      else
+      {
+        lastProjectedPoint = map.latLngToLayerPoint(latLng);
+      }
+
+      // Avancement en %
+      pid('ButMenuSeeParcourir').innerHTML = Math.round(100 * i / lNbPoints) + '%';
+
+      // On déplace la carte avec une animation linéaire et une durée fixe pour plus de fluidité
+      map.panTo(latLng, {
+        animate: true,
+        duration: 0.5,      // Durée de la transition en secondes
+        easeLinearity: 1.0, // 1.0 = vitesse constante (supprime l'effet de saccade à l'arrêt)
+        noMoveStart: true   // Optimisation : évite de recalculer certains états Leaflet inutilement
+      });
+
+      // On attend que les tuiles soient chargées
+      await waitTilesLoad(tileLayer, 10000);
+
+      // Délai pour ne pas surcharger le serveur
+      const delayMs = jitteredDelay();
+      await new Promise(resolve => setTimeout(resolve, delayMs));
+
+      // Si arrêt demandé, on arrête
+      if (!gParcourirEnCours)
+        break;
+    }
 
     // Si arrêt demandé, on arrête
     if (!gParcourirEnCours)
@@ -1405,12 +1418,12 @@ async function ItineraireParcourir()
 }
 
 //--------------------------------------------------------------------------------------------------
-// Retourne une valeur aléatoire entre 300ms +/- 150ms
+// Retourne une valeur aléatoire entre 300ms +/- 500ms
 //--------------------------------------------------------------------------------------------------
 function jitteredDelay()
 {
-  const baseMs =300;
-  const jitterMs = 150;
+  const baseMs = 400;
+  const jitterMs = 100;
   const offset = (Math.random() * 2 - 1) * jitterMs; // [-jitterMs, +jitterMs]
   return (Math.max(0, Math.round(baseMs + offset)));
 }
