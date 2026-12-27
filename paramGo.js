@@ -462,33 +462,40 @@ async function ButEffacerCacheClick()
   e.innerHTML = "En cours...";
   await sleep(300);
 
-  try
+  // Ne fait rien si pas de cache
+  const lNbTiles = CountTiles();
+  if (lNbTiles == 0)
   {
-    do
+    e.innerHTML = "Aucun cache à effacer";
+  }
+  else
+  {
+    try
     {
-      if (!('caches' in window))
+      do
       {
-        e.innerHTML = "Erreur : non supporté";
-        break;
-      }
+        if (!('caches' in window))
+        {
+          e.innerHTML = "Erreur : non supporté";
+          break;
+        }
 
-      // Suppression effective du cache (opération asynchrone)
-      const success = await caches.delete("OlyGoTiles");
-      if (success)
-      {
-        e.innerHTML = "Cache effacé";
-        pid('TxtCacheTuiles').innerHTML = "Tuiles : <b>" + S(0, "</b> tuile") + " en mémoire";
-        break;
-      }
+        // Suppression effective du cache (opération asynchrone)
+        const success = await caches.delete("OlyGoTiles");
+        if (success)
+        {
+          e.innerHTML = "Cache effacé";
+          pid('TxtCacheTuiles').innerHTML = "Tuiles : <b>" + S(0, "</b> tuile") + " en mémoire";
+          break;
+        }
 
-      el.innerHTML = "Aucun cache à supprimer";
-    } while(0);
+        el.innerHTML = "Aucun cache à effacer";
+      } while(0);
+    }
+    catch (error)
+    {
+    }
   }
-  catch (error)
-  {
-    e.innerHTML = "Erreur technique";
-  }
-
   BoutonEtat('ButEffacerCache', 'inactif');
 }
 
