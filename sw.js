@@ -45,7 +45,9 @@ self.addEventListener('fetch', (event) =>
   }
 
   // Vérifie si c'est une requête de tuile cartographique
-  const isTileRequest = url.hostname.includes('tile.openstreetmap.org') || url.pathname.includes('/tiles/');
+  const isTileRequest = url.hostname.includes('tile.openstreetmap')
+                     || url.hostname.includes('tile.opentopomap')
+                     || url.hostname.includes('data.geopf.fr');
 
   event.respondWith((async () =>
   {

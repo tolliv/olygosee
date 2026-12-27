@@ -634,7 +634,7 @@ const fondsDeCarte =
 
     'topo': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
     {
-        attribution: '©OpenTopMap contributors',
+        attribution: '©OpenTopoMap contributors',
         crossOrigin: true,
         maxNativeZoom: NATIVE_ZOOM,
         maxZoom: MAX_ZOOM,
