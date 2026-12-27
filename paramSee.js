@@ -34,7 +34,7 @@ async function AfficherEcranParamSee()
   });
 
   // Version
-  pid('txtVersion').innerHTML = "Version : <b>2612.27j</b>";
+  pid('txtVersion').innerHTML = "Version : <b>2612.27l</b>";
 
   // Flag pour savoir si on doit rafraichir quand on désactive le menu Admin
   gDoitEtreRafraichi = false;

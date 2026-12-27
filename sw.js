@@ -58,7 +58,7 @@ self.addEventListener('fetch', (event) =>
       {
         if (traceSw) console.log("SW: tuile demandée " + event.request.url);
         const tileCache = await caches.open(TILE_CACHE_NAME);
-        const cachedTile = await tileCache.match(event.request, { ignoreSearch: true });
+        const cachedTile = await tileCache.match(event.request);
         if (cachedTile)
         {
           if (traceSw) console.log("SW: tuile déjà en cache " + event.request.url);
