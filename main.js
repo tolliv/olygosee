@@ -95,7 +95,7 @@ async function verifierGlobalDateRef()
       }
 
       // Nouvelle référence détectée sur le serveur
-      const refLocale = "2612.27l";
+      const refLocale = "2701.01a";
       Log("Version locale : " + refLocale + " / " + " Version serveur : " + texteServeur);
       if (refLocale !== texteServeur)
       {
@@ -129,7 +129,7 @@ async function Run()
 
   // Affichage du panneau de démarrage
   pid('PanStatusSeeText').innerHTML = "";
-  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2612.27l</small>");
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2701.01a</small>");
   AjouteTexteChargement("<br><br>");
 
   // Lit les paramètres depuis le local storage
@@ -144,6 +144,10 @@ async function Run()
   else
     RemplaceTexteChargement(C_OK + " ID de l'utilisateur" + C_DIV);
 
+  // On passe en mode OlySee
+  localStorage.setItem('AppliDirecte', 'See');
+
+  // Lancement du MAIN
   AfficheMain();
 }
 
@@ -1753,6 +1757,7 @@ async function ButAdminTstAddPoint()
 //--------------------------------------------------------------------------------------------------
 function ButMenuSeeRetourClick()
 {
+  localStorage.setItem('AppliDirecte', 'Go'); //
   window.location.replace("go.html");
 }
 

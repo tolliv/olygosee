@@ -23,6 +23,7 @@ function PushNavigationState(closeFunction)
 {
   navigationStack.push(closeFunction);
   history.pushState({ stackDepth: navigationStack.length }, null, "");
+
   // console.log("PushNavigation: " + closeFunction.name + ", pile: " + navigationStack.length);
 }
 
@@ -47,8 +48,8 @@ function ClearNavigation()
   // On vide la pile JS immédiatement
   navigationStack.length = 0;
 
-  //  On remplace l'entrée actuelle par l'état racine (Home)
-  history.replaceState({ stackDepth: 0 }, null, window.location.pathname);
+  //  On remonte d'un cran (je ne sais pas pourquoi c'est nécessaire)
+  history.go(-1);
 
   // console.log("ClearNavigation" + ", pile: " + navigationStack.length);
 }

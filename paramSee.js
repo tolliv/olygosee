@@ -34,7 +34,7 @@ async function AfficherEcranParamSee()
   });
 
   // Version
-  pid('txtVersion').innerHTML = "Version : <b>2612.27l</b>";
+  pid('txtVersion').innerHTML = "Version : <b>2701.01a</b>";
 
   // Flag pour savoir si on doit rafraichir quand on désactive le menu Admin
   gDoitEtreRafraichi = false;
@@ -180,7 +180,7 @@ async function LitParametresSee()
   const lGoValue = sessionStorage.getItem('go') ?? "0";
   if (lGoValue == "1")
   {
-    pid('PanSeeRetour').style.display = 'block';
+    pid('PanSeeFromGo').style.display = 'block';
     pid('ButMenuSeeZoom').style.display = 'block';
     pid('ButMenuSeeParcourir').style.display = 'block';
   }
@@ -188,21 +188,14 @@ async function LitParametresSee()
   // Juste une consultation
   else
   {
-    pid('PanSeeRetour').style.display = 'none';
+    pid('PanSeeFromGo').style.display = 'none';
     pid('ButMenuSeeZoom').style.display = 'none';
     pid('ButMenuSeeParcourir').style.display = 'none';
   }
 
-  // Vérifie si on a un ID dans le sessionStorage
-  const lIdValue = sessionStorage.getItem('id') ?? "";
-  if (lIdValue.length > 0)
-    ID = lIdValue;
-
   // Lecture de l'ID passé en paramètre (prioritaire car c'est le lien famille)
   if (lineParams.has("id"))
-  {
     ID = lineParams.get("id");
-  }
 
   // Décodage de la configuration
   const lRetDecode = await decodeSupabaseConfig(ID);

@@ -29,14 +29,21 @@ document.addEventListener('DOMContentLoaded', async function()
   sPlateforme = getPlatform();
 
   // Dans écran PARAM
-  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2612.27l</b>";
+  pid('TxtVersion').innerHTML = "Version actuelle de l'application : <b>2701.01a</b>";
   pid('TxtPlateforme').innerHTML= "Plateforme  : <b>" + sPlateforme + "</b>";
 
   // Dans écran HOME
-  pid('TxtVersionActuelle').innerHTML = "Version 2612.27l";
+  pid('TxtVersionActuelle').innerHTML = "Version 2701.01a";
 
   // Affichage de l'écran HOME
   AfficherEcranHOME();
+
+  // Choix de OlyGo ou OlySee
+  const lAppliDirecte = localStorage.getItem('AppliDirecte') ?? 'Go';
+  if (lAppliDirecte == 'See')
+    OuvrirOlySee();
+  else
+    localStorage.setItem('AppliDirecte', 'Go');
 
   // Gestion Upload/Download des fichiers communs (fonctions bloquantes au démarrage)
   // !! Désactivé !!
@@ -223,7 +230,7 @@ async function OuvrirOlySee()
   const lID = await CreeIDOlySeeAdmin();
 
   // Stockage dans le sessionStorage
-  sessionStorage.setItem('id', lID);
+// TODO vérifier si toujours utile   sessionStorage.setItem('id', lID);
   sessionStorage.setItem('go', '1');
 
   const lLien = "see.html";
