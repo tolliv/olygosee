@@ -884,6 +884,20 @@ async function RunGeoEtBoussole()
     else
       optionHeading = -1; // Non utilisé
 
+    //------------------------------
+    if (1) // 0:debug,  1:release
+      ;
+    else
+    {
+      gGeoLatitude = 42.904530123;
+      gGeoLongitude = 1.553550456;
+      gGeoAccuracy = 10;
+      gGeoAltitude = 234
+      gGeoAccuracy = 11;
+      gNewGeo = true;
+    }
+    //------------------------------
+
     // S'il n'y a pas eu encore de géolocalisation on efface les flags
     if (gGeoLatitude == -1 || gGeoLongitude == -1)
     {
@@ -917,13 +931,18 @@ async function RunGeoEtBoussole()
         };
         localStorage.setItem('OlySee_LastPosition', JSON.stringify(positionAEnregistrer));
 
-        // Affichage du nouveau point
-        afficherPositionAvecCap(map, gGeoLatitude, gGeoLongitude,
+        // Calculs par rapport à la position actuelle
+        const lTextePositionActuelle = CalculsPositionActuelle( {lat:gGeoLatitude, lon:gGeoLongitude, alt: gGeoAltitude, prec: gGeoAccuracy} );
+        localStorage.setItem('OlySee_LastPositionText', lTextePositionActuelle);
+
+        // Affichage du point de la position actuelle
+        AfficherPositionActuelleAvecCap(map, gGeoLatitude, gGeoLongitude,
         {
           heading: optionHeading,
           accuracy: gGeoAccuracy,
-          popupText: "Précision: <b>" + gGeoAccuracy + "m</b>"
+          popupText: lTextePositionActuelle
         });
+
       }
 
       // Réinitialiser les drapeaux après traitement
@@ -992,7 +1011,7 @@ document.addEventListener("visibilitychange", () =>
 //--------------------------------------------------------------------------------------------------
 // Affichage d'une position avec un cap
 //--------------------------------------------------------------------------------------------------
-function afficherPositionAvecCap(map, lat, lon, options = {})
+function AfficherPositionActuelleAvecCap(map, lat, lon, options = {})
 {
   const
   {
@@ -1035,6 +1054,7 @@ function afficherPositionAvecCap(map, lat, lon, options = {})
       icon: activeIcon,
       zIndexOffset: 1000
     }).addTo(map);
+
     if (popupText)
       positionMarker.bindPopup(popupText);
   }
@@ -1271,7 +1291,7 @@ function memoriserPositionActuelle()
       const svg = el.querySelector(".gps-heading-svg");
       if (svg) svg.style.transform = "none";
     }
-    positionMarker.setPopupContent("Position mémorisée");
+    // TODO à supprimer ? positionMarker.setPopupContent("Position mémorisée");
   }
 }
 
@@ -1297,7 +1317,8 @@ function restaurerPositionMemorisée()
         zIndexOffset: 1000
       }).addTo(map);
 
-      positionMarker.bindPopup("Position mémorisée");
+      const lTextePositionActuelle = localStorage.getItem('OlySee_LastPositionText') ?? "Position mémorisée";
+      positionMarker.bindPopup(lTextePositionActuelle);
     }
     catch (e)
     {

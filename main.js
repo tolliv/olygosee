@@ -95,7 +95,7 @@ async function verifierGlobalDateRef()
       }
 
       // Nouvelle référence détectée sur le serveur
-      const refLocale = "2701.01a";
+      const refLocale = "2701.02a";
       Log("Version locale : " + refLocale + " / " + " Version serveur : " + texteServeur);
       if (refLocale !== texteServeur)
       {
@@ -129,7 +129,7 @@ async function Run()
 
   // Affichage du panneau de démarrage
   pid('PanStatusSeeText').innerHTML = "";
-  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2701.01a</small>");
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2701.02a</small>");
   AjouteTexteChargement("<br><br>");
 
   // Lit les paramètres depuis le local storage
@@ -862,6 +862,76 @@ function AfficheRattachements()
     pos.distance = Math.sqrt(distanceMin);
 //    Log("Position " + indexPosition +" -> point " + indexLePlusProche + " (Dist: " + pos.distance.toFixed(3) + " km) " + "POI : " + pos.poi + "  Start=" + lIndexStart + " Stop=" + lIndexStop);
   }
+}
+
+//--------------------------------------------------------------------------------------------------
+// Calculs par rapport à la position actuelle
+// - Position sur l'itinéraire
+// - Distance parcourue
+// - Distance restante
+// Retourne le texte à afficher dans le popup
+//--------------------------------------------------------------------------------------------------
+function CalculsPositionActuelle(pos)
+{
+  let indexPosition = 0;
+  let distanceMin = Infinity;
+  let indexLePlusProche = 0;
+  let lIndexStart, lIndexStop;
+  let lTexteBulle = "";
+
+  // Boucle unique
+  do
+  {
+    // Si Itinéraire vide
+    if (gItineraire.length == 0)
+    {
+      break;
+    }
+
+    // Si aucune position mémorisée
+    const nbPositions = gPositions.length;
+    if (nbPositions == 0)
+    {
+      lIndexStart = 0;
+      lIndexStop = Math.floor(gItineraire.length*1/3);
+    }
+
+    // Si au moins une position mémorisée, on part de la plus récente
+    else
+    {
+      lIndexStart = 0;
+      lIndexStop = gItineraire.length;
+    }
+
+    // On cherche dans tout l'itinéraire le point le plus proche de la position actuelle
+    for (let i = lIndexStart; i < lIndexStop; i++)
+    {
+      const d = calculeDistanceEntrePoints(pos, gItineraire[i]);
+      if (d < distanceMin)
+      {
+        distanceMin = d;
+        indexLePlusProche = i;
+      }
+    }
+
+    // Calcule et prépare le texte à afficher
+    const lTotale = Math.round(gDistanceTotaleItineraire * 10) / 10;
+    const lParcourue = Math.round(gItineraire[indexLePlusProche].distanceParcourue * 10) / 10;
+    const lRestante = lTotale - lParcourue;
+    const lAvancement = Math.round(100 * lParcourue / lTotale);
+    console.log("lTotale=" + lTotale + " lParcourue=" + lParcourue + " lRestante=" + lRestante + " lAvancement=" + lAvancement + "%");
+
+    const lDateHeure = DateSupabase();
+    const lDate = FormaterDateRelative(lDateHeure.toString());
+    lTexteBulle += "<span style='font-size: 1.1em; color: #008;'><b>" + lDate.h + "</b></span>";
+    lTexteBulle += "</span>&nbsp;<span style='color: #FFF; background: #000;'><b>&nbsp;" + lAvancement.toFixed(0) + "<small>%</small>&nbsp;</b></span><br>"
+    if (gItineraire.length > 0) lTexteBulle += "<b>Parcouru:</b> " + lParcourue.toFixed(1) + "km - <b>Restant:</b> " + lRestante.toFixed(1) + "km<br>";
+    lTexteBulle += "<b>Position:</b> " + pos.lat.toFixed(6) + "," + pos.lon.toFixed(6) + "&nbsp;+/- " + pos.prec.toFixed(0) + "m<br>";
+    lTexteBulle += "<b>Alt:</b> " + pos.alt.toFixed(0) + "m<br>";
+
+  } while (0);
+
+  return (lTexteBulle);
 }
 
 //--------------------------------------------------------------------------------------------------

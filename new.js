@@ -1,35 +1,33 @@
-// 1. Mise à jour de la détection des domaines IGN
-const isTileRequest = url.hostname.includes('tile.openstreetmap')
-                     || url.hostname.includes('tile.opentopomap')
-                     || url.hostname.includes('data.geopf.fr')
-                     || url.hostname.includes('wxs.ign.fr');
+// ... dans afficherPositionAvecCap ...
 
-event.respondWith((async () => {
-  try {
-    if (isTileRequest) {
-      const tileCache = await caches.open(TILE_CACHE_NAME);
-      
-      // 2. SUPPRESSION de ignoreSearch: true
-      // Les tuiles sont uniques grâce à leurs paramètres d'URL (Z, X, Y ou Layer, Row, Col)
-      const cachedTile = await tileCache.match(event.request); 
-      
-      if (cachedTile) {
-        return cachedTile;
-      }
+  // Mise à jour ou création du marqueur
+  if (!positionMarker)
+  {
+    positionMarker = L.marker(latLng, {
+      icon: activeIcon,
+      zIndexOffset: 1000
+    }).addTo(map);
 
-      const networkTile = await fetch(event.request);
-      
-      // 3. Vérification de la validité de la réponse
-      // status === 0 est nécessaire pour les requêtes CORS opaques (si chargées sans mode cors)
-      if (networkTile && (networkTile.status === 200 || networkTile.status === 0)) {
-        await tileCache.put(event.request, networkTile.clone());
-        limitCacheSize(TILE_CACHE_NAME, 10000);
-      }
-      return networkTile;
-    }
-    
-    // ... reste du code (Cas B)
-  } catch (err) {
-    // ... gestion erreur
+    // --- AJOUT DE L'ÉVÉNEMENT CLICK ---
+    positionMarker.on('click', function(e) {
+      // Appelez ici votre fonction personnalisée
+      maFonctionSurClicMarqueur(lat, lon);
+    });
+    // ----------------------------------
+
+    if (popupText)
+      positionMarker.bindPopup(popupText);
   }
-})());
+  else
+  {
+    positionMarker.setLatLng(latLng);
+    positionMarker.setIcon(activeIcon);
+    positionMarker.setZIndexOffset(1000);
+    
+    // Note : On ne rajoute pas le .on('click') ici car le marqueur 
+    // existe déjà et l'écouteur est toujours actif.
+    
+    if (popupText)
+      positionMarker.setPopupContent(popupText);
+  }
+// ...
