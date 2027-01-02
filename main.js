@@ -95,7 +95,7 @@ async function verifierGlobalDateRef()
       }
 
       // Nouvelle référence détectée sur le serveur
-      const refLocale = "2701.02a";
+      const refLocale = "2701.02b";
       Log("Version locale : " + refLocale + " / " + " Version serveur : " + texteServeur);
       if (refLocale !== texteServeur)
       {
@@ -129,7 +129,7 @@ async function Run()
 
   // Affichage du panneau de démarrage
   pid('PanStatusSeeText').innerHTML = "";
-  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2701.02a</small>");
+  AjouteTexteChargement("<span style='font-size: 1.2em;color: #00F;'><b>OlySee</b></span>&nbsp;&nbsp;<small>version2701.02b</small>");
   AjouteTexteChargement("<br><br>");
 
   // Lit les paramètres depuis le local storage
@@ -924,10 +924,11 @@ function CalculsPositionActuelle(pos)
     const lDateHeure = DateSupabase();
     const lDate = FormaterDateRelative(lDateHeure.toString());
     lTexteBulle += "<span style='font-size: 1.1em; color: #008;'><b>" + lDate.h + "</b></span>";
-    lTexteBulle += "</span>&nbsp;<span style='color: #FFF; background: #000;'><b>&nbsp;" + lAvancement.toFixed(0) + "<small>%</small>&nbsp;</b></span><br>"
-    if (gItineraire.length > 0) lTexteBulle += "<b>Parcouru:</b> " + lParcourue.toFixed(1) + "km - <b>Restant:</b> " + lRestante.toFixed(1) + "km<br>";
+    lTexteBulle += "&nbsp;<span style='color: #FFF; background: #000;'><b>&nbsp;" + lAvancement.toFixed(0) + "<small>%</small>&nbsp;</b></span><br>"
+    lTexteBulle += "<b>Parcouru:</b> " + lParcourue.toFixed(1) + "km - <b>Restant:</b> " + lRestante.toFixed(1) + "km<br>";
     lTexteBulle += "<b>Position:</b> " + pos.lat.toFixed(6) + "," + pos.lon.toFixed(6) + "&nbsp;+/- " + pos.prec.toFixed(0) + "m<br>";
     lTexteBulle += "<b>Alt:</b> " + pos.alt.toFixed(0) + "m<br>";
+    lTexteBulle += "FIN";
 
   } while (0);
 
